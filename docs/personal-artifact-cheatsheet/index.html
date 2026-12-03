@@ -114,14 +114,15 @@
     <main>
       <h1><span>/</span>personal-artifact</h1>
       <p class="lede">
-        A Claude Code skill that publishes one self-contained HTML file to a stable
+        An agent skill that publishes one self-contained HTML file to a stable
         address on my site, checks that it really arrived, and never touches the
-        homepage. This page was published with it.
+        homepage. Any coding agent that reads skills can use it, and so can a person:
+        all the work is one script. This page was published with it.
       </p>
 
       <span class="url">https://xingjianz.com/artifacts/<b>&lt;slug&gt;</b>/</span>
 
-      <h2>Say it</h2>
+      <h2>Ask your agent</h2>
       <div class="grid">
         <div class="card"><h3>Publish</h3><p>"Put report.html on my site as attention-demo."</p></div>
         <div class="card"><h3>Update</h3><p>"Update attention-demo with this new version." Same address, new content.</p></div>
@@ -129,7 +130,7 @@
         <div class="card"><h3>List</h3><p>"What artifacts do I have published?"</p></div>
       </div>
 
-      <h2>Or run it</h2>
+      <h2>Or run it yourself</h2>
       <div class="wrap">
         <table>
           <thead><tr><th>Want</th><th>Command</th></tr></thead>
@@ -143,7 +144,7 @@
           </tbody>
         </table>
       </div>
-      <pre><code>node ~/.claude/skills/personal-artifact/scripts/publish.mjs push page.html --slug my-page</code></pre>
+      <pre><code>node personal-artifact/scripts/publish.mjs push page.html --slug my-page</code></pre>
       <p>
         Options: <code>--title "…"</code> sets the recorded title,
         <code>--index</code> lets search engines in. A publish takes about a minute,
@@ -153,7 +154,7 @@
       <h2>It refuses to publish</h2>
       <div class="grid">
         <div class="card no"><h3>Secrets</h3><p>API keys, tokens, private keys, hard-coded credentials. It names the line, never the value. There is no override.</p></div>
-        <div class="card no"><h3>Claude-only features</h3><p>Calls to Claude's own artifact runtime: asking Claude from the page, Claude's storage, the chat bridge. They would be dead outside Claude.</p></div>
+        <div class="card no"><h3>App-only features</h3><p>Calls into a chat app's artifact runtime: asking the model from the page, the app's storage, its chat bridge. They only work inside the app the page was made in.</p></div>
         <div class="card no"><h3>Pages that do not load</h3><p>The file is opened in headless Chrome first. Any console error or failed request stops the publish.</p></div>
         <div class="card no"><h3>The wrong verb</h3><p><code>push</code> on an existing slug, <code>update</code> on a missing one. A typo cannot overwrite or fork a page.</p></div>
       </div>
@@ -192,7 +193,7 @@
       <div class="wrap">
         <table>
           <tbody>
-            <tr><td>Skill</td><td><code>~/.claude/skills/personal-artifact/</code></td></tr>
+            <tr><td>Skill</td><td><code>personal-artifact/</code>: <code>SKILL.md</code> plus <code>scripts/publish.mjs</code>, in the agent's skills folder</td></tr>
             <tr><td>Repository</td><td><code>xingjian-zhang/artifacts</code>, served from <code>docs/</code></td></tr>
             <tr><td>Local clone</td><td><code>~/Projects/Public/artifacts</code></td></tr>
             <tr><td>Record</td><td><code>manifest.json</code>: slug, title, hashes, dates</td></tr>
