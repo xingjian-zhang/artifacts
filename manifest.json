@@ -1,6 +1,15 @@
 {
   "version": 1,
   "artifacts": {
+    "narrative-trace-tracker": {
+      "title": "Chapter 5 Experiment Tracker",
+      "source_file": "index.html",
+      "source_sha256": "4e67ca729f4a792a67f0c97ef89498c9be41695d5dbc2359ab21c7971418db59",
+      "published_sha256": "1afbf6affe7877437781d41c824b88b15bd2a7ccc2cf4eb02b1a7cab8146f239",
+      "indexed": false,
+      "created": "2026-12-03",
+      "updated": "2026-12-03"
+    },
     "personal-artifact-cheatsheet": {
       "title": "personal-artifact cheatsheet",
       "source_file": "cheatsheet.html",
