@@ -3,9 +3,9 @@
   "artifacts": {
     "scratch-probe": {
       "title": "Scratch probe",
-      "source_file": "scratch-probe.html",
-      "source_sha256": "809ef0fefbe53eed1d9de11fc7ddbf2f9318c7ba0cb8fd18a6a4db9da7234acd",
-      "published_sha256": "16cd40de1feac064bad7276d71700362943b889f5e13f9536e363cc7dc7a4776",
+      "source_file": "scratch-v2.html",
+      "source_sha256": "4bb55c1390cef4ca16fb698d4a127b39743d0497cd4f0939f8cdbff3cb56bf2d",
+      "published_sha256": "5b1f2e69763ee7e17586357e1c1c16c914fcc17e6708e4332aba19eef72ac292",
       "indexed": false,
       "created": "2026-12-03",
       "updated": "2026-12-03"
