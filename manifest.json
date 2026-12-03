@@ -1,14 +1,4 @@
 {
   "version": 1,
-  "artifacts": {
-    "scratch-probe-2": {
-      "title": "No head probe",
-      "source_file": "ownmeta.html",
-      "source_sha256": "e81f88a0fddf6d4ac2d377d9e8ee2fa5ce5434bc5e1646cfb1f00f6535d7b79f",
-      "published_sha256": "e81f88a0fddf6d4ac2d377d9e8ee2fa5ce5434bc5e1646cfb1f00f6535d7b79f",
-      "indexed": false,
-      "created": "2026-12-03",
-      "updated": "2026-12-03"
-    }
-  }
+  "artifacts": {}
 }
