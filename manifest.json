@@ -1,4 +1,14 @@
 {
   "version": 1,
-  "artifacts": {}
+  "artifacts": {
+    "personal-artifact-cheatsheet": {
+      "title": "personal-artifact cheatsheet",
+      "source_file": "cheatsheet.html",
+      "source_sha256": "b39902068010e514b508457fba8f3ae079e585ca3f9666b00738ca56ced84998",
+      "published_sha256": "4140d65acb05157da0b640f2604f4f60a7dfdcbb5f59fb4ff3fa675fb579d9f4",
+      "indexed": false,
+      "created": "2026-12-03",
+      "updated": "2026-12-03"
+    }
+  }
 }

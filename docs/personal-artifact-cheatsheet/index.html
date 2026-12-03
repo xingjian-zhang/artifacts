@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="en">
+  <head>
+<meta name="robots" content="noindex">
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>personal-artifact cheatsheet</title>
+    <style>
+      :root {
+        color-scheme: light dark;
+        --bg: #fbfaf7;
+        --fg: #1d1c1a;
+        --muted: #6b6860;
+        --line: #e2dfd6;
+        --card: #ffffff;
+        --accent: #b4532a;
+        --ok: #2f7d4f;
+        --no: #a8322d;
+        --code: #f1eee6;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #17171a;
+          --fg: #ecebe6;
+          --muted: #9a978e;
+          --line: #2e2e33;
+          --card: #1f1f23;
+          --accent: #e58a5f;
+          --ok: #6fc191;
+          --no: #ee8079;
+          --code: #26262b;
+        }
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--fg);
+        font: 16px/1.55 ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+      }
+      main { max-width: 52rem; margin: 0 auto; padding: 3.5rem 1.25rem 5rem; }
+      h1 { font-size: 2rem; line-height: 1.15; margin: 0 0 0.5rem; letter-spacing: -0.01em; }
+      h1 span { color: var(--accent); }
+      .lede { color: var(--muted); margin: 0 0 2.5rem; max-width: 40rem; }
+      h2 {
+        font-size: 0.8rem;
+        text-transform: uppercase;
+        letter-spacing: 0.09em;
+        color: var(--muted);
+        margin: 2.75rem 0 0.9rem;
+        font-weight: 600;
+      }
+      code, pre { font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; font-size: 0.86em; }
+      code { background: var(--code); padding: 0.12em 0.36em; border-radius: 4px; }
+      pre {
+        background: var(--code);
+        padding: 0.9rem 1rem;
+        border-radius: 8px;
+        overflow-x: auto;
+        margin: 0.6rem 0 0;
+        line-height: 1.5;
+      }
+      pre code { background: none; padding: 0; font-size: 1em; }
+      .url {
+        display: block;
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 1rem 1.1rem;
+        font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+        font-size: 1.02rem;
+        overflow-wrap: anywhere;
+      }
+      .url b { color: var(--accent); font-weight: 600; }
+      table { width: 100%; border-collapse: collapse; }
+      th, td { text-align: left; padding: 0.6rem 0.75rem 0.6rem 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+      th { font-size: 0.8rem; color: var(--muted); font-weight: 600; }
+      td:first-child { white-space: nowrap; font-weight: 600; }
+      .wrap { overflow-x: auto; }
+      .grid { display: grid; gap: 0.8rem; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); }
+      .card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 0.95rem 1.05rem; }
+      .card h3 { margin: 0 0 0.3rem; font-size: 1rem; }
+      .card p { margin: 0; color: var(--muted); font-size: 0.93rem; }
+      .no h3::before { content: '✕  '; color: var(--no); }
+      ol.states { list-style: none; padding: 0; margin: 0; counter-reset: s; }
+      ol.states li {
+        counter-increment: s;
+        position: relative;
+        padding: 0.55rem 0 0.55rem 2.4rem;
+        border-bottom: 1px solid var(--line);
+      }
+      ol.states li::before {
+        content: counter(s);
+        position: absolute;
+        left: 0;
+        top: 0.55rem;
+        width: 1.55rem;
+        height: 1.55rem;
+        border-radius: 50%;
+        background: var(--ok);
+        color: var(--bg);
+        font-size: 0.8rem;
+        font-weight: 700;
+        display: grid;
+        place-items: center;
+      }
+      ol.states small { display: block; color: var(--muted); font-size: 0.88rem; }
+      ul.plain { padding-left: 1.1rem; margin: 0; }
+      ul.plain li { margin: 0.45rem 0; }
+      footer { margin-top: 3.5rem; color: var(--muted); font-size: 0.85rem; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1><span>/</span>personal-artifact</h1>
+      <p class="lede">
+        A Claude Code skill that publishes one self-contained HTML file to a stable
+        address on my site, checks that it really arrived, and never touches the
+        homepage. This page was published with it.
+      </p>
+
+      <span class="url">https://xingjianz.com/artifacts/<b>&lt;slug&gt;</b>/</span>
+
+      <h2>Say it</h2>
+      <div class="grid">
+        <div class="card"><h3>Publish</h3><p>"Put report.html on my site as attention-demo."</p></div>
+        <div class="card"><h3>Update</h3><p>"Update attention-demo with this new version." Same address, new content.</p></div>
+        <div class="card"><h3>Remove</h3><p>"Take attention-demo down." Asks before doing it.</p></div>
+        <div class="card"><h3>List</h3><p>"What artifacts do I have published?"</p></div>
+      </div>
+
+      <h2>Or run it</h2>
+      <div class="wrap">
+        <table>
+          <thead><tr><th>Want</th><th>Command</th></tr></thead>
+          <tbody>
+            <tr><td>Dry run</td><td><code>publish.mjs check page.html</code></td></tr>
+            <tr><td>Publish</td><td><code>publish.mjs push page.html --slug my-page</code></td></tr>
+            <tr><td>Update</td><td><code>publish.mjs update my-page page.html</code></td></tr>
+            <tr><td>Remove</td><td><code>publish.mjs remove my-page</code></td></tr>
+            <tr><td>List</td><td><code>publish.mjs list</code></td></tr>
+            <tr><td>Re-check</td><td><code>publish.mjs verify my-page</code></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <pre><code>node ~/.claude/skills/personal-artifact/scripts/publish.mjs push page.html --slug my-page</code></pre>
+      <p>
+        Options: <code>--title "…"</code> sets the recorded title,
+        <code>--index</code> lets search engines in. A publish takes about a minute,
+        nearly all of it the deploy.
+      </p>
+
+      <h2>It refuses to publish</h2>
+      <div class="grid">
+        <div class="card no"><h3>Secrets</h3><p>API keys, tokens, private keys, hard-coded credentials. It names the line, never the value. There is no override.</p></div>
+        <div class="card no"><h3>Claude-only features</h3><p>Calls to Claude's own artifact runtime: asking Claude from the page, Claude's storage, the chat bridge. They would be dead outside Claude.</p></div>
+        <div class="card no"><h3>Pages that do not load</h3><p>The file is opened in headless Chrome first. Any console error or failed request stops the publish.</p></div>
+        <div class="card no"><h3>The wrong verb</h3><p><code>push</code> on an existing slug, <code>update</code> on a missing one. A typo cannot overwrite or fork a page.</p></div>
+      </div>
+
+      <h2>Done means all five</h2>
+      <ol class="states">
+        <li>Pushed<small>The commit is on GitHub, not only on this machine.</small></li>
+        <li>Deployed<small>GitHub's own Pages deployment for that commit reports success.</small></li>
+        <li>Live and identical<small>The address returns 200 and its SHA-256 matches the file that was published.</small></li>
+        <li>Loads cleanly<small>Headless Chrome opens the live address with no console errors and no failed requests.</small></li>
+        <li>Homepage untouched<small>The homepage repository has the same latest commit and deployment as before.</small></li>
+      </ol>
+      <p>
+        If the push fails, the change is committed locally and the site is unchanged.
+        Running the same command again finishes it.
+      </p>
+
+      <h2>Slugs</h2>
+      <ul class="plain">
+        <li>Lowercase words joined by hyphens: <code>attention-rollout-demo</code>.</li>
+        <li>Name the thing, not the date or the version. A new version is an update to the same slug.</li>
+        <li>The slug is the address. Links people already hold keep working.</li>
+      </ul>
+
+      <h2>Good to know</h2>
+      <ul class="plain">
+        <li><b>Hidden from search, not private.</b> Pages carry a <code>noindex</code> tag by default. Anyone with the link can read them, and the repository is public.</li>
+        <li><b>Removal is not erasure.</b> A removed page leaves the site but stays in the repository's git history. A leaked secret must be rotated.</li>
+        <li><b>Shared origin.</b> Every artifact runs on the same domain as the homepage and shares its browser storage. Only publish code you trust.</li>
+        <li><b>Ten-minute cache.</b> After an update, a visitor's browser may show the old version for up to ten minutes.</li>
+        <li><b>One file.</b> Styles, scripts and images are inline or loaded from public addresses. Sibling files are not supported.</li>
+        <li><b>No index page.</b> <code>/artifacts/</code> itself is a 404 on purpose.</li>
+      </ul>
+
+      <h2>Where things live</h2>
+      <div class="wrap">
+        <table>
+          <tbody>
+            <tr><td>Skill</td><td><code>~/.claude/skills/personal-artifact/</code></td></tr>
+            <tr><td>Repository</td><td><code>xingjian-zhang/artifacts</code>, served from <code>docs/</code></td></tr>
+            <tr><td>Local clone</td><td><code>~/Projects/Public/artifacts</code></td></tr>
+            <tr><td>Record</td><td><code>manifest.json</code>: slug, title, hashes, dates</td></tr>
+            <tr><td>Needs</td><td><code>git</code>, <code>gh</code>, Node 22+, Google Chrome</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <footer>personal-artifact cheatsheet · first published 2026-12-03</footer>
+    </main>
+  </body>
+</html>
