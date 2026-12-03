@@ -3,9 +3,9 @@
   "artifacts": {
     "scratch-probe-2": {
       "title": "No head probe",
-      "source_file": "nohead.html",
-      "source_sha256": "44838dbc69b5d179bb8e25dee307a75501fa342d149f9b5324a316db79765a25",
-      "published_sha256": "40a70a76d8ca6248d06732a0729a15ff9369ef305757c4824a79e49a610c1353",
+      "source_file": "ownmeta.html",
+      "source_sha256": "e81f88a0fddf6d4ac2d377d9e8ee2fa5ce5434bc5e1646cfb1f00f6535d7b79f",
+      "published_sha256": "e81f88a0fddf6d4ac2d377d9e8ee2fa5ce5434bc5e1646cfb1f00f6535d7b79f",
       "indexed": false,
       "created": "2026-12-03",
       "updated": "2026-12-03"
