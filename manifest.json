@@ -1,4 +1,14 @@
 {
   "version": 1,
-  "artifacts": {}
+  "artifacts": {
+    "scratch-probe": {
+      "title": "Scratch probe",
+      "source_file": "scratch-probe.html",
+      "source_sha256": "809ef0fefbe53eed1d9de11fc7ddbf2f9318c7ba0cb8fd18a6a4db9da7234acd",
+      "published_sha256": "16cd40de1feac064bad7276d71700362943b889f5e13f9536e363cc7dc7a4776",
+      "indexed": false,
+      "created": "2026-12-03",
+      "updated": "2026-12-03"
+    }
+  }
 }
