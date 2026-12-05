@@ -1,6 +1,15 @@
 {
   "version": 1,
   "artifacts": {
+    "befm2-behavior-code-trace-audit": {
+      "title": "BeFM2 Behavior-Code Trace Audit",
+      "source_file": "befm2-behavior-code-trace-audit.html",
+      "source_sha256": "1b4cad64f94d22355268db7e3fbe8cdc5c75dd590c6bf5c6f30aa88d17e91ee1",
+      "published_sha256": "85ad010ac87dd57cdcd0ef83913ca7ffd80b4f233769a9f42eef1ccc920b7277",
+      "indexed": false,
+      "created": "2026-12-05",
+      "updated": "2026-12-05"
+    },
     "narrative-trace-tracker": {
       "title": "Chapter 5 Experiment Tracker",
       "source_file": "index.html",
