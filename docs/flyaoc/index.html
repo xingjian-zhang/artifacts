@@ -1,0 +1,1413 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta name="robots" content="noindex">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#15171C">
+<title>FlyAOC: Evaluating Agentic Ontology Curation of Drosophila Scientific Knowledge Bases</title>
+<meta name="description" content="FlyAOC is a benchmark for AI agents that curate gene knowledge from the scientific literature: one gene name, 16,898 full-text papers, and every function, expression site and synonym to find. NeurIPS 2026, Evaluations &amp; Datasets Track.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="FlyAOC: Evaluating Agentic Ontology Curation of Drosophila Scientific Knowledge Bases">
+<meta property="og:description" content="FlyAOC is a benchmark for AI agents that curate gene knowledge from the scientific literature: one gene name, 16,898 full-text papers, and every function, expression site and synonym to find. NeurIPS 2026, Evaluations &amp; Datasets Track.">
+<meta property="og:url" content="https://xingjianz.com/artifacts/flyaoc/">
+<link rel="icon" href="data:,">
+<style>
+/* FlyAOC project page. Tokens match the poster (poster.typ). */
+:root{
+  color-scheme:light;
+  --paper:#FBFAF6;--ink:#15171C;--muted:#5E6068;--rule:#D8D5C9;--tint:#F1EFE6;
+  --multi:#D9480F;--single:#2F6FB7;--pipe:#8A8A84; /* --multi means Multi-Agent and nothing else */
+  --cover:#15171C;--cover-fg:#F4F1E8;--cover-muted:#A9ABB2;--cover-dim:#3B404A;
+  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
+  --xs:12.5px;--s:14.5px;--m:17px;--l:20px;
+  --pad:20px;--nav-h:0px;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%;scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 var(--m)/1.55 var(--sans);overflow-wrap:break-word}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{transition:none!important;animation:none!important}
+}
+a{color:inherit;text-decoration-thickness:1px;text-underline-offset:.16em}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px;border-radius:4px}
+.cover :focus-visible,.code :focus-visible{outline-color:var(--cover-fg)}
+p{margin:0 0 14px}
+i,em{font-style:italic}
+code,pre,kbd{font-family:var(--mono)}
+[hidden]{display:none!important}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap}
+.skip{position:absolute;left:-9999px;top:0;background:var(--paper);color:var(--ink);padding:10px 14px;z-index:50}
+.skip:focus{left:8px;top:8px}
+.wrap{max-width:1040px;margin:0 auto}
+.prose{max-width:760px}
+.small{font-size:var(--s);color:var(--muted)}
+.kicker{font-size:var(--xs);font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:0}
+
+/* ---- cover ---- */
+.cover{background:var(--cover);color:var(--cover-fg);padding:26px var(--pad) 34px}
+.cover .kicker{color:var(--cover-muted)}
+.cover h1{font-size:clamp(64px,19vw,128px);line-height:.95;font-weight:800;letter-spacing:-.045em;margin:16px 0 16px -.04em}
+.cover .sub{font-size:clamp(19px,4.6vw,24px);line-height:1.3;color:var(--cover-fg);max-width:25em;margin:0 0 26px;font-weight:500;text-wrap:balance}
+.cover .ask{font-size:clamp(20px,5.2vw,26px);line-height:1.25;font-weight:700;letter-spacing:-.01em;margin:0 0 8px;max-width:24em;text-wrap:balance}
+.cover .ans{font-size:var(--m);line-height:1.45;color:var(--cover-muted);margin:0 0 26px;max-width:36em}
+.cover .ans strong{display:block;color:var(--cover-fg);font-size:clamp(20px,5.2vw,26px);line-height:1.25;font-weight:700;letter-spacing:-.01em;margin-bottom:6px}
+.authors{font-weight:600;margin:0 0 8px;line-height:1.5}
+.authors span,.affil span{display:inline-block}
+.affil{color:var(--cover-muted);font-size:var(--s);margin:0 0 24px;line-height:1.6}
+.affil span{margin-right:14px}
+sup{font-size:.68em;line-height:0;font-weight:500}
+.btns{display:flex;flex-wrap:wrap;gap:10px;margin:0}
+.btn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:9px 20px;border-radius:999px;font-weight:600;font-size:15.5px;text-decoration:none;border:1.5px solid var(--cover-fg);color:var(--cover);background:var(--cover-fg)}
+.btn.ghost{background:transparent;color:var(--cover-fg)}
+.btn.onpaper{border-color:var(--ink);background:var(--ink);color:var(--paper)}
+
+/* ---- nav ---- */
+.nav{border-bottom:1px solid var(--rule);background:var(--paper)}
+.nav ul{list-style:none;margin:0 auto;padding:8px var(--pad);max-width:calc(1040px + 2 * var(--pad));display:flex;flex-wrap:wrap;gap:0 18px;font-size:var(--s)}
+.nav a{display:inline-block;padding:7px 0;color:var(--muted);text-decoration:none}
+.nav a:hover{color:var(--ink)}
+.nav a[aria-current="true"]{color:var(--ink);box-shadow:inset 0 -2px 0 var(--ink)}
+.nav .brand{display:none}
+@media (min-width:900px){
+  :root{--nav-h:54px;--pad:32px} /* 53px row + 1px rule; the sticky parts below sit at this offset */
+  .nav{position:sticky;top:0;z-index:20}
+  .nav ul{flex-wrap:nowrap;gap:0 22px;align-items:center;height:53px;padding-top:0;padding-bottom:0}
+  .nav .brand{display:list-item;margin-right:auto}
+  .nav .brand a{color:var(--ink);font-weight:800;letter-spacing:-.02em}
+}
+
+/* ---- sections ---- */
+section{padding:40px var(--pad) 6px;scroll-margin-top:var(--nav-h)}
+.band{border-top:3px solid var(--ink);padding-top:14px}
+h2{font-size:clamp(25px,5.6vw,34px);line-height:1.14;letter-spacing:-.02em;font-weight:700;margin:8px 0 20px;max-width:24em;text-wrap:balance}
+h3{font-size:var(--l);line-height:1.25;font-weight:700;margin:34px 0 10px;letter-spacing:-.01em}
+h4{font-size:16px;line-height:1.3;font-weight:700;margin:0}
+.lede{font-size:clamp(20px,4.7vw,25px);line-height:1.34;font-weight:500;letter-spacing:-.012em;margin-bottom:6px;text-wrap:pretty}
+
+.stats{list-style:none;padding:0;margin:26px 0 24px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 20px}
+.stat b{display:block;font-size:clamp(32px,8.6vw,46px);line-height:1;font-weight:800;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.stat span{display:block;margin-top:7px;font-size:var(--s);line-height:1.35;color:var(--muted)}
+.stats.minor{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px 14px;margin:20px 0}
+.stats.minor .stat b{font-size:clamp(24px,6.4vw,32px)}
+.stats.minor .stat span{font-size:var(--xs)}
+@media (min-width:680px){
+  .stats{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .stats.minor{grid-template-columns:repeat(5,minmax(0,1fr))}
+}
+
+/* ---- buttons on paper ---- */
+.b{font:600 14.5px/1 var(--sans);min-height:40px;padding:8px 15px;border-radius:999px;border:1.5px solid var(--ink);background:var(--paper);color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;-webkit-tap-highlight-color:transparent}
+.b[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
+.b:disabled{opacity:.32;cursor:default}
+.b.icon{width:40px;padding:0;font-size:20px;flex:none}
+.b.mini{min-height:32px;padding:5px 12px;font-size:13px;font-weight:600}
+.jump{display:none}
+.js .jump{display:inline-flex}
+
+/* ---- tables ---- */
+.tscroll{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:14px 0 8px;border:1px solid var(--rule);border-radius:12px}
+table{border-collapse:collapse;width:100%;font-size:var(--s);line-height:1.35;font-variant-numeric:tabular-nums}
+th,td{padding:10px 12px;text-align:left;vertical-align:top;border-bottom:1px solid var(--rule)}
+tbody tr:last-child>*{border-bottom:0}
+thead th{font-size:var(--xs);font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);white-space:nowrap;vertical-align:bottom;background:var(--tint)}
+tbody th{font-weight:600}
+td.n,th.n{text-align:right;white-space:nowrap}
+th.g{text-align:center}
+tbody th .sub{display:block;padding-left:17px;margin-top:2px;font-weight:400}
+thead th.wrapcol{white-space:normal;min-width:9em}
+th.wrapcol br{display:none}
+@media (min-width:600px){
+  thead th.wrapcol{white-space:nowrap}
+  th.wrapcol br{display:inline}
+}
+table.wide{min-width:720px}
+.pm{color:var(--muted);font-size:.86em;margin-left:2px}
+td.best{font-weight:700}
+tr.us>*{background:var(--tint);font-weight:600}
+tr.grp>*{border-top:1.5px solid var(--ink)}
+table.cmp th[scope=row]{width:44%}
+.cmp thead th{white-space:normal}
+.cmp .small{font-weight:400;white-space:nowrap}
+caption{caption-side:bottom;text-align:left;font-size:var(--xs);color:var(--muted);padding:10px 12px}
+.key{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:7px;vertical-align:baseline}
+.key.sq{border-radius:1px}
+
+/* ---- capabilities and failure cards ---- */
+.caps,.fails{list-style:none;padding:0;margin:18px 0;display:grid;gap:10px}
+.cap{display:grid;grid-template-columns:38px minmax(0,1fr);gap:4px 14px;align-items:start;padding:14px 16px;background:var(--tint);border-radius:14px}
+.cap p{margin:0;font-size:16px;line-height:1.45}
+.cap a{font-size:var(--s);color:var(--muted);white-space:nowrap}
+.badge{width:36px;height:36px;border-radius:50%;background:var(--ink);color:var(--paper);display:grid;place-items:center;font-weight:700;font-size:17px;flex:none}
+.fails{gap:14px;margin:22px 0}
+.fail{background:var(--tint);border-radius:16px;padding:18px 18px 16px;scroll-margin-top:calc(var(--nav-h) + 10px);min-width:0}
+.fail-head{display:flex;align-items:center;gap:12px}
+.fail-head h3{margin:0;font-size:18px}
+.fail-num{font-size:clamp(36px,10vw,48px);font-weight:800;letter-spacing:-.03em;line-height:1;margin:16px 0 4px;font-variant-numeric:tabular-nums}
+.fail-num small{font-size:.42em;font-weight:600;letter-spacing:0;margin-left:4px}
+.fail-what{font-weight:600;margin:6px 0 12px;line-height:1.35}
+.fail p.more{font-size:15.5px;line-height:1.5;margin:12px 0 0;color:var(--ink)}
+.meter{position:relative;height:8px;border-radius:4px;background:var(--rule);overflow:hidden}
+.meter i{position:absolute;left:0;top:0;bottom:0;width:var(--w,0%);background:var(--multi);border-radius:4px}
+.meter i.soft{opacity:.32}
+.mrows{display:grid;gap:9px;margin:4px 0 2px}
+.mrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 10px;font-size:var(--s);line-height:1.3}
+.mrow .meter{grid-column:1 / -1}
+.mrow b{font-variant-numeric:tabular-nums;font-weight:600;white-space:nowrap}
+@media (min-width:860px){
+  .caps{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .fails{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .fails .span2,.caps .span2{grid-column:1 / -1}
+}
+
+/* ---- the run: input card ---- */
+.given{background:var(--tint);border-radius:16px;padding:18px 18px 16px;margin:8px 0 6px}
+.given dl{margin:0;display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+.given dt{font-size:var(--xs);font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.given dd{margin:3px 0 0}
+.given .sym{font-size:34px;font-weight:700;font-style:italic;line-height:1.05;letter-spacing:-.02em}
+.given .sym small{font:400 var(--s) var(--mono);font-style:normal;color:var(--muted);margin-left:10px;letter-spacing:0}
+.given .snap{font-size:16px;line-height:1.5}
+@media (min-width:760px){.given dl{grid-template-columns:230px minmax(0,1fr);gap:24px}}
+
+/* ---- the run: trajectory ---- */
+.traj{margin:14px 0 6px}
+.traj-bar{position:sticky;top:var(--nav-h);z-index:5;background:var(--paper);padding:10px 0 8px;border-bottom:1.5px solid var(--ink)}
+.traj-ctl{display:flex;align-items:center;gap:8px}
+.traj-ctl input[type=range]{flex:1 1 auto;min-width:0;width:100%;height:36px;margin:0 2px;accent-color:var(--ink);cursor:pointer}
+.traj-cap{margin:7px 0 0;font-size:var(--s);line-height:1.4;min-height:2.8em}
+.traj-cap b{font-weight:700}
+.legend{list-style:none;display:flex;flex-wrap:wrap;gap:4px 18px;padding:0;margin:12px 0 2px;font-size:var(--s);color:var(--muted);line-height:1.3}
+.legend li{display:inline-flex;align-items:center;gap:8px;min-height:30px}
+.rows{list-style:none;margin:0;padding:0}
+.row{display:grid;grid-template-columns:30px minmax(0,1fr);column-gap:10px;padding:12px 0 10px;border-bottom:1px solid var(--rule)}
+.row.is-future{visibility:hidden}
+.row-n{grid-row:1 / span 2;width:28px;height:28px;border-radius:7px;background:var(--tint);border:1.5px solid var(--tint);display:grid;place-items:center;font-weight:700;font-size:var(--s);font-variant-numeric:tabular-nums}
+.row.is-now .row-n{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+.row-q{font-family:var(--mono);font-size:13.5px;line-height:1.4;overflow-wrap:anywhere;padding-top:3px}
+.row-meta{font-size:var(--xs);color:var(--muted);margin-top:3px;line-height:1.35}
+.dots{grid-column:1 / -1;display:grid;grid-template-columns:repeat(10,minmax(0,1fr));margin-top:8px}
+.dot{appearance:none;-webkit-appearance:none;border:0;background:none;padding:0;margin:0;height:36px;min-width:0;display:grid;place-items:center;cursor:pointer;border-radius:8px;color:inherit;font:inherit;-webkit-tap-highlight-color:transparent}
+.dot i{display:block;width:9px;height:9px;border-radius:50%;background:var(--ink);font-style:normal;transition:width .18s,height .18s}
+.dot.is-open i{width:24px;height:24px;color:var(--paper);font:700 12px/24px var(--sans);text-align:center;font-variant-numeric:tabular-nums}
+.dot.is-src i{box-shadow:0 0 0 2px var(--paper),0 0 0 4px var(--ink)}
+.dot:hover{background:var(--tint)}
+.dot[aria-pressed="true"]{background:var(--rule)}
+.dot.is-now{background:var(--tint);outline:1.5px dashed var(--ink);outline-offset:-2px}
+.dot.is-static{cursor:default;width:30px;height:30px;flex:none;display:inline-grid}
+.dot.is-static:hover{background:none}
+.detail{grid-column:1 / -1;position:relative;margin-top:10px;padding:12px 46px 12px 14px;background:var(--tint);border-radius:12px;font-size:var(--s);line-height:1.45}
+.detail .d-title{font-weight:600;font-size:15.5px;line-height:1.35;margin:0 0 4px}
+.detail .d-meta{margin:0;color:var(--muted)}
+.detail ul{list-style:none;margin:9px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
+.detail li{border:1px solid var(--rule);background:var(--paper);border-radius:999px;padding:3px 10px;font-size:var(--xs);line-height:1.4}
+.detail li.on{border-color:var(--ink);font-weight:600}
+.d-close{position:absolute;top:6px;right:6px;width:34px;height:34px;border:0;background:none;border-radius:50%;font:400 22px/1 var(--sans);color:var(--ink);cursor:pointer}
+.d-close:hover{background:var(--rule)}
+.never{display:flex;align-items:center;gap:10px;margin:0;padding:12px 0;border-bottom:1px solid var(--rule);font-size:var(--s);line-height:1.4}
+.never.is-future{visibility:hidden}
+.ghost-dot{flex:none;width:30px;height:30px;display:grid;place-items:center}
+.ghost-dot i{display:block;width:9px;height:9px;border-radius:50%;background:var(--paper);border:1.5px solid var(--ink);box-shadow:0 0 0 2px var(--paper),0 0 0 4px var(--ink)}
+@media (min-width:900px){
+  .row{grid-template-columns:30px minmax(0,1fr) 520px;column-gap:14px;align-items:start;padding:9px 0 8px}
+  .dots{grid-column:3;grid-row:1 / span 2;grid-template-columns:repeat(20,26px);margin-top:0;align-self:center}
+  .dot{height:32px}
+  .dot.is-open i{width:22px;height:22px;line-height:22px;font-size:11.5px}
+  .detail{grid-row:3}
+}
+.beats{margin:10px 0 0;padding:0 0 0 1.3em;display:grid;gap:14px}
+.beats li{padding-left:4px}
+.beats p{margin:0 0 6px}
+.beats li::marker{font-weight:700}
+
+/* ---- the run: scorecard ---- */
+.facts{list-style:none;padding:0;margin:12px 0 4px}
+.fact{padding:11px 0 10px;border-bottom:1px solid var(--rule);break-inside:avoid}
+.fact-top{display:flex;justify-content:space-between;align-items:baseline;gap:14px}
+.fact-name{font-weight:600;font-size:15.5px;line-height:1.3}
+.fact-name small{font-weight:400;font-size:var(--xs);color:var(--muted);margin-left:6px;white-space:nowrap}
+.fact-val{font-size:var(--s);font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
+.bar{height:6px;background:var(--rule);border-radius:3px;margin:7px 0 6px;overflow:hidden}
+.bar i{display:block;height:100%;width:var(--w,0%);background:var(--ink);border-radius:3px}
+.fact-meta{font-size:var(--xs);color:var(--muted);line-height:1.4}
+@media (min-width:760px){.facts{columns:2;column-gap:36px}}
+.names{list-style:none;padding:0;margin:10px 0 6px;display:flex;flex-wrap:wrap;gap:8px}
+.name{border-radius:999px;padding:5px 13px;font-size:var(--s);line-height:1.3;border:1.5px solid var(--ink)}
+.name.found{background:var(--ink);color:var(--paper)}
+.name.missed{border-style:dashed}
+details{border-top:1px solid var(--rule);margin:0}
+details:last-of-type{border-bottom:1px solid var(--rule)}
+summary{cursor:pointer;padding:13px 0;font-weight:600;font-size:16px;line-height:1.35;list-style-position:outside;margin-left:1.1em}
+details>div{padding:0 0 16px}
+.dgroup{margin:18px 0 6px}
+.cols{display:grid;gap:14px 28px}
+.cols h4{margin-bottom:6px}
+.cols ol,.cols ul{margin:0;padding-left:1.4em;font-size:var(--s);line-height:1.5}
+.cols li span{color:var(--muted);font-family:var(--mono);font-size:12px;margin-left:4px;white-space:nowrap}
+@media (min-width:760px){.cols{grid-template-columns:repeat(3,minmax(0,1fr))}}
+
+/* ---- results: chart ---- */
+.chart-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 18px;margin:20px 0 4px}
+.chart-head .legend{margin:0;color:var(--ink)}
+.lg{flex:none;display:block}
+.panels{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:24px 22px;margin:12px 0 6px}
+.panel{position:relative;min-width:0;max-width:480px}
+.panel h4 small{font-weight:400;color:var(--muted);font-size:var(--xs);margin-left:6px}
+.panel svg{display:block;width:100%;height:auto;touch-action:pan-y;overflow:visible;border-radius:6px}
+.panel svg:focus-visible{outline-offset:4px}
+.grid{stroke:var(--rule);stroke-width:1}
+.axis{stroke:var(--ink);stroke-width:1}
+.tick{font:11.5px var(--sans);fill:var(--muted)}
+.endlab{font:700 12.5px var(--sans);fill:var(--ink);font-variant-numeric:tabular-nums}
+.endlab.dim{font-weight:500}
+.cross{stroke:var(--ink);stroke-width:1;stroke-dasharray:2 3}
+.tip{position:absolute;top:26px;z-index:3;pointer-events:none;min-width:164px;background:#fff;border:1px solid var(--rule);border-radius:10px;box-shadow:0 6px 18px rgba(21,23,28,.13);padding:8px 10px 9px;font-size:13px;line-height:1.35}
+.tip[hidden]{display:none}
+.tip b{display:block;margin-bottom:4px}
+.tip div{display:flex;align-items:center;justify-content:space-between;gap:12px;white-space:nowrap}
+.tip div span:last-child{font-variant-numeric:tabular-nums;font-weight:600}
+.tip div.sub{color:var(--muted);font-size:12px;padding-left:17px}
+.tip div.sub span:last-child{font-weight:400}
+.hl{background:var(--tint);border-radius:14px;padding:16px 18px;margin:18px 0}
+.hl p:last-child{margin-bottom:0}
+
+/* ---- dataset ---- */
+.funnel{list-style:none;padding:0;margin:14px 0 20px;display:grid;gap:12px}
+.funnel li{display:grid;grid-template-columns:62px minmax(0,1fr);column-gap:14px;align-items:start}
+.funnel b{font-size:var(--l);line-height:1.2;text-align:right;font-variant-numeric:tabular-nums}
+.funnel span{font-size:15.5px;line-height:1.4}
+.funnel .fbar{display:block;height:6px;border-radius:3px;background:var(--ink);width:var(--w,0%);min-width:3px;margin:7px 0 0}
+ul.plain{margin:0 0 14px;padding-left:1.2em;display:grid;gap:8px}
+
+/* ---- code ---- */
+.code{background:var(--ink);color:var(--cover-fg);border-radius:14px;margin:14px 0 16px;overflow:hidden}
+.code-head{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 8px 0 18px;font-size:var(--xs);letter-spacing:.06em;text-transform:uppercase;color:var(--cover-muted);font-weight:600}
+.code .copy{font:600 13px/1 var(--sans);min-height:34px;padding:6px 14px;border-radius:999px;border:1.5px solid var(--cover-dim);background:transparent;color:var(--cover-fg);cursor:pointer;text-transform:none;letter-spacing:0}
+.code .copy:hover{border-color:var(--cover-fg)}
+.code pre{margin:0;padding:10px 18px 16px;font-size:13.5px;line-height:1.65;overflow-x:auto;white-space:pre;tab-size:2}
+.code pre.wrapit{white-space:pre-wrap;overflow-wrap:anywhere}
+
+footer{margin-top:48px;padding:26px var(--pad) 40px;background:var(--tint);font-size:var(--s);color:var(--muted);line-height:1.55}
+footer p{margin:0 0 6px;max-width:760px}
+footer strong{color:var(--ink)}
+noscript p{background:var(--tint);border-radius:12px;padding:12px 16px;font-size:var(--s);margin:16px 0 0}
+
+</style>
+</head>
+<body id="top">
+<a class="skip" href="#what">Skip to content</a>
+
+<header class="cover">
+  <div class="wrap">
+    <p class="kicker">NeurIPS 2026, Evaluations &amp; Datasets Track</p>
+    <h1>FlyAOC</h1>
+    <p class="sub">Evaluating Agentic Ontology Curation of <i>Drosophila</i> Scientific Knowledge Bases</p>
+    <p class="ask">Can an agent find every fact about a gene in 16,898 papers?</p>
+    <p class="ans"><strong>Not yet. The best agent reaches 57% recall.</strong> GPT-5 in the Multi-Agent harness: mean of the three tasks, with partial credit for nearby terms.</p>
+    <p class="authors"><span>Xingjian Zhang<sup>1</sup>,</span> <span>Sophia Moylan<sup>2</sup>,</span> <span>Ziyang Xiong<sup>3</sup>,</span> <span>Qiaozhu Mei<sup>1</sup>,</span> <span>Yichen Luo<sup>4</sup>,</span> <span>Jiaqi W. Ma<sup>2</sup></span></p>
+    <p class="affil"><span><sup>1</sup>University of Michigan</span> <span><sup>2</sup>University of Illinois Urbana-Champaign</span> <span><sup>3</sup>UC Berkeley</span> <span><sup>4</sup>University of Washington</span></p>
+    <p class="btns">
+      <a class="btn" href="https://github.com/xingjian-zhang/flyaoc" rel="noopener">Code <span aria-hidden="true">&#8599;</span></a>
+      <a class="btn" href="https://huggingface.co/datasets/anonymous-042/flyaoc" rel="noopener">Dataset <span aria-hidden="true">&#8599;</span></a>
+      <a class="btn ghost" href="#run">Example run <span aria-hidden="true">&darr;</span></a>
+      <a class="btn ghost" href="#results">Results tables <span aria-hidden="true">&darr;</span></a>
+    </p>
+  </div>
+</header>
+
+<nav class="nav" aria-label="On this page">
+  <ul>
+    <li class="brand"><a href="#top">FlyAOC</a></li>
+    <li><a href="#what">Task</a></li>
+    <li><a href="#differs">Differences</a></li>
+    <li><a href="#rewards">Capabilities</a></li>
+    <li><a href="#run">One run</a></li>
+    <li><a href="#results">Results</a></li>
+    <li><a href="#failures">Failures</a></li>
+    <li><a href="#dataset">Dataset</a></li>
+    <li><a href="#limits">Limitations</a></li>
+    <li><a href="#use">Use it</a></li>
+  </ul>
+</nav>
+
+<main>
+
+<!-- 2. What it is -->
+<section id="what" aria-labelledby="h-what">
+  <div class="wrap"><div class="band">
+    <p class="kicker">The task</p>
+    <h2 id="h-what">Curation asks for every fact, not one answer.</h2>
+    <p class="lede prose">Given one gene name and 16,898 full-text papers, an agent must return every function, expression site and synonym the papers support, as ranked ontology terms.</p>
+    <ul class="stats">
+      <li class="stat"><b>100</b><span>genes</span></li>
+      <li class="stat"><b>16,898</b><span>full-text papers</span></li>
+      <li class="stat"><b>1,479</b><span>expert-curated facts, verified as recoverable from the papers</span></li>
+      <li class="stat"><b>3</b><span>tasks: function, expression, synonyms</span></li>
+    </ul>
+    <div class="prose">
+      <p><strong>Scored by recall@k against expert curation.</strong> The reference is FlyBase, the knowledge base that curators maintain for the fruit fly <i>Drosophila</i>. The agent ranks its answers and the top k count: 30 for functions, 10 for expression sites, 20 for synonyms. A missed fact sends a curator back to an open-ended literature search, while a surfaced candidate only has to be checked.</p>
+      <p><strong>Near misses earn partial credit.</strong> An ontology term close to the right one in the ontology graph scores by Wang similarity. Synonyms must match exactly. Only facts verified as recoverable from the corpus count, and a failed run scores zero.</p>
+    </div>
+    <noscript><p>The charts, the worked example and most tables on this page are drawn with JavaScript. The text and its numbers are readable without it.</p></noscript>
+  </div></div>
+</section>
+
+<!-- 3. How it differs -->
+<section id="differs" aria-labelledby="h-differs">
+  <div class="wrap"><div class="band">
+    <p class="kicker">How it differs</p>
+    <h2 id="h-differs">Most benchmarks test finding or extracting. This one tests both, and counts what was missed.</h2>
+    <div class="tscroll prose" tabindex="0" role="region" aria-label="Comparison with other benchmarks">
+      <table class="cmp">
+        <thead><tr><th scope="col">Benchmarks</th><th scope="col">What the system must do</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">GAIA, Humanity's Last Exam</th><td>Find one answer, then stop.</td></tr>
+          <tr><th scope="row">DeepResearch Bench, ReportBench</th><td>Write a free-text report, which is hard to score for completeness.</td></tr>
+          <tr><th scope="row">PaSa</th><td>Retrieve papers, with no extraction.</td></tr>
+          <tr><th scope="row">BC4GO <span class="small">(200 papers)</span>, CRAFT <span class="small">(97 papers)</span></th><td>Extract from papers chosen in advance.</td></tr>
+          <tr class="us"><th scope="row">FlyAOC <span class="small">(16,898 papers)</span></th><td>Retrieve and extract together: every fact, scored against expert curation.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="small prose">Characterizations follow the related-work section of the paper.</p>
+  </div></div>
+</section>
+
+<!-- 4. What it rewards -->
+<section id="rewards" aria-labelledby="h-rewards">
+  <div class="wrap"><div class="band">
+    <p class="kicker">What it rewards</p>
+    <h2 id="h-rewards">Five things an agent has to do well.</h2>
+    <p class="prose">A high score needs all five. The same letters mark where current agents fall short, further down.</p>
+    <ol class="caps">
+      <li class="cap"><span class="badge" aria-hidden="true">A</span><p><strong>Adaptive search.</strong> No paper is pre-selected. The agent turns what it has found into its next query. <a href="#fail-a">Failure A</a></p></li>
+      <li class="cap"><span class="badge" aria-hidden="true">B</span><p><strong>Context management.</strong> The evidence sits in many long papers. Early findings have to survive later reading. <a href="#fail-b">Failure B</a></p></li>
+      <li class="cap"><span class="badge" aria-hidden="true">C</span><p><strong>Thorough extraction.</strong> Recall is the score: every supported fact counts, stated outright or implied by an experiment. <a href="#fail-c">Failure C</a></p></li>
+      <li class="cap"><span class="badge" aria-hidden="true">D</span><p><strong>Exact grounding.</strong> Answers are ontology IDs. The exact term earns full credit, a neighboring term only part. <a href="#fail-d">Failure D</a></p></li>
+      <li class="cap span2"><span class="badge" aria-hidden="true">E</span><p><strong>Open-world judgment.</strong> Some findings have no ontology term yet. The agent should say so instead of forcing a fit. <a href="#fail-e">Failure E</a></p></li>
+    </ol>
+  </div></div>
+</section>
+
+<!-- 5. One real run -->
+<section id="run" aria-labelledby="h-run">
+  <div class="wrap"><div class="band">
+    <p class="kicker">One real run</p>
+    <h2 id="h-run">12 facts, 5 source papers, 16,898 candidates. One agent's search, step by step.</h2>
+    <p class="prose">This is one run, shown as an illustration and not as a finding: Claude Sonnet 4.6 in the Single-Agent harness with a 16-paper budget, on the gene <i>chb</i>. For this gene the scored reference holds 11 functions, 1 expression site and 7 names. The 12 ontology facts cite 5 papers between them.</p>
+    <ul class="stats minor">
+      <li class="stat"><b>9</b><span>searches</span></li>
+      <li class="stat"><b>118</b><span>papers surfaced</span></li>
+      <li class="stat"><b>15</b><span>papers opened</span></li>
+      <li class="stat"><b>53</b><span>ontology lookups</span></li>
+      <li class="stat"><b>434&nbsp;s</b><span>from start to submission</span></li>
+    </ul>
+
+    <h3>What the agent is given</h3>
+    <div class="given">
+      <dl>
+        <div><dt>Gene symbol</dt><dd class="sym">chb<small>FBgn0021760</small></dd></div>
+        <div><dt>Gene Snapshot, written by FlyBase curators</dt><dd class="snap">chromosome bows (chb) encodes a microtubule plus-end tracking protein that promotes stabilization of microtubule dynamics. It is required for several mitotic aspects such as kinetochore attachment and central spindle formation. chb product is also essential for construction of polarized microtubule network in egg chambers and fusome formation in spermatogenesis and oogenesis.</dd></div>
+      </dl>
+    </div>
+    <p class="small prose">This is all the agent is told about the gene. It contains none of the names Orbit, MAST or CLASP, although curators list all three among this gene&#x27;s names.</p>
+
+    <h3>The search, step by step</h3>
+    <p class="prose">Each row is one search. Its dots are the papers it returned for the first time, in rank order. In this phase the agent issues two tool calls per step, so the 24 searches and reads take 12 steps. Tap a dot to see the paper.</p>
+    <div id="traj" class="traj"></div>
+    <p class="small prose">The last paper is opened at 99&nbsp;s of the 434&nbsp;s run. The run also makes 53 ontology lookups, then submits 14 functions, 6 expression sites and 9 names. Those steps are not drawn. FlyBase links 50 corpus papers to this gene, and these searches surfaced 22 of them.</p>
+
+    <h3>What the trace shows</h3>
+    <ol class="beats prose">
+      <li>
+        <p><strong>Two queries, 40 papers, no source.</strong> Queries 1 and 2 use the gene symbol, its full name and words from the description. None of the 40 papers they return is one that curators cite for this gene.</p>
+        <button type="button" class="b mini jump" data-step="1">Show step 1</button>
+      </li>
+      <li>
+        <p><strong>A false lead.</strong> Rank 2 of query 2 is a paper on Kebab, a different gene, which FlyBase does not link to <i>chb</i>. Query 4 searches for Kebab, and that paper is the first one opened.</p>
+        <button type="button" class="b mini jump" data-step="3">Show step 3</button>
+      </li>
+      <li>
+        <p><strong>A title carries a name.</strong> Query 3 returns, at rank 2, a paper titled &ldquo;Orbit/CLASP Is Required for Germline Cyst Formation…&rdquo;. In the next step, query 5 contains &ldquo;Orbit CLASP&rdquo;. 7 of its 10 new papers are later opened, and 9 of its 20 results are papers FlyBase links to <i>chb</i>, against 6 for query 1.</p>
+        <button type="button" class="b mini jump" data-step="3">Show step 3</button>
+      </li>
+      <li>
+        <p><strong>Another title, another name.</strong> Query 6 returns &ldquo;MAST/Orbit has a role in microtubule–kinetochore attachment…&rdquo; at rank 3. In the next step, query 8 contains &ldquo;Orbit MAST CLASP&rdquo; and returns the fourth of the 5 papers curators cite.</p>
+        <button type="button" class="b mini jump" data-step="5">Show step 5</button>
+      </li>
+      <li>
+        <p><strong>One source never appears.</strong> The fifth paper curators cite is in none of the 9 result lists. One function (growth cone) cites it alone.</p>
+      </li>
+    </ol>
+    <p class="prose" style="margin-top:16px">The agent's own log marks two moments. At 19&nbsp;s, after the first two queries: <q>The search results aren&#x27;t very specific to chb.</q> At 64&nbsp;s, after opening 4 papers: <q>I can now see that MAST/Orbit is another name for chb</q>. By then it had already issued 2 queries containing &ldquo;Orbit&rdquo;. The trace gives the order of events, not the reasons for them.</p>
+
+    <h3>What it returned, against the curators' list</h3>
+    <ul class="stats">
+      <li class="stat"><b>5 of 11</b><span>functions matched exactly; 0.66 with partial credit</span></li>
+      <li class="stat"><b>0.69</b><span>partial credit on the expression site (0 of 1 exact)</span></li>
+      <li class="stat"><b>5 of 7</b><span>names</span></li>
+      <li class="stat"><b>4 of 5</b><span>source papers opened</span></li>
+    </ul>
+    <div id="scorecard"></div>
+    <div class="prose">
+      <p>For all 5 exact functions, the paper the agent cites first surfaced in queries 5 or 6, and none in the first four queries. For 5 of the 6 functions it did not match exactly, the paper curators cite was among those opened, so opening the right paper did not guarantee the exact term. In 4 of the 5 exact matches the agent cites a different paper from the one curators cite, which suggests that a fact can often be reached through more than one paper.</p>
+      <p>Names must match exactly, ignoring case. The agent returned “Orbit/CLASP” but not “CLASP” on its own, so that name counts as missed.</p>
+      <p class="small">One run cannot show how agents behave in general. The aggregate results follow.</p>
+    </div>
+    <div id="preds" class="dgroup"></div>
+  </div></div>
+</section>
+
+<!-- 6. Results -->
+<section id="results" aria-labelledby="h-results">
+  <div class="wrap"><div class="band">
+    <p class="kicker">Results</p>
+    <h2 id="h-results">Multi-Agent scales best, at about half Single-Agent's cost.</h2>
+    <p class="prose">Four harnesses wrap the same model, GPT-5-mini, and run on all 100 genes with budgets of 1 to 16 papers per gene.</p>
+    <div class="tscroll prose" tabindex="0" role="region" aria-label="The four harnesses">
+      <table>
+        <thead><tr><th scope="col">Harness</th><th scope="col" class="n wrapcol">Cost per 100 genes <br>at 16 papers</th></tr></thead>
+        <tbody>
+          <tr><th scope="row"><span class="key" style="background:var(--multi)"></span>Multi-Agent <span class="sub">A lead agent hands each paper to a sub-agent, which reads it in its own context and reports back.</span></th><td class="n">$37.25</td></tr>
+          <tr><th scope="row"><span class="key" style="background:var(--single)"></span>Single-Agent <span class="sub">One agent searches and reads in a loop. Every paper lands in the same context.</span></th><td class="n">$85.35</td></tr>
+          <tr><th scope="row"><span class="key sq" style="background:var(--pipe)"></span>Pipeline <span class="sub">A fixed five-stage workflow, run once, with no feedback loop.</span></th><td class="n">$9.73</td></tr>
+          <tr><th scope="row"><span class="key" style="background:var(--ink)"></span>Memorization <span class="sub">No papers. The model answers from what it remembers.</span></th><td class="n">$5.82</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>Recall as the paper budget grows</h3>
+    <div id="chart"></div>
+    <p class="small prose">Recall@k on facts verified as recoverable from the corpus, 100 genes, GPT-5-mini. The shaded band is the 95% gene-bootstrap interval for Multi-Agent. Hover or tap a panel for the values.</p>
+
+    <div class="hl prose">
+      <p><strong>With 16 papers per gene, Multi-Agent reaches 53.6% recall on function, 58.5% on expression and 57.3% on synonyms.</strong> The same model with no papers reaches 49.6%, 39.7% and 37.4%. The 95% intervals are separate for expression (+18.8 points) and synonyms (+19.9), and overlap for function (+4.0).</p>
+      <p>At that budget one pass over the 100 genes costs $37.25 with Multi-Agent and $85.35 with Single-Agent, about half as much. Pipeline and Memorization cost less and score lower.</p>
+    </div>
+
+    <h3>Six models in the same harness</h3>
+    <p class="prose">Multi-Agent, 16 papers per gene, 100 genes. Each &plusmn; is the half-width of a 95% gene-bootstrap interval.</p>
+    <div id="models"></div>
+    <p class="prose">GPT-5 has the highest mean recall, 57.3% against 56.5% for GPT-5-mini. The two intervals overlap, and GPT-5 costs about 15 times as much per gene ($5.89 against $0.40). No model leads on all three tasks: Claude Sonnet 4.6 leads on function (59.7%), GPT-5 on expression (60.9%) and GPT-5-mini on synonyms (57.3%).</p>
+
+    <h3>More tables</h3>
+    <div id="extra" class="dgroup" data-missing-k="20"></div>
+  </div></div>
+</section>
+
+<!-- 7. Where agents fail -->
+<section id="failures" aria-labelledby="h-failures">
+  <div class="wrap"><div class="band">
+    <p class="kicker">Where agents fail</p>
+    <h2 id="h-failures">Each capability fails in a measurable way.</h2>
+    <p class="prose">The letters match the capabilities above. Multi-Agent, GPT-5-mini, 16 papers per gene, 100 genes, unless noted. Causes are not isolated.</p>
+    <ol class="fails">
+      <li class="fail" id="fail-a">
+        <div class="fail-head"><span class="badge" aria-hidden="true">A</span><h3>Adaptive search</h3></div>
+        <p class="fail-num">40.9%</p>
+        <p class="fail-what">of the papers curators cite end up as evidence in the agent's answer, even at 16 papers per gene.</p>
+        <div class="meter" aria-hidden="true"><i style="--w:40.9%"></i></div>
+        <p class="more">Single-Agent reaches 36.3% and Pipeline 39.6%. A curator paper counts only when an answer cites it as evidence, so a paper that was opened but not cited does not count. In the run above, the agent opened 4 of the 5 curator papers and cites 3.</p>
+      </li>
+      <li class="fail" id="fail-b">
+        <div class="fail-head"><span class="badge" aria-hidden="true">B</span><h3>Context management</h3></div>
+        <p class="fail-num">−8.6<small>points</small></p>
+        <p class="fail-what">Function recall falls from 53.6% to 45.0% when the budget doubles from 16 to 32 papers.</p>
+        <div class="mrows">
+          <div class="mrow"><span>Function</span><b>53.6 &rarr; 45.0</b><div class="meter" aria-hidden="true"><i class="soft" style="--w:53.6%"></i><i style="--w:45.0%"></i></div></div>
+          <div class="mrow"><span>Expression</span><b>58.5 &rarr; 50.7</b><div class="meter" aria-hidden="true"><i class="soft" style="--w:58.5%"></i><i style="--w:50.7%"></i></div></div>
+          <div class="mrow"><span>Synonyms</span><b>57.3 &rarr; 48.1</b><div class="meter" aria-hidden="true"><i class="soft" style="--w:57.3%"></i><i style="--w:48.1%"></i></div></div>
+        </div>
+        <p class="more">Recall is lower on all three tasks at the larger budget, by 8.5 points on average. The paper names noise from later papers, pressure on context management and more opportunities for tool-use failures as candidate causes, and the scaling experiment does not isolate them. In the Single-Agent harness, function recall is 50.6 at 4 papers, 50.5 at 8 and 47.6 at 16. With DeepSeek V3.2, 94 of 100 Single-Agent runs failed or returned nothing, which the paper attributes to context overflow and tool-call errors.</p>
+      </li>
+      <li class="fail" id="fail-c">
+        <div class="fail-head"><span class="badge" aria-hidden="true">C</span><h3>Thorough extraction</h3></div>
+        <p class="fail-num">50%</p>
+        <p class="fail-what">recall on biological processes, against 66% on molecular functions.</p>
+        <div class="mrows">
+          <div class="mrow"><span>Molecular function</span><b>66%</b><div class="meter" aria-hidden="true"><i style="--w:66%"></i></div></div>
+          <div class="mrow"><span>Cellular component</span><b>57%</b><div class="meter" aria-hidden="true"><i style="--w:57%"></i></div></div>
+          <div class="mrow"><span>Biological process</span><b>50%</b><div class="meter" aria-hidden="true"><i style="--w:50%"></i></div></div>
+        </div>
+        <p class="more">A likely reason: processes are implied by experiments more often than stated, while a molecular function can be stated outright. The numbers are consistent with that reading and do not test it. Delegation has a cost too: Single-Agent scores higher than Multi-Agent on 19.5% of function annotations and 25.7% of expression annotations. The paper offers two possible reasons: a sub-agent's summary can drop detail, or a single accumulated context sometimes helps to combine evidence across papers.</p>
+      </li>
+      <li class="fail" id="fail-d">
+        <div class="fail-head"><span class="badge" aria-hidden="true">D</span><h3>Exact grounding</h3></div>
+        <p class="fail-num">20.8%</p>
+        <p class="fail-what">of functions get the exact term. Partial credit for neighboring terms lifts recall to 53.6%.</p>
+        <div class="mrows">
+          <div class="mrow"><span>Function: exact, then with partial credit</span><b>20.8 / 53.6</b><div class="meter" aria-hidden="true"><i class="soft" style="--w:53.6%"></i><i style="--w:20.8%"></i></div></div>
+          <div class="mrow"><span>Anatomy: exact, then with partial credit</span><b>13.9 / 58.5</b><div class="meter" aria-hidden="true"><i class="soft" style="--w:58.5%"></i><i style="--w:13.9%"></i></div></div>
+        </div>
+        <p class="more">The gap suggests that agents often reach the right biological neighborhood and then pick a nearby term, such as a parent or a sibling of the one curators chose.</p>
+      </li>
+      <li class="fail span2" id="fail-e">
+        <div class="fail-head"><span class="badge" aria-hidden="true">E</span><h3>Open-world judgment</h3></div>
+        <p class="fail-num">6 of 44</p>
+        <p class="fail-what">free-text term proposals that map to the full ontology match a term that had been hidden.</p>
+        <div class="meter prose" aria-hidden="true"><i style="--w:13.6%"></i></div>
+        <p class="more prose">In this setting the terms for 124 of the 770 function facts are removed from the ontology, so the agent must pick a nearby term or describe the finding in free text. Recall is 48.4% on the hidden facts and 55.4% on the rest (this analysis uses recall@20). The agent wrote 49 free-text proposals. An LLM resolver, searching the full ontology, mapped 44 of them to a term and 5 to none. The mean similarity between a resolved term and the hidden one is 0.19.</p>
+      </li>
+    </ol>
+  </div></div>
+</section>
+
+<!-- 8. Dataset -->
+<section id="dataset" aria-labelledby="h-dataset">
+  <div class="wrap"><div class="band">
+    <p class="kicker">Dataset</p>
+    <h2 id="h-dataset">100 genes, 16,898 full-text papers, 1,479 verified facts.</h2>
+    <div class="prose">
+      <h3>Genes</h3>
+      <ol class="funnel">
+        <li><b>3,999</b><span>genes with a FlyBase Gene Snapshot, the short expert summary the agent is given<i class="fbar" style="--w:100.0%"></i></span></li>
+        <li><b>3,446</b><span>with at least 10 full-text papers in the corpus<i class="fbar" style="--w:86.2%"></i></span></li>
+        <li><b>314</b><span>with at least one corpus-grounded annotation for both function and expression<i class="fbar" style="--w:7.9%"></i></span></li>
+        <li><b>100</b><span>kept: the top 100 by the smaller of those two counts<i class="fbar" style="--w:2.5%"></i></span></li>
+      </ol>
+      <h3>Corpus</h3>
+      <p>16,898 open-access full texts from PubMed Central, 140M+ words. They are the openly available part of the 105,000+ publications FlyBase references: 16,665 of the 69,404 references published since 2000, or 24.0%.</p>
+      <h3>Reference</h3>
+      <p>FlyBase holds 7,397 annotations for the 100 genes. A fact is scored only if it is verified as recoverable from the corpus: the paper curators cite is in the corpus and its text supports the fact. That leaves 770 function facts, 252 expression facts and 457 synonyms. For function and expression the check was done with an LLM (GPT-5) on the cited paper's text, and for synonyms by text match.</p>
+      <h3>Tasks</h3>
+    </div>
+    <div class="tscroll" tabindex="0" role="region" aria-label="The three tasks">
+      <table class="wide">
+        <thead><tr><th scope="col">Task</th><th scope="col">Question</th><th scope="col">Answer</th><th scope="col" class="n">Verified facts</th><th scope="col" class="n">Per gene</th><th scope="col" class="n">k</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Function</th><td>What does the gene do?</td><td>Gene Ontology terms</td><td class="n">770</td><td class="n">7.7</td><td class="n">30</td></tr>
+          <tr><th scope="row">Expression</th><td>Where and when is it expressed?</td><td>FlyBase anatomy terms, each with a developmental stage. The anatomy term is scored.</td><td class="n">252</td><td class="n">2.5</td><td class="n">10</td></tr>
+          <tr><th scope="row">Synonyms</th><td>What other names has it had?</td><td>Free-text names</td><td class="n">457</td><td class="n">4.6</td><td class="n">20</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div></div>
+</section>
+
+<!-- 9. Limitations -->
+<section id="limits" aria-labelledby="h-limits">
+  <div class="wrap"><div class="band">
+    <p class="kicker">Limitations</p>
+    <h2 id="h-limits">What these results do not show.</h2>
+    <ul class="plain prose">
+      <li><strong>One organism, one knowledge base.</strong> Every gene is from <i>Drosophila</i> and every label from FlyBase. The genes were chosen for having many papers and corpus-grounded annotations, so results may not carry over to less-studied genes or to other fields.</li>
+      <li><strong>Text only.</strong> Agents see the text of each paper. Evidence that sits in figures or supplementary tables is out of reach.</li>
+      <li><strong>An incomplete reference.</strong> It holds what curators recorded and what can be recovered from open-access text. A correct fact that curators never recorded earns nothing.</li>
+      <li><strong>Precision is only a diagnostic.</strong> For the same reason an answer missing from the reference is not necessarily wrong, so the precision and F1 tables probably understate quality.</li>
+      <li><strong>Autonomous runs only.</strong> Every result is an agent working alone. Curation with a person in the loop is not tested.</li>
+      <li><strong>The worked example is one run.</strong> It shows what a trajectory can look like, not how agents behave in general.</li>
+    </ul>
+  </div></div>
+</section>
+
+<!-- 10. Use it -->
+<section id="use" aria-labelledby="h-use">
+  <div class="wrap"><div class="band">
+    <p class="kicker">Use it</p>
+    <h2 id="h-use">Reproduce the paper's tables without an API key.</h2>
+    <div class="prose">
+      <p>The repository ships the frozen predictions behind the tables, so reproducing them needs no model credentials.</p>
+      <div class="code">
+        <div class="code-head"><span>Terminal</span><button type="button" class="copy" data-copy="cmd">Copy</button></div>
+        <pre id="cmd" tabindex="0">git clone https://github.com/xingjian-zhang/flyaoc
+cd flyaoc
+uv sync
+uv run python scripts/smoke_test.py
+uv run python scripts/reproduce_tables.py</pre>
+      </div>
+      <p>To score your own method, write its ranked predictions as JSONL and run <code>flyaoc-evaluate-predictions</code>. <code>docs/DATA.md</code> documents the format, and <code>artifacts/predictions/</code> holds example files. Rerunning the baselines is optional and needs provider credentials.</p>
+      <p>The dataset holds <code>benchmark.jsonl</code> (one row per gene: symbol, summary and verified labels), <code>corpus.jsonl</code> (one row per paper) and the three ontology files.</p>
+      <p class="btns"><a class="btn onpaper" href="https://github.com/xingjian-zhang/flyaoc" rel="noopener">Code on GitHub <span aria-hidden="true">&#8599;</span></a><a class="btn onpaper" href="https://huggingface.co/datasets/anonymous-042/flyaoc" rel="noopener">Dataset on Hugging Face <span aria-hidden="true">&#8599;</span></a></p>
+      <h3>Cite</h3>
+      <div class="code">
+        <div class="code-head"><span>BibTeX</span><button type="button" class="copy" data-copy="bib">Copy</button></div>
+        <pre id="bib" class="wrapit" tabindex="0">@inproceedings{zhang2026flyaoc,
+  title     = {FlyAOC: Evaluating Agentic Ontology Curation of Drosophila Scientific Knowledge Bases},
+  author    = {Zhang, Xingjian and Moylan, Sophia and Xiong, Ziyang and Mei, Qiaozhu and Luo, Yichen and Ma, Jiaqi W.},
+  booktitle = {Advances in Neural Information Processing Systems (Evaluations and Datasets Track)},
+  year      = {2026}
+}</pre>
+      </div>
+    </div>
+  </div></div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <p><strong>FlyAOC</strong> &middot; NeurIPS 2026, Evaluations &amp; Datasets Track</p>
+    <p>Annotations come from FlyBase and full texts from the open-access subset of PubMed Central. Numbers on this page come from the paper's tables and result files; the worked example comes from the trace of one run.</p>
+  </div>
+</footer>
+
+<script type="application/json" id="data">{"meta":{"title":"FlyAOC: Evaluating Agentic Ontology Curation of Drosophila Scientific Knowledge Bases","venue":"NeurIPS 2026, Evaluations & Datasets Track","authors":[["Xingjian Zhang",1],["Sophia Moylan",2],["Ziyang Xiong",3],["Qiaozhu Mei",1],["Yichen Luo",4],["Jiaqi W. Ma",2]],"affiliations":["University of Michigan","University of Illinois Urbana-Champaign","UC Berkeley","University of Washington"],"code":"https://github.com/xingjian-zhang/flyaoc","data":"https://huggingface.co/datasets/anonymous-042/flyaoc","page":"https://xingjianz.com/artifacts/flyaoc/"},"results":{"scaling":[{"model":"GPT-5-mini","baseline":"memorization","budget":0,"go":[49.6,46.2,53.1],"expr":[39.7,35.4,44.1],"syn":[37.4,32.8,42.7],"avg":[42.2,39.7,45.0]},{"model":"GPT-5-mini","baseline":"pipeline","budget":1,"go":[24.6,21.7,27.5],"expr":[16.9,12.2,21.6],"syn":[13.8,10.8,17.2],"avg":[18.4,16.0,20.9]},{"model":"GPT-5-mini","baseline":"pipeline","budget":2,"go":[32.7,29.5,35.8],"expr":[20.9,16.1,25.7],"syn":[20.6,17.1,24.5],"avg":[24.8,22.1,27.4]},{"model":"GPT-5-mini","baseline":"pipeline","budget":4,"go":[41.8,38.7,44.7],"expr":[29.2,23.6,34.4],"syn":[29.3,25.1,34.1],"avg":[33.4,30.6,36.2]},{"model":"GPT-5-mini","baseline":"pipeline","budget":8,"go":[45.8,42.4,49.2],"expr":[34.9,30.1,39.5],"syn":[35.4,30.8,40.5],"avg":[38.7,35.8,41.6]},{"model":"GPT-5-mini","baseline":"pipeline","budget":16,"go":[48.9,45.8,51.9],"expr":[41.9,37.3,46.3],"syn":[40.5,35.5,45.8],"avg":[43.8,41.0,46.6]},{"model":"GPT-5-mini","baseline":"single_agent","budget":1,"go":[46.5,42.9,50.3],"expr":[38.3,33.6,43.2],"syn":[40.3,34.6,46.6],"avg":[41.7,38.8,45.0]},{"model":"GPT-5-mini","baseline":"single_agent","budget":2,"go":[48.2,44.4,52.0],"expr":[43.0,38.2,48.1],"syn":[43.1,37.7,49.1],"avg":[44.8,41.9,48.1]},{"model":"GPT-5-mini","baseline":"single_agent","budget":4,"go":[50.6,47.9,53.5],"expr":[49.5,45.0,54.2],"syn":[45.7,40.1,52.2],"avg":[48.6,45.8,51.8]},{"model":"GPT-5-mini","baseline":"single_agent","budget":8,"go":[50.5,47.2,54.0],"expr":[49.6,45.2,54.0],"syn":[48.6,42.9,55.0],"avg":[49.6,46.5,53.0]},{"model":"GPT-5-mini","baseline":"single_agent","budget":16,"go":[47.6,44.3,51.2],"expr":[48.9,45.1,52.8],"syn":[49.2,42.9,56.4],"avg":[48.6,45.4,51.9]},{"model":"GPT-5-mini","baseline":"multi_agent","budget":1,"go":[37.5,34.0,41.2],"expr":[40.9,34.9,46.9],"syn":[39.4,33.9,45.4],"avg":[39.2,36.4,42.6]},{"model":"GPT-5-mini","baseline":"multi_agent","budget":2,"go":[45.8,42.6,49.2],"expr":[47.6,42.5,52.9],"syn":[47.5,42.1,53.7],"avg":[46.9,43.8,50.4]},{"model":"GPT-5-mini","baseline":"multi_agent","budget":4,"go":[48.9,45.1,52.9],"expr":[53.3,49.2,57.8],"syn":[51.9,46.2,58.6],"avg":[51.3,48.1,55.0]},{"model":"GPT-5-mini","baseline":"multi_agent","budget":8,"go":[50.4,47.7,53.3],"expr":[56.5,52.2,61.1],"syn":[54.3,47.9,61.3],"avg":[53.7,50.5,57.2]},{"model":"GPT-5-mini","baseline":"multi_agent","budget":16,"go":[53.6,50.6,56.7],"expr":[58.5,54.3,62.9],"syn":[57.3,51.2,64.0],"avg":[56.5,53.3,59.8]}],"models_ci":[{"model":"GPT-5-mini","baseline":"multi_agent","budget":16,"go":[53.6,50.5,56.7],"expr":[58.5,54.2,62.9],"syn":[57.3,51.3,64.0],"avg":[56.5,53.3,59.8]},{"model":"GPT-4o","baseline":"multi_agent","budget":16,"go":[47.6,43.9,51.5],"expr":[50.7,46.0,55.5],"syn":[48.6,42.6,55.2],"avg":[49.0,45.7,52.5]},{"model":"GPT-5","baseline":"multi_agent","budget":16,"go":[57.1,52.5,61.5],"expr":[60.9,53.5,67.6],"syn":[53.8,46.2,61.9],"avg":[57.3,51.5,62.4]},{"model":"Claude Sonnet 4.6","baseline":"multi_agent","budget":16,"go":[59.7,54.0,64.7],"expr":[58.4,52.7,64.0],"syn":[46.4,40.9,52.4],"avg":[54.8,50.7,59.0]},{"model":"MiniMax M2.5","baseline":"multi_agent","budget":16,"go":[53.1,49.8,56.4],"expr":[54.5,49.9,59.1],"syn":[53.0,47.3,59.1],"avg":[53.5,50.6,56.6]},{"model":"DeepSeek V3.2","baseline":"multi_agent","budget":16,"go":[23.7,18.8,29.0],"expr":[23.3,17.3,29.4],"syn":[26.9,21.5,32.8],"avg":[24.7,20.1,29.4]}],"cross_family":[{"model":"Claude Sonnet 4.6","baseline":"memorization","budget":0,"go":[52.7,49.9,55.6],"expr":[44.4,40.2,48.8],"syn":[38.1,33.2,43.3],"avg":[45.1,42.6,47.8]},{"model":"GPT-5-mini","baseline":"memorization","budget":0,"go":[49.6,46.2,53.0],"expr":[39.7,35.5,44.1],"syn":[37.4,32.7,42.6],"avg":[42.2,39.7,45.0]},{"model":"MiniMax M2.5","baseline":"memorization","budget":0,"go":[46.9,43.5,50.3],"expr":[40.5,35.4,45.9],"syn":[26.9,23.2,31.2],"avg":[38.1,35.3,41.2]},{"model":"DeepSeek V3.2","baseline":"memorization","budget":0,"go":[29.0,23.5,34.6],"expr":[26.4,20.9,31.9],"syn":[16.0,12.3,20.0],"avg":[23.8,19.8,27.8]},{"model":"Claude Sonnet 4.6","baseline":"single_agent","budget":16,"go":[58.9,55.9,62.0],"expr":[53.9,48.1,59.8],"syn":[48.8,43.4,54.8],"avg":[53.8,50.6,57.4]},{"model":"GPT-5-mini","baseline":"single_agent","budget":16,"go":[47.6,44.2,51.1],"expr":[48.9,45.0,52.8],"syn":[49.2,42.7,56.2],"avg":[48.6,45.4,51.9]},{"model":"MiniMax M2.5","baseline":"single_agent","budget":16,"go":[50.3,47.5,53.2],"expr":[46.6,42.2,51.3],"syn":[43.3,37.6,49.8],"avg":[46.7,43.7,50.1]},{"model":"DeepSeek V3.2","baseline":"single_agent","budget":16,"go":[3.5,0.4,7.8],"expr":[2.6,0.1,5.8],"syn":[1.8,0.2,3.8],"avg":[2.6,0.4,5.5]},{"model":"Claude Sonnet 4.6","baseline":"multi_agent","budget":16,"go":[59.7,54.0,64.8],"expr":[58.4,52.7,64.1],"syn":[46.4,40.8,52.4],"avg":[54.8,50.7,59.0]},{"model":"GPT-5-mini","baseline":"multi_agent","budget":16,"go":[53.6,50.6,56.7],"expr":[58.5,54.2,62.9],"syn":[57.3,51.2,64.1],"avg":[56.5,53.2,59.9]},{"model":"MiniMax M2.5","baseline":"multi_agent","budget":16,"go":[53.1,49.8,56.5],"expr":[54.5,49.8,59.1],"syn":[53.0,47.3,59.2],"avg":[53.5,50.7,56.6]},{"model":"DeepSeek V3.2","baseline":"multi_agent","budget":16,"go":[23.7,18.8,28.9],"expr":[23.3,17.3,29.4],"syn":[26.9,21.5,32.8],"avg":[24.7,20.1,29.3]}],"models":[{"model":"GPT-5-mini","cost":0.4,"tokens":"1.3M","pred":23,"go":[53.6,3.1],"expr":[58.5,4.4],"syn":[57.3,6.6],"avg":[56.5,3.4]},{"model":"GPT-4o","cost":2.74,"tokens":"1.2M","pred":17,"go":[47.6,3.8],"expr":[50.7,4.8],"syn":[48.6,6.7],"avg":[49.0,3.6]},{"model":"GPT-5","cost":5.89,"tokens":"1.4M","pred":29,"go":[57.1,4.6],"expr":[60.9,7.4],"syn":[53.8,8.0],"avg":[57.3,5.8]},{"model":"Claude Sonnet 4.6","cost":15.81,"tokens":"5.0M","pred":30,"go":[59.7,5.7],"expr":[58.4,5.7],"syn":[46.4,6.0],"avg":[54.8,4.2]},{"model":"MiniMax M2.5","cost":0.62,"tokens":"2.0M","pred":26,"go":[53.1,3.3],"expr":[54.5,4.6],"syn":[53.0,6.2],"avg":[53.5,3.0]},{"model":"DeepSeek V3.2","cost":0.74,"tokens":"1.2M","pred":9,"go":[23.7,5.3],"expr":[23.3,6.0],"syn":[26.9,5.9],"avg":[24.7,4.7]}],"budgets":[1,2,4,8,16],"refcov":{"single_agent":[13.0,20.7,28.6,36.7,36.3],"multi_agent":[12.1,20.2,28.8,34.3,40.9],"pipeline":[8.4,13.1,22.2,32.4,39.6]},"cost100":{"memorization":5.82,"single_agent":[9.09,15.29,25.45,50.74,85.35],"multi_agent":[4.32,7.85,13.13,23.23,37.25],"pipeline":[0.97,1.84,3.34,5.83,9.73]},"exact":{"memorization":[17.1,6.3,37.4],"pipeline":[12.5,3.6,40.5],"single_agent":[16.6,9.5,49.2],"multi_agent":[20.8,13.9,57.3]},"prf":{"memorization":{"go":[48.5,49.6,49.1],"expr":[36.5,39.7,38.1],"syn":[62.0,37.4,46.7]},"pipeline":{"go":[26.4,48.9,34.3],"expr":[28.8,41.9,34.1],"syn":[20.3,40.5,27.0]},"single_agent":{"go":[47.4,47.6,47.5],"expr":[36.1,48.9,41.5],"syn":[48.7,49.2,49.0]},"multi_agent":{"go":[44.0,53.6,48.3],"expr":[33.9,58.5,42.9],"syn":[47.8,57.3,52.1]}},"wdl":{"go":[184,372,389],"expr":[86,165,83],"syn":[37,108,745]},"aspect_miss":{"Molecular Function":34,"Cellular Component":43,"Biological Process":50},"budget32":{"16":[53.6,58.5,57.3],"32":[45.0,50.7,48.1]},"missing":{"pairs_total":770,"pairs_hidden":124,"pairs_available":646,"recall_available":55.4,"recall_hidden":48.4,"descriptions":49,"resolved":44,"exact":6,"mean_sim":0.19},"retrieval":[["Hybrid (rerank)",54.7,47.9,58.1],["Hybrid (WRRF)",52.6,49.6,57.4],["Lexical (BM25)",50.5,49.6,48.6],["Semantic (MedCPT)",23.9,18.9,27.8]],"deepseek_failed":{"memorization":36,"single_agent":94,"multi_agent":40},"dataset":{"genes":100,"papers":16898,"words":"140M+","annotations":7397,"verified":{"go":770,"expr":252,"syn":457},"per_gene":{"go":7.7,"expr":2.5,"syn":4.6},"k":{"go":30,"expr":10,"syn":20},"flybase_refs":"105,000+","coverage_post2000":[16665,69404],"gene_filter":[3999,3446,314,100]}},"example":{"gene":{"id":"FBgn0021760","symbol":"chb","summary":"chromosome bows (chb) encodes a microtubule plus-end tracking protein that promotes stabilization of microtubule dynamics. It is required for several mitotic aspects such as kinetochore attachment and central spindle formation. chb product is also essential for construction of polarized microtubule network in egg chambers and fusome formation in spermatogenesis and oogenesis.","linked_papers":50,"flybase_go":61,"flybase_expr":8,"flybase_syn":42},"run":{"model":"Claude Sonnet 4.6","harness":"Single-Agent","budget":16,"papers_read":15,"searches":9,"surfaced":118,"ontology_lookups":53,"tools":{"search_corpus":9,"get_paper_text":15,"search_go_terms":34,"search_anatomy_terms":13,"search_stage_terms":6,"submit_annotations":1},"seconds":434.4,"cost_usd":22.83,"tokens":7567795,"output_counts":{"go":14,"expr":6,"syn":9}},"searches":[{"n":1,"t":9.0,"query":"chb chromosome bows Drosophila","after_reads":0,"results":[{"pmcid":"PMC6737670","rank":1,"new":true},{"pmcid":"PMC7026268","rank":2,"new":true},{"pmcid":"PMC2919471","rank":3,"new":true},{"pmcid":"PMC7390633","rank":4,"new":true},{"pmcid":"PMC4229129","rank":5,"new":true},{"pmcid":"PMC3233583","rank":6,"new":true},{"pmcid":"PMC3349724","rank":7,"new":true},{"pmcid":"PMC10353892","rank":8,"new":true},{"pmcid":"PMC7067398","rank":9,"new":true},{"pmcid":"PMC2848394","rank":10,"new":true},{"pmcid":"PMC5707805","rank":11,"new":true},{"pmcid":"PMC8376041","rank":12,"new":true},{"pmcid":"PMC3490416","rank":13,"new":true},{"pmcid":"PMC193658","rank":14,"new":true},{"pmcid":"PMC4151556","rank":15,"new":true},{"pmcid":"PMC4120283","rank":16,"new":true},{"pmcid":"PMC3650302","rank":17,"new":true},{"pmcid":"PMC1463044","rank":18,"new":true},{"pmcid":"PMC4608789","rank":19,"new":true},{"pmcid":"PMC10688970","rank":20,"new":true}]},{"n":2,"t":9.0,"query":"microtubule plus-end tracking protein Drosophila kinetochore","after_reads":0,"results":[{"pmcid":"PMC11337005","rank":1,"new":true},{"pmcid":"PMC3166307","rank":2,"new":true},{"pmcid":"PMC7886193","rank":3,"new":true},{"pmcid":"PMC7530905","rank":4,"new":true},{"pmcid":"PMC2064132","rank":5,"new":true},{"pmcid":"PMC5849273","rank":6,"new":true},{"pmcid":"PMC2869377","rank":7,"new":true},{"pmcid":"PMC4687879","rank":8,"new":true},{"pmcid":"PMC1868777","rank":9,"new":true},{"pmcid":"PMC2998535","rank":10,"new":true},{"pmcid":"PMC2185570","rank":11,"new":true},{"pmcid":"PMC1868948","rank":12,"new":true},{"pmcid":"PMC3782542","rank":13,"new":true},{"pmcid":"PMC3216660","rank":14,"new":true},{"pmcid":"PMC3549975","rank":15,"new":true},{"pmcid":"PMC6932760","rank":16,"new":true},{"pmcid":"PMC6398982","rank":17,"new":true},{"pmcid":"PMC11809923","rank":18,"new":true},{"pmcid":"PMC4868501","rank":19,"new":true},{"pmcid":"PMC2582182","rank":20,"new":true}]},{"n":3,"t":18.6,"query":"chb Drosophila microtubule stabilization fusome","after_reads":0,"results":[{"pmcid":"PMC7612008","rank":1,"new":true},{"pmcid":"PMC3592921","rank":2,"new":true},{"pmcid":"PMC10299578","rank":3,"new":true},{"pmcid":"PMC6737670","rank":4,"new":false},{"pmcid":"PMC10059090","rank":5,"new":true},{"pmcid":"PMC7010594","rank":6,"new":true},{"pmcid":"PMC8241486","rank":7,"new":true},{"pmcid":"PMC11058685","rank":8,"new":true},{"pmcid":"PMC9639842","rank":9,"new":true},{"pmcid":"PMC2852135","rank":10,"new":true},{"pmcid":"PMC9117655","rank":11,"new":true},{"pmcid":"PMC3919068","rank":12,"new":true},{"pmcid":"PMC3376496","rank":13,"new":true},{"pmcid":"PMC7254552","rank":14,"new":true},{"pmcid":"PMC7016701","rank":15,"new":true},{"pmcid":"PMC2731561","rank":16,"new":true},{"pmcid":"PMC9708067","rank":17,"new":true},{"pmcid":"PMC10450580","rank":18,"new":true},{"pmcid":"PMC7026268","rank":19,"new":false},{"pmcid":"PMC5392429","rank":20,"new":true}]},{"n":4,"t":18.6,"query":"Kebab kinetochore EB1 associated protein Drosophila mitosis","after_reads":0,"results":[{"pmcid":"PMC3166307","rank":1,"new":false},{"pmcid":"PMC9323100","rank":2,"new":true},{"pmcid":"PMC2173155","rank":3,"new":true},{"pmcid":"PMC11337005","rank":4,"new":false},{"pmcid":"PMC7886193","rank":5,"new":false},{"pmcid":"PMC3080273","rank":6,"new":true},{"pmcid":"PMC6122986","rank":7,"new":true},{"pmcid":"PMC4687879","rank":8,"new":false},{"pmcid":"PMC5100292","rank":9,"new":true},{"pmcid":"PMC3549975","rank":10,"new":false},{"pmcid":"PMC2171195","rank":11,"new":true},{"pmcid":"PMC6363442","rank":12,"new":true},{"pmcid":"PMC6469034","rank":13,"new":true},{"pmcid":"PMC3115803","rank":14,"new":true},{"pmcid":"PMC2064361","rank":15,"new":true},{"pmcid":"PMC2234228","rank":16,"new":true},{"pmcid":"PMC2998535","rank":17,"new":false},{"pmcid":"PMC2537813","rank":18,"new":true},{"pmcid":"PMC3514792","rank":19,"new":true},{"pmcid":"PMC4154291","rank":20,"new":true}]},{"n":5,"t":27.0,"query":"Orbit CLASP fusome spermatogenesis oogenesis Drosophila microtubule","after_reads":1,"results":[{"pmcid":"PMC3592921","rank":1,"new":false},{"pmcid":"PMC8015252","rank":2,"new":true},{"pmcid":"PMC4583408","rank":3,"new":true},{"pmcid":"PMC4029619","rank":4,"new":true},{"pmcid":"PMC3469441","rank":5,"new":true},{"pmcid":"PMC3919068","rank":6,"new":false},{"pmcid":"PMC7010594","rank":7,"new":false},{"pmcid":"PMC10059090","rank":8,"new":false},{"pmcid":"PMC5577909","rank":9,"new":true},{"pmcid":"PMC2175100","rank":10,"new":true},{"pmcid":"PMC3115803","rank":11,"new":false},{"pmcid":"PMC2175098","rank":12,"new":true},{"pmcid":"PMC8241486","rank":13,"new":false},{"pmcid":"PMC4312039","rank":14,"new":true},{"pmcid":"PMC10299578","rank":15,"new":false},{"pmcid":"PMC6719438","rank":16,"new":true},{"pmcid":"PMC7016701","rank":17,"new":false},{"pmcid":"PMC10450580","rank":18,"new":false},{"pmcid":"PMC2872918","rank":19,"new":true},{"pmcid":"PMC9117655","rank":20,"new":false}]},{"n":6,"t":40.0,"query":"chromosome bows Drosophila central spindle kinetochore attachment","after_reads":1,"results":[{"pmcid":"PMC6363442","rank":1,"new":false},{"pmcid":"PMC4687879","rank":2,"new":false},{"pmcid":"PMC2173411","rank":3,"new":true},{"pmcid":"PMC11809923","rank":4,"new":false},{"pmcid":"PMC4608789","rank":5,"new":false},{"pmcid":"PMC5448806","rank":6,"new":true},{"pmcid":"PMC1500813","rank":7,"new":true},{"pmcid":"PMC6581285","rank":8,"new":true},{"pmcid":"PMC2185570","rank":9,"new":false},{"pmcid":"PMC6359016","rank":10,"new":true},{"pmcid":"PMC11757092","rank":11,"new":true},{"pmcid":"PMC2998452","rank":12,"new":true},{"pmcid":"PMC11321039","rank":13,"new":true},{"pmcid":"PMC3549975","rank":14,"new":false},{"pmcid":"PMC3782542","rank":15,"new":false},{"pmcid":"PMC4058087","rank":16,"new":true},{"pmcid":"PMC6779278","rank":17,"new":true},{"pmcid":"PMC1950589","rank":18,"new":true},{"pmcid":"PMC9688759","rank":19,"new":true},{"pmcid":"PMC2525683","rank":20,"new":true}]},{"n":7,"t":40.0,"query":"FBgn0021760 Drosophila microtubule egg chamber polarized network","after_reads":1,"results":[{"pmcid":"PMC9117655","rank":1,"new":false},{"pmcid":"PMC8241486","rank":2,"new":false},{"pmcid":"PMC10523470","rank":3,"new":true},{"pmcid":"PMC11555706","rank":4,"new":true},{"pmcid":"PMC6333208","rank":5,"new":true},{"pmcid":"PMC9639842","rank":6,"new":false},{"pmcid":"PMC7961075","rank":7,"new":true},{"pmcid":"PMC7072342","rank":8,"new":true},{"pmcid":"PMC3376496","rank":9,"new":false},{"pmcid":"PMC3519655","rank":10,"new":true},{"pmcid":"PMC8791603","rank":11,"new":true},{"pmcid":"PMC3056411","rank":12,"new":true},{"pmcid":"PMC4772872","rank":13,"new":true},{"pmcid":"PMC5720821","rank":14,"new":true},{"pmcid":"PMC2593744","rank":15,"new":true},{"pmcid":"PMC7174421","rank":16,"new":true},{"pmcid":"PMC10814754","rank":17,"new":true},{"pmcid":"PMC4864504","rank":18,"new":true},{"pmcid":"PMC8355207","rank":19,"new":true},{"pmcid":"PMC9682419","rank":20,"new":true}]},{"n":8,"t":49.8,"query":"Orbit MAST CLASP Drosophila egg chamber oocyte microtubule network","after_reads":2,"results":[{"pmcid":"PMC4583408","rank":1,"new":false},{"pmcid":"PMC3592921","rank":2,"new":false},{"pmcid":"PMC3731388","rank":3,"new":true},{"pmcid":"PMC8015252","rank":4,"new":false},{"pmcid":"PMC3115803","rank":5,"new":false},{"pmcid":"PMC3338440","rank":6,"new":true},{"pmcid":"PMC7010594","rank":7,"new":false},{"pmcid":"PMC4029619","rank":8,"new":false},{"pmcid":"PMC5100292","rank":9,"new":false},{"pmcid":"PMC2175100","rank":10,"new":false},{"pmcid":"PMC4728319","rank":11,"new":true},{"pmcid":"PMC4864504","rank":12,"new":false},{"pmcid":"PMC3469441","rank":13,"new":false},{"pmcid":"PMC9323100","rank":14,"new":false},{"pmcid":"PMC9117655","rank":15,"new":false},{"pmcid":"PMC11555706","rank":16,"new":false},{"pmcid":"PMC10523470","rank":17,"new":false},{"pmcid":"PMC8355207","rank":18,"new":false},{"pmcid":"PMC8241486","rank":19,"new":false},{"pmcid":"PMC5354100","rank":20,"new":true}]},{"n":9,"t":63.9,"query":"MAST orbit Drosophila oogenesis egg chamber microtubule network","after_reads":4,"results":[{"pmcid":"PMC3592921","rank":1,"new":false},{"pmcid":"PMC7010594","rank":2,"new":false},{"pmcid":"PMC8015252","rank":3,"new":false},{"pmcid":"PMC2175100","rank":4,"new":false},{"pmcid":"PMC4583408","rank":5,"new":false},{"pmcid":"PMC3115803","rank":6,"new":false},{"pmcid":"PMC9117655","rank":7,"new":false},{"pmcid":"PMC11555706","rank":8,"new":false},{"pmcid":"PMC7354890","rank":9,"new":true},{"pmcid":"PMC2175098","rank":10,"new":false},{"pmcid":"PMC8241486","rank":11,"new":false},{"pmcid":"PMC3376496","rank":12,"new":false},{"pmcid":"PMC2149350","rank":13,"new":true},{"pmcid":"PMC9639842","rank":14,"new":false},{"pmcid":"PMC3919068","rank":15,"new":false},{"pmcid":"PMC10814754","rank":16,"new":false},{"pmcid":"PMC4011086","rank":17,"new":true},{"pmcid":"PMC6333208","rank":18,"new":false},{"pmcid":"PMC8355207","rank":19,"new":false},{"pmcid":"PMC2872918","rank":20,"new":false}]}],"timeline":[{"kind":"search","n":1,"t":9.0},{"kind":"search","n":2,"t":9.0},{"kind":"search","n":3,"t":18.6},{"kind":"search","n":4,"t":18.6},{"kind":"read","n":1,"t":27.0,"pmcid":"PMC3166307"},{"kind":"search","n":5,"t":27.0},{"kind":"search","n":6,"t":40.0},{"kind":"search","n":7,"t":40.0},{"kind":"read","n":2,"t":49.8,"pmcid":"PMC3592921"},{"kind":"search","n":8,"t":49.8},{"kind":"read","n":3,"t":57.3,"pmcid":"PMC2175100"},{"kind":"read","n":4,"t":57.3,"pmcid":"PMC2173411"},{"kind":"search","n":9,"t":63.9},{"kind":"read","n":5,"t":63.9,"pmcid":"PMC4029619"},{"kind":"read","n":6,"t":70.1,"pmcid":"PMC5100292"},{"kind":"read","n":7,"t":70.1,"pmcid":"PMC8015252"},{"kind":"read","n":8,"t":77.5,"pmcid":"PMC4583408"},{"kind":"read","n":9,"t":77.5,"pmcid":"PMC3731388"},{"kind":"read","n":10,"t":85.1,"pmcid":"PMC2872918"},{"kind":"read","n":11,"t":85.1,"pmcid":"PMC2175098"},{"kind":"read","n":12,"t":92.0,"pmcid":"PMC3514792"},{"kind":"read","n":13,"t":92.0,"pmcid":"PMC3216660"},{"kind":"read","n":14,"t":99.4,"pmcid":"PMC6719438"},{"kind":"read","n":15,"t":99.4,"pmcid":"PMC7530905"}],"reads":["PMC3166307","PMC3592921","PMC2175100","PMC2173411","PMC4029619","PMC5100292","PMC8015252","PMC4583408","PMC3731388","PMC2872918","PMC2175098","PMC3514792","PMC3216660","PMC6719438","PMC7530905"],"papers":{"PMC9708067":{"title":"Conservation of oocyte development in germline cysts from Drosophila to mouse","linked":false,"source":false,"read":null,"first_seen":[3,17],"cited_by_output":0},"PMC3080273":{"title":"Anaphase B spindle dynamics in Drosophila S2 cells: Comparison with embryo spindles","linked":false,"source":false,"read":null,"first_seen":[4,6],"cited_by_output":0},"PMC4772872":{"title":"Building from the ground up: basement membranes in Drosophila development","linked":false,"source":false,"read":null,"first_seen":[7,13],"cited_by_output":0},"PMC5849273":{"title":"Kinesin-5 mediated chromosome congression in insect spindles","linked":false,"source":false,"read":null,"first_seen":[2,6],"cited_by_output":0},"PMC2998452":{"title":"A single mutation results in diploid gamete formation and parthenogenesis in a Drosophila yemanuclein-alpha meiosis I defective mutant","linked":false,"source":false,"read":null,"first_seen":[6,12],"cited_by_output":0},"PMC4151556":{"title":"The role of MOF in the ionizing radiation response is conserved in Drosophila melanogaster","linked":false,"source":false,"read":null,"first_seen":[1,15],"cited_by_output":0},"PMC7390633":{"title":"A Drosophila model of oral peptide therapeutics for adult intestinal stem cell tumors","linked":false,"source":false,"read":null,"first_seen":[1,4],"cited_by_output":0},"PMC7016701":{"title":"The Drosophila Citrate Lyase Is Required for Cell Division during Spermatogenesis","linked":false,"source":false,"read":null,"first_seen":[3,15],"cited_by_output":0},"PMC7026268":{"title":"A Connected Network of Interacting Proteins Is Involved in Human-Tau Toxicity in Drosophila","linked":true,"source":false,"read":null,"first_seen":[1,2],"cited_by_output":0},"PMC4864504":{"title":"Symmetry-breaking in an edgeless epithelium by Fat2-regulated MT polarity","linked":true,"source":false,"read":null,"first_seen":[7,18],"cited_by_output":0},"PMC5392429":{"title":"A visual screen for diet-regulated proteins in the Drosophila ovary using GFP protein trap lines","linked":false,"source":false,"read":null,"first_seen":[3,20],"cited_by_output":0},"PMC2175098":{"title":"Microtubules in orbit","linked":true,"source":false,"read":11,"first_seen":[5,12],"cited_by_output":0},"PMC4011086":{"title":"The Drosophila MAST kinase Drop out is required to initiate membrane compartmentalisation during cellularisation and regulates dynein-based transport","linked":false,"source":false,"read":null,"first_seen":[9,17],"cited_by_output":0},"PMC9639842":{"title":"Drosophila CG17003/leaky (lky) is required for microtubule acetylation in early germ cells in Drosophila ovary","linked":false,"source":false,"read":null,"first_seen":[3,9],"cited_by_output":0},"PMC4312039":{"title":"ALIX and ESCRT-III Coordinately Control Cytokinetic Abscission during Germline Stem Cell Division In Vivo","linked":false,"source":false,"read":null,"first_seen":[5,14],"cited_by_output":0},"PMC4120283":{"title":"Reversal of an ancient sex chromosome to an autosome in Drosophila","linked":false,"source":false,"read":null,"first_seen":[1,16],"cited_by_output":0},"PMC3650302":{"title":"Organization and Evolution of Drosophila Terminin: Similarities and Differences between Drosophila and Human Telomeres","linked":false,"source":false,"read":null,"first_seen":[1,17],"cited_by_output":0},"PMC2149350":{"title":"Nup154, a New Drosophila Gene Essential for Male and Female Gametogenesis Is Related to the Nup155 Vertebrate Nucleoporin Gene","linked":false,"source":false,"read":null,"first_seen":[9,13],"cited_by_output":0},"PMC10523470":{"title":"The dynamic duo of microtubule polymerase Mini spindles/XMAP215 and cytoplasmic dynein is essential for maintaining Drosophila oocyte fate","linked":false,"source":false,"read":null,"first_seen":[7,3],"cited_by_output":0},"PMC10299578":{"title":"Genetic and Epigenetic Regulation of Drosophila Oocyte Determination","linked":false,"source":false,"read":null,"first_seen":[3,3],"cited_by_output":0},"PMC6737670":{"title":"bicoid RNA localization requires the trans-Golgi network","linked":true,"source":false,"read":null,"first_seen":[1,1],"cited_by_output":0},"PMC3115803":{"title":"EB1 promotes microtubule dynamics by recruiting Sentin in Drosophila cells","linked":false,"source":false,"read":null,"first_seen":[4,14],"cited_by_output":0},"PMC2998535":{"title":"Coupling between microtubule sliding, plus-end growth and spindle length revealed by kinesin-8 depletion","linked":false,"source":false,"read":null,"first_seen":[2,10],"cited_by_output":0},"PMC2869377":{"title":"The Spectraplakin Short Stop Is an Actin–Microtubule Cross-Linker That Contributes to Organization of the Microtubule Network","linked":false,"source":false,"read":null,"first_seen":[2,7],"cited_by_output":0},"PMC5720821":{"title":"Epithelial rotation is preceded by planar symmetry breaking of actomyosin and protects epithelial tissue from cell deformations","linked":false,"source":false,"read":null,"first_seen":[7,14],"cited_by_output":0},"PMC2582182":{"title":"BicaudalD Actively Regulates Microtubule Motor Activity in Lipid Droplet Transport","linked":false,"source":false,"read":null,"first_seen":[2,20],"cited_by_output":0},"PMC3519655":{"title":"Drosophila egg chamber elongation","linked":false,"source":false,"read":null,"first_seen":[7,10],"cited_by_output":0},"PMC3919068":{"title":"asunder is required for dynein localization and dorsal fate determination during Drosophila oogenesis","linked":false,"source":false,"read":null,"first_seen":[3,12],"cited_by_output":0},"PMC1500813":{"title":"Drosophila CENP-A Mutations Cause a BubR1- Dependent Early Mitotic Delay without Normal Localization of Kinetochore Components","linked":false,"source":false,"read":null,"first_seen":[6,7],"cited_by_output":0},"PMC6398982":{"title":"Microtubule plus-ends act as physical signaling hubs to activate RhoA during cytokinesis","linked":false,"source":false,"read":null,"first_seen":[2,17],"cited_by_output":0},"PMC4058087":{"title":"Cenp-meta is required for sustained spindle checkpoint","linked":false,"source":false,"read":null,"first_seen":[6,16],"cited_by_output":0},"PMC3549975":{"title":"Elevated polar ejection forces stabilize kinetochore–microtubule attachments","linked":false,"source":false,"read":null,"first_seen":[2,15],"cited_by_output":0},"PMC9688759":{"title":"Chromosome Tug of War: Dicentric Chromosomes and the Centromere Strength Hypothesis","linked":false,"source":false,"read":null,"first_seen":[6,19],"cited_by_output":0},"PMC2173411":{"title":"MAST/Orbit has a role in microtubule–kinetochore attachment and is essential for chromosome alignment and maintenance of spindle bipolarity","linked":true,"source":true,"read":4,"first_seen":[6,3],"cited_by_output":3},"PMC193658":{"title":"Comparison of K+-channel genes within the genomes of Anopheles gambiae and Drosophila melanogaster","linked":false,"source":false,"read":null,"first_seen":[1,14],"cited_by_output":0},"PMC6779278":{"title":"The checkpoint protein Zw10 connects CAL1-dependent CENP-A centromeric loading and mitosis duration in Drosophila cells","linked":false,"source":false,"read":null,"first_seen":[6,17],"cited_by_output":0},"PMC4868501":{"title":"A genome-wide RNAi screen for microtubule bundle formation and lysosome motility regulation in Drosophila S2 cells","linked":false,"source":false,"read":null,"first_seen":[2,19],"cited_by_output":0},"PMC6719438":{"title":"The molecular architecture of the meiotic spindle is remodeled during metaphase arrest in oocytes","linked":true,"source":false,"read":14,"first_seen":[5,16],"cited_by_output":0},"PMC6122986":{"title":"NOD is a plus end–directed motor that binds EB1 via a new microtubule tip localization sequence","linked":false,"source":false,"read":null,"first_seen":[4,7],"cited_by_output":0},"PMC8376041":{"title":"Quantification reveals early dynamics in Drosophila maternal gradients","linked":false,"source":false,"read":null,"first_seen":[1,12],"cited_by_output":0},"PMC11321039":{"title":"Meiosis-specific functions of kinetochore protein SPC105R required for chromosome segregation in Drosophila oocytes","linked":false,"source":false,"read":null,"first_seen":[6,13],"cited_by_output":0},"PMC2171195":{"title":"Mechanisms for focusing mitotic spindle poles by minus end–directed motor proteins","linked":false,"source":false,"read":null,"first_seen":[4,11],"cited_by_output":0},"PMC3490416":{"title":"Little Evidence for Demasculinization of the Drosophila X Chromosome among Genes Expressed in the Male Germline","linked":false,"source":false,"read":null,"first_seen":[1,13],"cited_by_output":0},"PMC7010594":{"title":"Coordinating Proliferation, Polarity, and Cell Fate in the Drosophila Female Germline","linked":false,"source":false,"read":null,"first_seen":[3,6],"cited_by_output":0},"PMC11337005":{"title":"Organization of microtubule plus-end dynamics by phase separation in mitosis","linked":false,"source":false,"read":null,"first_seen":[2,1],"cited_by_output":0},"PMC2852135":{"title":"Mago Nashi, Tsunagi/Y14 and Ranshi form a complex that influences oocyte differentiation in Drosophila melanogaster","linked":false,"source":false,"read":null,"first_seen":[3,10],"cited_by_output":0},"PMC9682419":{"title":"Follicle cell contact maintains main body axis polarity in the Drosophila melanogaster oocyte","linked":false,"source":false,"read":null,"first_seen":[7,20],"cited_by_output":0},"PMC9323100":{"title":"Genetic Control of Kinetochore-Driven Microtubule Growth in Drosophila Mitosis","linked":true,"source":false,"read":null,"first_seen":[4,2],"cited_by_output":0},"PMC3233583":{"title":"Antibody Labelling of Resilin in Energy Stores for Jumping in Plant Sucking Insects","linked":false,"source":false,"read":null,"first_seen":[1,6],"cited_by_output":0},"PMC3592921":{"title":"Orbit/CLASP Is Required for Germline Cyst Formation through Its Developmental Control of Fusomes and Ring Canals in Drosophila Males","linked":true,"source":true,"read":2,"first_seen":[3,2],"cited_by_output":8},"PMC5100292":{"title":"Five factors can reconstitute all three phases of microtubule polymerization dynamics","linked":true,"source":false,"read":6,"first_seen":[4,9],"cited_by_output":1},"PMC7530905":{"title":"Kinetochore proteins suppress neuronal microtubule dynamics and promote dendrite regeneration","linked":false,"source":false,"read":15,"first_seen":[2,4],"cited_by_output":0},"PMC11757092":{"title":"ZW10: an emerging orchestrator of organelle dynamics during the cell division cycle","linked":false,"source":false,"read":null,"first_seen":[6,11],"cited_by_output":0},"PMC2537813":{"title":"Identification of Drosophila Mitotic Genes by Combining Co-Expression Analysis and RNA Interference","linked":false,"source":false,"read":null,"first_seen":[4,18],"cited_by_output":0},"PMC2872918":{"title":"Clasp-mediated microtubule bundling regulates persistent motility and contact repulsion in Drosophila macrophages in vivo","linked":true,"source":false,"read":10,"first_seen":[5,19],"cited_by_output":0},"PMC7067398":{"title":"Endosomal Wnt signaling proteins control microtubule nucleation in dendrites","linked":true,"source":false,"read":null,"first_seen":[1,9],"cited_by_output":0},"PMC4583408":{"title":"TOG Proteins Are Spatially Regulated by Rac-GSK3β to Control Interphase Microtubule Dynamics","linked":true,"source":false,"read":8,"first_seen":[5,3],"cited_by_output":1},"PMC9117655":{"title":"Polarity Events in the Drosophila melanogaster Oocyte","linked":false,"source":false,"read":null,"first_seen":[3,11],"cited_by_output":0},"PMC3056411":{"title":"Tissue elongation requires oscillating contractions of a basal actomyosin network","linked":false,"source":false,"read":null,"first_seen":[7,12],"cited_by_output":0},"PMC6932760":{"title":"Microtubules are necessary for proper Reticulon localization during mitosis","linked":false,"source":false,"read":null,"first_seen":[2,16],"cited_by_output":0},"PMC6363442":{"title":"Drosophila kinesin-8 stabilizes the kinetochore–microtubule interaction","linked":false,"source":false,"read":null,"first_seen":[4,12],"cited_by_output":0},"PMC11555706":{"title":"The mRNA dynamics underpinning translational control mechanisms of Drosophila melanogaster oogenesis","linked":false,"source":false,"read":null,"first_seen":[7,4],"cited_by_output":0},"PMC2064132":{"title":"Three microtubule severing enzymes contribute to the “Pacman-flux” machinery that moves chromosomes","linked":false,"source":false,"read":null,"first_seen":[2,5],"cited_by_output":0},"PMC2064361":{"title":"Spindly, a novel protein essential for silencing the spindle assembly checkpoint, recruits dynein to the kinetochore","linked":false,"source":false,"read":null,"first_seen":[4,15],"cited_by_output":0},"PMC10450580":{"title":"Milton assembles large mitochondrial clusters, mitoballs, to sustain spermatogenesis","linked":false,"source":false,"read":null,"first_seen":[3,18],"cited_by_output":0},"PMC6359016":{"title":"Aurora A Protein Kinase: To the Centrosome and Beyond","linked":false,"source":false,"read":null,"first_seen":[6,10],"cited_by_output":0},"PMC10814754":{"title":"The Importance of the Position of the Nucleus in Drosophila Oocyte Development","linked":false,"source":false,"read":null,"first_seen":[7,17],"cited_by_output":0},"PMC3166307":{"title":"Kebab: Kinetochore and EB1 Associated Basic Protein That Dynamically Changes Its Localisation during Drosophila Mitosis","linked":false,"source":false,"read":1,"first_seen":[2,2],"cited_by_output":0},"PMC3349724":{"title":"Identification of Genes That Promote or Antagonize Somatic Homolog Pairing Using a High-Throughput FISH–Based Screen","linked":true,"source":false,"read":null,"first_seen":[1,7],"cited_by_output":0},"PMC4029619":{"title":"Orbit/CLASP Is Required for Myosin Accumulation at the Cleavage Furrow in Drosophila Male Meiosis","linked":true,"source":false,"read":5,"first_seen":[5,4],"cited_by_output":2},"PMC2185570":{"title":"CENP-meta, an Essential Kinetochore Kinesin Required for the Maintenance of Metaphase Chromosome Alignment in Drosophila","linked":false,"source":false,"read":null,"first_seen":[2,11],"cited_by_output":0},"PMC7254552":{"title":"Temporal remodeling of the cell cycle accompanies differentiation in the Drosophila germline","linked":false,"source":false,"read":null,"first_seen":[3,14],"cited_by_output":0},"PMC7886193":{"title":"Kinetochore-independent mechanisms of sister chromosome separation","linked":false,"source":false,"read":null,"first_seen":[2,3],"cited_by_output":0},"PMC5577909":{"title":"Germ cell connectivity enhances cell death in response to DNA damage in the Drosophila testis","linked":false,"source":false,"read":null,"first_seen":[5,9],"cited_by_output":0},"PMC6333208":{"title":"Collective Growth in a Small Cell Network","linked":false,"source":false,"read":null,"first_seen":[7,5],"cited_by_output":0},"PMC4608789":{"title":"Lateral and End-On Kinetochore Attachments Are Coordinated to Achieve Bi-orientation in Drosophila Oocytes","linked":false,"source":false,"read":null,"first_seen":[1,19],"cited_by_output":0},"PMC8791603":{"title":"The Drosophila anterior-posterior axis is polarized by asymmetric myosin activation","linked":false,"source":false,"read":null,"first_seen":[7,11],"cited_by_output":0},"PMC3782542":{"title":"Insights from an erroneous kinetochore-microtubule attachment state","linked":false,"source":false,"read":null,"first_seen":[2,13],"cited_by_output":0},"PMC8355207":{"title":"Gatekeeper function for Short stop at the ring canals of the Drosophila ovary","linked":false,"source":false,"read":null,"first_seen":[7,19],"cited_by_output":0},"PMC11058685":{"title":"The Shot CH1 domain recognises a distinct form of F-actin during Drosophila oocyte determination","linked":false,"source":false,"read":null,"first_seen":[3,8],"cited_by_output":0},"PMC2919471":{"title":"Distance measurements via the morphogen gradient of Bicoid in Drosophila embryos","linked":false,"source":false,"read":null,"first_seen":[1,3],"cited_by_output":0},"PMC4687879":{"title":"The microtubule catastrophe promoter Sentin delays stable kinetochore–microtubule attachment in oocytes","linked":false,"source":false,"read":null,"first_seen":[2,8],"cited_by_output":0},"PMC3338440":{"title":"The apoptotic engulfment protein Ced-6 participates in clathrin-mediated yolk uptake in Drosophila egg chambers","linked":false,"source":false,"read":null,"first_seen":[8,6],"cited_by_output":0},"PMC3376496":{"title":"Notch Signaling during Oogenesis in Drosophila melanogaster","linked":false,"source":false,"read":null,"first_seen":[3,13],"cited_by_output":0},"PMC5354100":{"title":"Fat2 and Lar Define a Basally Localized Planar Signaling System Controlling Collective Cell Migration","linked":true,"source":false,"read":null,"first_seen":[8,20],"cited_by_output":0},"PMC10353892":{"title":"Identification of PP2A-B55 targets uncovers regulation of emerin during nuclear envelope reassembly in Drosophila","linked":true,"source":false,"read":null,"first_seen":[1,8],"cited_by_output":0},"PMC5448806":{"title":"The Drosophila orthologue of the INT6 onco-protein regulates mitotic microtubule growth and kinetochore structure","linked":false,"source":false,"read":null,"first_seen":[6,6],"cited_by_output":0},"PMC8241486":{"title":"The careful control of Polo kinase by APC/C-Ube2C ensures the intercellular transport of germline centrosomes during Drosophila oogenesis","linked":false,"source":false,"read":null,"first_seen":[3,7],"cited_by_output":0},"PMC1868948":{"title":"Polarity and intracellular compartmentalization of Drosophila neurons","linked":false,"source":false,"read":null,"first_seen":[2,12],"cited_by_output":0},"PMC2848394":{"title":"Organism-scale modeling of early Drosophila patterning via Bone Morphogenetic Proteins","linked":false,"source":false,"read":null,"first_seen":[1,10],"cited_by_output":0},"PMC2731561":{"title":"Microtubules, the ER and Exu: New associations revealed by analysis of mini spindles mutations","linked":false,"source":false,"read":null,"first_seen":[3,16],"cited_by_output":0},"PMC3216660":{"title":"The microtubule lattice and plus-end association of Drosophila Mini spindles is spatially regulated to fine-tune microtubule dynamics","linked":false,"source":false,"read":13,"first_seen":[2,14],"cited_by_output":0},"PMC4395129":{"title":"Drosophila CLIP-190 and mammalian CLIP-170 display reduced microtubule plus end association in the nervous system","linked":true,"source":true,"read":null,"first_seen":null,"cited_by_output":0},"PMC4229129":{"title":"αTubulin 67C and Ncd Are Essential for Establishing a Cortical Microtubular Network and Formation of the Bicoid mRNA Gradient in Drosophila","linked":false,"source":false,"read":null,"first_seen":[1,5],"cited_by_output":0},"PMC7961075":{"title":"Cellular and Supracellular Planar Polarity: A Multiscale Cue to Elongate the Drosophila Egg Chamber","linked":false,"source":false,"read":null,"first_seen":[7,7],"cited_by_output":0},"PMC1950589":{"title":"Spatial organization of a ubiquitous eukaryotic kinetochore protein network in Drosophila chromosomes","linked":false,"source":false,"read":null,"first_seen":[6,18],"cited_by_output":0},"PMC3731388":{"title":"A Cryptic TOG Domain with a Distinct Architecture Underlies CLASP- Dependent Bipolar Spindle Formation","linked":true,"source":true,"read":9,"first_seen":[8,3],"cited_by_output":0},"PMC2173155":{"title":"Drosophila EB1 is important for proper assembly, dynamics, and positioning of the mitotic spindle","linked":false,"source":false,"read":null,"first_seen":[4,3],"cited_by_output":0},"PMC7612008":{"title":"Symmetry breaking in the female germline cyst","linked":false,"source":false,"read":null,"first_seen":[3,1],"cited_by_output":0},"PMC1463044":{"title":"Epigenetic Telomere Protection by Drosophila DNA Damage Response Pathways","linked":false,"source":false,"read":null,"first_seen":[1,18],"cited_by_output":0},"PMC5707805":{"title":"Landscape and evolution of tissue-specific alternative polyadenylation across Drosophila species","linked":true,"source":false,"read":null,"first_seen":[1,11],"cited_by_output":0},"PMC8015252":{"title":"Orbit/CLASP determines centriole length by antagonising Klp10A in Drosophila spermatocytes","linked":true,"source":false,"read":7,"first_seen":[5,2],"cited_by_output":1},"PMC4728319":{"title":"Polarization of the epithelial layer and apical localization of integrins are required for engulfment of apoptotic cells in the Drosophila ovary","linked":true,"source":false,"read":null,"first_seen":[8,11],"cited_by_output":0},"PMC2175100":{"title":"Orbit, a Novel Microtubule-Associated Protein Essential for Mitosis in Drosophila melanogaster","linked":true,"source":true,"read":3,"first_seen":[5,10],"cited_by_output":4},"PMC10688970":{"title":"Chromosome-specific maturation of the epigenome in the Drosophila male germline","linked":false,"source":false,"read":null,"first_seen":[1,20],"cited_by_output":0},"PMC2234228":{"title":"Akt regulates centrosome migration and spindle orientation in the early Drosophila melanogaster embryo","linked":false,"source":false,"read":null,"first_seen":[4,16],"cited_by_output":0},"PMC6581285":{"title":"Sister centromere fusion during meiosis I depends on maintaining cohesins and destabilizing microtubule attachments","linked":false,"source":false,"read":null,"first_seen":[6,8],"cited_by_output":0},"PMC4154291":{"title":"The kinesin-13 KLP10A motor regulates oocyte spindle length and affects EB1 binding without altering microtubule growth rates","linked":false,"source":false,"read":null,"first_seen":[4,20],"cited_by_output":0},"PMC6469034":{"title":"The role of Patronin in Drosophila mitosis","linked":false,"source":false,"read":null,"first_seen":[4,13],"cited_by_output":0},"PMC7354890":{"title":"Comparative analysis of taxol-derived fluorescent probes to assess microtubule networks in a complex live three-dimensional tissue","linked":false,"source":false,"read":null,"first_seen":[9,9],"cited_by_output":0},"PMC7072342":{"title":"Modulation of Cell–Cell Interactions in Drosophila Oocyte Development","linked":false,"source":false,"read":null,"first_seen":[7,8],"cited_by_output":0},"PMC1868777":{"title":"Molecular Analysis of Core Kinetochore Composition and Assembly in Drosophila melanogaster","linked":false,"source":false,"read":null,"first_seen":[2,9],"cited_by_output":0},"PMC10059090":{"title":"Evolutionarily conserved midbody remodeling precedes ring canal formation during gametogenesis","linked":false,"source":false,"read":null,"first_seen":[3,5],"cited_by_output":0},"PMC3514792":{"title":"Reconstitution of dynamic microtubules with Drosophila XMAP215, EB1, and Sentin","linked":false,"source":false,"read":12,"first_seen":[4,19],"cited_by_output":0},"PMC2593744":{"title":"The PAR-1 serine/threonine kinase regulates epithelial detachment and directional protrusion of migrating border cells","linked":false,"source":false,"read":null,"first_seen":[7,15],"cited_by_output":0},"PMC3469441":{"title":"Cytokinesis in Drosophila male meiosis","linked":true,"source":false,"read":null,"first_seen":[5,5],"cited_by_output":0},"PMC2525683":{"title":"Dual Role of Topoisomerase II in Centromere Resolution and Aurora B Activity","linked":false,"source":false,"read":null,"first_seen":[6,20],"cited_by_output":0},"PMC11809923":{"title":"Distinct checkpoint and homolog biorientation pathways regulate meiosis I in Drosophila oocytes","linked":false,"source":false,"read":null,"first_seen":[2,18],"cited_by_output":0},"PMC7174421":{"title":"A Cdc42-mediated supracellular network drives polarized forces and Drosophila egg chamber extension","linked":false,"source":false,"read":null,"first_seen":[7,16],"cited_by_output":0}},"facts":[{"task":"go","id":"GO:0007051","name":"spindle organization","aspect":"P","sources":["PMC2175100"],"credit":0.55,"exact":false,"best_id":"GO:0090307","best_name":"mitotic spindle assembly","cited":"PMC2175100","source_status":"read","source_reads":[3]},{"task":"go","id":"GO:0000278","name":"mitotic cell cycle","aspect":"P","sources":["PMC2173411","PMC2175100"],"credit":0.38,"exact":false,"best_id":"GO:0051315","best_name":"attachment of mitotic spindle microtubules to kinetochore","cited":"PMC2173411","source_status":"read","source_reads":[3,4]},{"task":"go","id":"GO:0046602","name":"regulation of mitotic centrosome separation","aspect":"P","sources":["PMC2173411"],"credit":0.15,"exact":false,"best_id":"GO:0031116","best_name":"positive regulation of microtubule polymerization","cited":"PMC8015252","source_status":"read","source_reads":[4]},{"task":"go","id":"GO:0051315","name":"attachment of mitotic spindle microtubules to kinetochore","aspect":"P","sources":["PMC2173411"],"credit":1.0,"exact":true,"best_id":"GO:0051315","best_name":"attachment of mitotic spindle microtubules to kinetochore","cited":"PMC2173411","source_status":"read","source_reads":[4]},{"task":"go","id":"GO:0070732","name":"spindle envelope","aspect":"C","sources":["PMC3592921"],"credit":0.46,"exact":false,"best_id":"GO:0051233","best_name":"spindle midzone","cited":"PMC4029619","source_status":"read","source_reads":[2]},{"task":"go","id":"GO:0000776","name":"kinetochore","aspect":"C","sources":["PMC3592921"],"credit":1.0,"exact":true,"best_id":"GO:0000776","best_name":"kinetochore","cited":"PMC2173411","source_status":"read","source_reads":[2]},{"task":"go","id":"GO:0031965","name":"nuclear membrane","aspect":"C","sources":["PMC3592921"],"credit":0.34,"exact":false,"best_id":"GO:0051233","best_name":"spindle midzone","cited":"PMC4029619","source_status":"read","source_reads":[2]},{"task":"go","id":"GO:0031116","name":"positive regulation of microtubule polymerization","aspect":"P","sources":["PMC3731388"],"credit":1.0,"exact":true,"best_id":"GO:0031116","best_name":"positive regulation of microtubule polymerization","cited":"PMC8015252","source_status":"read","source_reads":[9]},{"task":"go","id":"GO:0090307","name":"mitotic spindle assembly","aspect":"P","sources":["PMC3731388"],"credit":1.0,"exact":true,"best_id":"GO:0090307","best_name":"mitotic spindle assembly","cited":"PMC2175100","source_status":"read","source_reads":[9]},{"task":"go","id":"GO:0035371","name":"microtubule plus-end","aspect":"C","sources":["PMC3731388","PMC4395129"],"credit":1.0,"exact":true,"best_id":"GO:0035371","best_name":"microtubule plus-end","cited":"PMC4583408","source_status":"read","source_reads":[9]},{"task":"go","id":"GO:0030426","name":"growth cone","aspect":"C","sources":["PMC4395129"],"credit":0.32,"exact":false,"best_id":"GO:0045169","best_name":"fusome","cited":"PMC3592921","source_status":"never retrieved","source_reads":[]},{"task":"expr","id":"FBbt:00004929","name":"male germline stem cell","sources":["PMC3592921"],"credit":0.69,"exact":false,"best_id":"FBbt:00004936","best_name":"spermatocyte","cited":"PMC3592921","source_status":"read","source_reads":[2]}],"synonyms":[{"name":"Chb","found":false},{"name":"CLASP","found":false},{"name":"Mast","found":true},{"name":"MAST/Orbit","found":true},{"name":"multiple asters","found":true},{"name":"Orbit","found":true},{"name":"orbit/clasp","found":true}],"predictions":{"go":[{"id":"GO:0008017","name":"microtubule binding","aspect":"F","qualifier":"enables","cited":"PMC2175100"},{"id":"GO:0051010","name":"microtubule plus-end binding","aspect":"F","qualifier":"enables","cited":"PMC5100292"},{"id":"GO:0090307","name":"mitotic spindle assembly","aspect":"P","qualifier":"involved_in","cited":"PMC2175100"},{"id":"GO:0051315","name":"attachment of mitotic spindle microtubules to kinetochore","aspect":"P","qualifier":"involved_in","cited":"PMC2173411"},{"id":"GO:0051310","name":"metaphase chromosome alignment","aspect":"P","qualifier":"involved_in","cited":"PMC2173411"},{"id":"GO:0051256","name":"mitotic spindle midzone assembly","aspect":"P","qualifier":"involved_in","cited":"PMC4029619"},{"id":"GO:0031116","name":"positive regulation of microtubule polymerization","aspect":"P","qualifier":"involved_in","cited":"PMC8015252"},{"id":"GO:0016325","name":"oocyte microtubule cytoskeleton organization","aspect":"P","qualifier":"involved_in","cited":"PMC3592921"},{"id":"GO:0030724","name":"testicular fusome organization","aspect":"P","qualifier":"involved_in","cited":"PMC3592921"},{"id":"GO:0030726","name":"male germline ring canal formation","aspect":"P","qualifier":"involved_in","cited":"PMC3592921"},{"id":"GO:0000776","name":"kinetochore","aspect":"C","qualifier":"is_active_in","cited":"PMC2173411"},{"id":"GO:0051233","name":"spindle midzone","aspect":"C","qualifier":"located_in","cited":"PMC4029619"},{"id":"GO:0035371","name":"microtubule plus-end","aspect":"C","qualifier":"located_in","cited":"PMC4583408"},{"id":"GO:0045169","name":"fusome","aspect":"C","qualifier":"located_in","cited":"PMC3592921"}],"expr":[{"id":"FBbt:00004936","name":"spermatocyte","stage_id":"FBdv:00007026","stage":"mature adult stage","cited":"PMC3592921"},{"id":"FBbt:00004894","name":"egg chamber","stage_id":"FBdv:00007026","stage":"mature adult stage","cited":"PMC3592921"},{"id":"FBbt:00004862","name":"fusome","stage_id":"FBdv:00007026","stage":"mature adult stage","cited":"PMC3592921"},{"id":"FBbt:00005305","name":"syncytial blastoderm embryo","stage_id":"FBdv:00005306","stage":"embryonic stage 4","cited":"PMC2175100"},{"id":"FBbt:00004928","name":"testis","stage_id":"FBdv:00007026","stage":"mature adult stage","cited":"PMC3592921"},{"id":"FBbt:00004865","name":"ovary","stage_id":"FBdv:00007026","stage":"mature adult stage","cited":"PMC2175100"}],"syn":["chromosome bows","orbit","Multiple Asters","Orbit/CLASP","MAST/Orbit","orbit","MAST","Orbit","CG4990"]},"score":{"go_semantic":0.655,"go_exact":[5,11],"expr_semantic":0.69,"expr_exact":[0,1],"syn_exact":[5,7],"sources_total":5,"sources_read":4}}}</script>
+<script>
+// Shared helpers, section nav and copy buttons. Everything below reads the inline JSON block.
+(function () {
+  'use strict';
+  document.documentElement.classList.add('js');
+
+  const D = JSON.parse(document.getElementById('data').textContent);
+  const NS = 'http://www.w3.org/2000/svg';
+
+  function fill(e, attrs, kids) {
+    if (attrs) {
+      for (const k of Object.keys(attrs)) {
+        const v = attrs[k];
+        if (v == null || v === false) continue;
+        e.setAttribute(k, v === true ? '' : String(v));
+      }
+    }
+    for (const kid of kids.flat(Infinity)) {
+      if (kid == null || kid === false || kid === '') continue;
+      e.append(typeof kid === 'object' && kid.nodeType ? kid : document.createTextNode(String(kid)));
+    }
+    return e;
+  }
+  const h = (tag, attrs, ...kids) => fill(document.createElement(tag), attrs, kids);
+  const s = (tag, attrs, ...kids) => fill(document.createElementNS(NS, tag), attrs, kids);
+
+  const f1 = (v) => Number(v).toFixed(1);
+  const must = (id) => {
+    const e = document.getElementById(id);
+    if (!e) throw new Error('missing container #' + id);
+    return e;
+  };
+
+  // A table inside its own horizontal scroll container.
+  function cell(tag, c) {
+    if (c == null) c = '';
+    if (typeof c !== 'object' || c.nodeType || Array.isArray(c)) c = { v: c };
+    const attrs = {};
+    if (c.cls) attrs.class = c.cls;
+    if (c.span) attrs.colspan = c.span;
+    if (c.rows) attrs.rowspan = c.rows;
+    if (c.scope) attrs.scope = c.scope;
+    else if (tag === 'th') attrs.scope = c.span ? 'colgroup' : 'col';
+    else if (c.th) attrs.scope = 'row';
+    return h(c.th ? 'th' : tag, attrs, c.v);
+  }
+  function table(label, head, rows) {
+    const thead = h('thead', null, head.map((r) => h('tr', null, r.map((c) => cell('th', c)))));
+    const tbody = h('tbody', null, rows.map((r) => h('tr', r.cls ? { class: r.cls } : null, r.cells.map((c) => cell('td', c)))));
+    return h('div', { class: 'tscroll', tabindex: '0', role: 'region', 'aria-label': label }, h('table', null, thead, tbody));
+  }
+  // [value, low, high] and [value, half-width] cells
+  const ci = (a) => ({ cls: 'n', v: [f1(a[0]), h('span', { class: 'pm' }, f1(a[1]) + '–' + f1(a[2]))] });
+  const pm = (a, best) => ({ cls: best ? 'n best' : 'n', v: [f1(a[0]), h('span', { class: 'pm' }, '±' + f1(a[1]))] });
+  const num = (v, best) => ({ cls: best ? 'n best' : 'n', v: typeof v === 'number' ? f1(v) : v });
+
+  // "a", "a and b", "a, b and c"
+  const list = (a) => (a.length < 2 ? String(a[0]) : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1]);
+  const ord = (k) => k + (k % 100 > 10 && k % 100 < 14 ? 'th' : ['th', 'st', 'nd', 'rd'][k % 10] || 'th');
+  const calm = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  window.FLY = { D, h, s, f1, must, table, ci, pm, num, list, ord, calm };
+
+  // ---- section nav: mark the section in view ----
+  const links = Array.from(document.querySelectorAll('.nav a[href^="#"]')).filter((a) => a.getAttribute('href') !== '#top');
+  const targets = links.map((a) => document.getElementById(a.getAttribute('href').slice(1)));
+  let ticking = false;
+  function spy() {
+    ticking = false;
+    const line = 120;
+    let cur = -1;
+    targets.forEach((t, i) => {
+      if (t && t.getBoundingClientRect().top <= line) cur = i;
+    });
+    links.forEach((a, i) => {
+      if (i === cur) a.setAttribute('aria-current', 'true');
+      else a.removeAttribute('aria-current');
+    });
+  }
+  window.addEventListener('scroll', () => {
+    if (!ticking) {
+      ticking = true;
+      window.requestAnimationFrame(spy);
+    }
+  }, { passive: true });
+  spy();
+
+  // ---- copy buttons ----
+  document.querySelectorAll('.copy').forEach((btn) => {
+    let timer = 0;
+    btn.addEventListener('click', () => {
+      const pre = must(btn.getAttribute('data-copy'));
+      const text = pre.textContent;
+      const done = (ok) => {
+        btn.textContent = ok ? 'Copied' : 'Selected: press copy';
+        window.clearTimeout(timer);
+        timer = window.setTimeout(() => { btn.textContent = 'Copy'; }, 2000);
+      };
+      const fallback = () => {
+        const range = document.createRange();
+        range.selectNodeContents(pre);
+        const selection = window.getSelection();
+        selection.removeAllRanges();
+        selection.addRange(range);
+        let ok = false;
+        try { ok = document.execCommand('copy'); } catch (err) { ok = false; }
+        done(ok);
+      };
+      if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(text).then(() => done(true), fallback);
+      else fallback();
+    });
+  });
+})();
+
+// The worked example: the search trajectory (steppable), the scorecard and the agent's full answer.
+(function () {
+  'use strict';
+  const { D, h, s, must, table, list, ord, calm } = window.FLY;
+  const ex = D.example;
+  const P = ex.papers;
+  const sym = ex.gene.symbol;
+  const PMC = 'https://pmc.ncbi.nlm.nih.gov/articles/';
+  const sec = (t) => Math.round(t) + ' s';
+  const DOT = ' · ';
+
+  // Tool calls that share a timestamp were issued in one step, so no order is implied inside a step.
+  const steps = [];
+  ex.timeline.forEach((ev) => {
+    const last = steps[steps.length - 1];
+    if (last && last.t === ev.t) last.events.push(ev);
+    else steps.push({ t: ev.t, events: [ev] });
+  });
+  const N = steps.length;
+  const searchStep = {};
+  const readStep = {};
+  const readT = {};
+  steps.forEach((st, i) => st.events.forEach((ev) => {
+    if (ev.kind === 'search') searchStep[ev.n] = i + 1;
+    else { readStep[ev.n] = i + 1; readT[ev.n] = ev.t; }
+  }));
+  const citedFor = {};
+  ex.facts.forEach((f) => f.sources.forEach((id) => { (citedFor[id] = citedFor[id] || []).push(f.name); }));
+  const seenIn = {};
+  ex.searches.forEach((sr) => sr.results.forEach((r) => { (seenIn[r.pmcid] = seenIn[r.pmcid] || []).push(sr.n); }));
+
+  // ------------------------------------------------------------ trajectory
+  const root = must('traj');
+  let all = true;
+  let step = N;
+  let selected = null;
+  let rover = null;
+
+  const chevron = (d) => s('svg', { viewBox: '0 0 16 16', width: 16, height: 16, 'aria-hidden': 'true' },
+    s('path', { d, fill: 'none', stroke: 'currentColor', 'stroke-width': 2, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }));
+  const prev = h('button', { type: 'button', class: 'b icon', 'aria-label': 'Previous step' }, chevron('M10 3 5 8l5 5'));
+  const next = h('button', { type: 'button', class: 'b icon' }, chevron('m6 3 5 5-5 5'));
+  const range = h('input', { type: 'range', min: 1, max: N, step: 1, value: N, 'aria-label': 'Step of the search' });
+  const allBtn = h('button', { type: 'button', class: 'b' }, 'All');
+  const cap = h('p', { class: 'traj-cap', 'aria-live': 'polite' });
+  const bar = h('div', { class: 'traj-bar' }, h('div', { class: 'traj-ctl' }, prev, range, next, allBtn), cap);
+
+  const swatch = (cls, txt) => h('span', { class: 'dot is-static ' + cls, 'aria-hidden': 'true' }, h('i', null, txt));
+  const legend = h('ul', { class: 'legend', role: 'list' },
+    h('li', null, swatch('', ''), 'returned by a search'),
+    h('li', null, swatch('is-open', '3'), 'opened, numbered in reading order'),
+    h('li', null, swatch('is-src', ''), 'a paper curators cite for this gene'));
+
+  const dotEls = {};
+  const rowEls = [];
+  const rows = h('ol', { class: 'rows', role: 'list' });
+  ex.searches.forEach((sr) => {
+    const fresh = sr.results.filter((r) => r.new);
+    const total = sr.results.length;
+    const linked = sr.results.filter((r) => P[r.pmcid].linked).length;
+    const dots = h('div', { class: 'dots', role: 'group', 'aria-label': 'Papers first returned by query ' + sr.n });
+    fresh.forEach((r) => {
+      const b = h('button', { type: 'button', class: 'dot', tabindex: '-1', 'data-id': r.pmcid }, h('i'));
+      dotEls[r.pmcid] = b;
+      dots.append(b);
+    });
+    const li = h('li', { class: 'row' },
+      h('span', { class: 'row-n', 'aria-hidden': 'true' }, sr.n),
+      h('div', { class: 'row-q' }, h('span', { class: 'sr' }, 'Query ' + sr.n + ': '), sr.query),
+      h('div', { class: 'row-meta' }, sec(sr.t) + DOT + fresh.length + ' of ' + total + ' results are new' + DOT + 'FlyBase links ' + linked + ' of the ' + total + ' to ' + sym),
+      dots);
+    rowEls.push({ li, n: sr.n, dots });
+    rows.append(li);
+  });
+
+  const neverEls = Object.keys(P).filter((id) => P[id].source && !P[id].first_seen).map((id) =>
+    h('p', { class: 'never' },
+      h('span', { class: 'ghost-dot', 'aria-hidden': 'true' }, h('i')),
+      h('span', null, h('strong', null, 'In no result list: '), '“' + P[id].title + '” (',
+        h('a', { href: PMC + id + '/', rel: 'noopener' }, id), '), which curators cite for ' + list(citedFor[id] || []) + '.')));
+
+  const close = h('button', { type: 'button', class: 'd-close', 'aria-label': 'Close paper details' }, '×');
+  const detail = h('div', { class: 'detail', role: 'region', 'aria-label': 'Selected paper' });
+
+  function fillDetail(id) {
+    const p = P[id];
+    const again = (seenIn[id] || []).filter((q) => q !== p.first_seen[0]);
+    const chips = [
+      h('li', p.read ? { class: 'on' } : null, p.read ? 'Opened ' + ord(p.read) + ', at ' + sec(readT[p.read]) : 'Not opened'),
+      p.source ? h('li', { class: 'on' }, 'Cited by curators') : null,
+      h('li', null, (p.linked ? 'Linked to ' : 'Not linked to ') + sym + ' in FlyBase'),
+      p.cited_by_output ? h('li', null, 'Cited for ' + p.cited_by_output + ' of the agent’s answers') : null,
+    ];
+    detail.replaceChildren(
+      h('p', { class: 'd-title' }, p.title),
+      h('p', { class: 'd-meta' }, h('a', { href: PMC + id + '/', rel: 'noopener' }, id),
+        DOT + 'first returned by query ' + p.first_seen[0] + ' at rank ' + p.first_seen[1],
+        again.length ? DOT + 'again by ' + (again.length === 1 ? 'query ' : 'queries ') + list(again) : ''),
+      p.source ? h('p', { class: 'd-meta' }, 'Curators cite it for: ' + list(citedFor[id] || []) + '.') : null,
+      h('ul', { role: 'list' }, chips),
+      close);
+  }
+
+  function setRover(b) {
+    if (rover && rover !== b) rover.tabIndex = -1;
+    rover = b;
+    if (b) b.tabIndex = 0;
+  }
+  const shownRows = () => rowEls.filter((r) => !r.li.classList.contains('is-future'));
+
+  function select(id) {
+    selected = id;
+    Object.keys(dotEls).forEach((k) => dotEls[k].setAttribute('aria-pressed', k === id ? 'true' : 'false'));
+    if (!id) { detail.remove(); return; }
+    fillDetail(id);
+    dotEls[id].closest('.row').append(detail);
+    setRover(dotEls[id]);
+  }
+
+  function describe(st) {
+    const opened = st.events.filter((e) => e.kind === 'read').map((e) => e.n);
+    const asked = st.events.filter((e) => e.kind === 'search').map((e) => e.n);
+    const parts = [];
+    if (opened.length) parts.push('opens ' + (opened.length === 1 ? 'paper ' : 'papers ') + list(opened));
+    if (asked.length) parts.push('issues ' + (asked.length === 1 ? 'query ' : 'queries ') + list(asked));
+    return parts.join(', ') + (st.events.length > 1 ? ', in parallel' : '');
+  }
+
+  // Bring the row that changed into view, below the sticky control bar. Only moves when it is off screen.
+  function reveal(el) {
+    const r = el.getBoundingClientRect();
+    const top = Math.max(bar.getBoundingClientRect().bottom, 0) + 8;
+    let dy = 0;
+    if (r.top < top) dy = r.top - top;
+    else if (r.bottom > window.innerHeight - 12) dy = Math.min(r.bottom - window.innerHeight + 12, r.top - top);
+    if (Math.abs(dy) > 1) window.scrollBy({ top: dy, behavior: calm() ? 'auto' : 'smooth' });
+  }
+
+  function render(fromUser) {
+    const k = all ? N : step;
+    rowEls.forEach((r) => {
+      r.li.classList.toggle('is-future', searchStep[r.n] > k);
+      r.li.classList.toggle('is-now', !all && searchStep[r.n] === k);
+    });
+    Object.keys(dotEls).forEach((id) => {
+      const p = P[id];
+      const b = dotEls[id];
+      const open = p.read != null && readStep[p.read] <= k;
+      b.classList.toggle('is-open', open);
+      b.classList.toggle('is-src', !!p.source);
+      b.classList.toggle('is-now', !all && p.read != null && readStep[p.read] === k);
+      b.firstChild.textContent = open ? String(p.read) : '';
+      b.setAttribute('aria-label', 'Query ' + p.first_seen[0] + ', rank ' + p.first_seen[1] + ': ' + p.title +
+        (open ? '. Opened ' + ord(p.read) : '') + (p.source ? '. Cited by curators' : ''));
+      b.setAttribute('aria-pressed', id === selected ? 'true' : 'false');
+    });
+    neverEls.forEach((e) => e.classList.toggle('is-future', k < N));
+    if (selected && dotEls[selected].closest('.row').classList.contains('is-future')) select(null);
+    if (!rover || rover.closest('.row').classList.contains('is-future')) setRover(shownRows()[0].dots.firstElementChild);
+
+    range.value = String(k);
+    range.setAttribute('aria-valuetext', all ? 'All ' + N + ' steps' : 'Step ' + k + ' of ' + N);
+    allBtn.setAttribute('aria-pressed', all ? 'true' : 'false');
+    prev.disabled = !all && step === 1;
+    next.setAttribute('aria-label', all ? 'Replay from step 1' : step === N ? 'Show all steps' : 'Next step');
+    if (all) {
+      cap.replaceChildren(h('b', null, 'All ' + N + ' steps'), DOT + ex.searches.length + ' queries and ' + ex.reads.length +
+        ' papers opened in ' + sec(steps[N - 1].t) + '. Use the arrows or the slider to replay the search.');
+    } else {
+      cap.replaceChildren(h('b', null, 'Step ' + k + ' of ' + N), DOT + sec(steps[k - 1].t) + DOT + describe(steps[k - 1]));
+    }
+    if (fromUser && !all) {
+      const now = rows.querySelector('.row.is-now, .dot.is-now');
+      if (now) reveal(now.closest('.row'));
+    }
+  }
+
+  prev.addEventListener('click', () => {
+    if (all) { all = false; step = N; } else if (step > 1) step -= 1;
+    render(true);
+  });
+  next.addEventListener('click', () => {
+    if (all) { all = false; step = 1; } else if (step < N) step += 1; else all = true;
+    render(true);
+  });
+  range.addEventListener('input', () => { all = false; step = Number(range.value); render(true); });
+  allBtn.addEventListener('click', () => { all = true; render(true); });
+
+  rows.addEventListener('click', (e) => {
+    const b = e.target.closest('button.dot');
+    if (!b) return;
+    const id = b.getAttribute('data-id');
+    select(id === selected ? null : id);
+  });
+  close.addEventListener('click', () => {
+    const b = selected && dotEls[selected];
+    select(null);
+    if (b) b.focus();
+  });
+  rows.addEventListener('focusin', (e) => {
+    const b = e.target.closest('button.dot');
+    if (b) setRover(b);
+  });
+  // One tab stop for all the dots; arrow keys move between them.
+  rows.addEventListener('keydown', (e) => {
+    const b = e.target.closest('button.dot');
+    if (!b) return;
+    if (e.key === 'Escape' && selected) { select(null); return; }
+    const grid = shownRows().map((r) => Array.from(r.dots.children));
+    const ri = grid.findIndex((g) => g.includes(b));
+    if (ri < 0) return;
+    const ci = grid[ri].indexOf(b);
+    const at = (r, c) => (grid[r] ? grid[r][Math.max(0, Math.min(c, grid[r].length - 1))] : null);
+    let to = null;
+    if (e.key === 'ArrowRight') to = grid[ri][ci + 1] || at(ri + 1, 0);
+    else if (e.key === 'ArrowLeft') to = grid[ri][ci - 1] || at(ri - 1, Infinity);
+    else if (e.key === 'ArrowDown') to = at(ri + 1, ci);
+    else if (e.key === 'ArrowUp') to = at(ri - 1, ci);
+    else if (e.key === 'Home') to = grid[ri][0];
+    else if (e.key === 'End') to = grid[ri][grid[ri].length - 1];
+    else return;
+    e.preventDefault();
+    if (to) { setRover(to); to.focus(); }
+  });
+
+  root.append(bar, legend, rows, ...neverEls);
+  render(false);
+
+  // "Show step N" buttons in the prose
+  document.querySelectorAll('.jump[data-step]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      all = false;
+      step = Math.max(1, Math.min(N, Number(btn.getAttribute('data-step')) || 1));
+      render(false);
+      const navH = parseFloat(window.getComputedStyle(document.documentElement).getPropertyValue('--nav-h')) || 0;
+      window.scrollTo({ top: root.getBoundingClientRect().top + window.scrollY - navH - 8, behavior: calm() ? 'auto' : 'smooth' });
+      range.focus({ preventScroll: true });
+    });
+  });
+
+  // ------------------------------------------------------------ scorecard
+  const KIND = { P: 'process', F: 'molecular function', C: 'component' };
+  const credit = (f) => (f.exact ? 'exact' : f.credit.toFixed(2));
+
+  function curatorText(f) {
+    const opened = f.sources.map((id) => P[id].read).filter((r) => r != null).sort((a, b) => a - b);
+    const unopened = f.sources.filter((id) => P[id].read == null && P[id].first_seen).length;
+    const unseen = f.sources.filter((id) => !P[id].first_seen).length;
+    const parts = [];
+    if (opened.length) parts.push((opened.length === 1 ? 'paper ' : 'papers ') + list(opened));
+    if (unopened) parts.push(unopened === 1 ? 'a paper it did not open' : unopened + ' papers it did not open');
+    if (unseen) parts.push(unseen === 1 ? 'a paper no query returned' : unseen + ' papers no query returned');
+    return 'Curators cite ' + list(parts);
+  }
+
+  const ordered = ex.facts.filter((f) => f.task === 'go').sort((a, b) => b.credit - a.credit)
+    .concat(ex.facts.filter((f) => f.task !== 'go'));
+  const factList = h('ul', { class: 'facts', role: 'list' }, ordered.map((f) => {
+    const agentRead = P[f.cited] ? P[f.cited].read : null;
+    return h('li', { class: 'fact' },
+      h('div', { class: 'fact-top' },
+        h('span', { class: 'fact-name' }, f.name, h('small', null, f.task === 'go' ? KIND[f.aspect] || 'function' : 'expression site')),
+        h('span', { class: 'fact-val' }, h('span', { class: 'sr' }, 'credit: '), credit(f))),
+      h('div', { class: 'bar', 'aria-hidden': 'true' }, h('i', { style: '--w:' + Math.round(f.credit * 100) + '%' })),
+      f.exact ? null : h('div', { class: 'fact-meta' }, 'Nearest answer: ' + f.best_name),
+      h('div', { class: 'fact-meta' }, curatorText(f) + (agentRead != null ? DOT + 'the agent cites paper ' + agentRead : '')));
+  }));
+  const nameList = h('ul', { class: 'names', role: 'list' }, ex.synonyms.map((n) =>
+    h('li', { class: 'name ' + (n.found ? 'found' : 'missed') },
+      h('span', { 'aria-hidden': 'true' }, n.found ? '✓ ' : '✗ '), n.name,
+      h('span', { class: 'sr' }, n.found ? ' (returned)' : ' (missed)'))));
+  must('scorecard').append(
+    h('h4', null, 'The ' + ex.facts.length + ' scored facts'),
+    h('p', { class: 'small' }, 'The bar is the credit for each fact. Paper numbers are the reading order in the search above.'),
+    factList,
+    h('h4', { style: 'margin-top:22px' }, 'The ' + ex.synonyms.length + ' names curators list'),
+    nameList);
+
+  // ------------------------------------------------------------ the agent's full answer and run details
+  const out = ex.predictions;
+  const tag = (t) => h('span', null, t);
+  const answer = h('details', null,
+    h('summary', null, 'Everything the agent returned: ' + out.go.length + ' functions, ' + out.expr.length + ' expression sites, ' + out.syn.length + ' names'),
+    h('div', { class: 'cols' },
+      h('div', null, h('h4', null, 'Functions, as ranked'), h('ol', null, out.go.map((g) => h('li', null, g.name, tag(g.id))))),
+      h('div', null, h('h4', null, 'Expression sites'), h('ol', null, out.expr.map((g) => h('li', null, g.name, tag(g.stage))))),
+      h('div', null, h('h4', null, 'Names'), h('ol', null, out.syn.map((n) => h('li', null, n))))));
+  const tools = ex.run.tools;
+  const runInfo = h('details', null,
+    h('summary', null, 'Tool calls, tokens and cost of this run'),
+    h('div', null,
+      table('Tool calls in this run', [['Tool', { v: 'Calls', cls: 'n' }]],
+        Object.keys(tools).map((t) => ({ cells: [{ th: true, v: h('code', null, t) }, { cls: 'n', v: tools[t] }] }))),
+      h('p', { class: 'small' }, 'The run used ' + (ex.run.tokens / 1e6).toFixed(1) + 'M tokens and cost $' + ex.run.cost_usd.toFixed(2) +
+        ' for this one gene. It was told to read ' + ex.run.budget + ' papers and opened ' + ex.run.papers_read + ' distinct ones.')));
+  must('preds').append(answer, runInfo);
+})();
+
+// Results: the scaling chart with its table view, the model table and the extra tables.
+(function () {
+  'use strict';
+  const { D, h, s, f1, must, table, ci, pm, num } = window.FLY;
+  const R = D.results;
+  const budgets = R.budgets;
+  const K = R.dataset.k;
+  const last = budgets.length - 1;
+
+  const HARNESS = [
+    { key: 'multi_agent', name: 'Multi-Agent', color: 'var(--multi)' },
+    { key: 'single_agent', name: 'Single-Agent', color: 'var(--single)' },
+    { key: 'pipeline', name: 'Pipeline', color: 'var(--pipe)', square: true },
+    { key: 'memorization', name: 'Memorization', color: 'var(--ink)' },
+  ];
+  const TASKS = [
+    { key: 'go', name: 'Function', unit: 'GO recall@' + K.go + ', %' },
+    { key: 'expr', name: 'Expression', unit: 'anatomy recall@' + K.expr + ', %' },
+    { key: 'syn', name: 'Synonyms', unit: 'exact recall@' + K.syn + ', %' },
+  ];
+  const at = (baseline, budget) => {
+    const r = R.scaling.find((x) => x.baseline === baseline && x.budget === budget);
+    if (!r) throw new Error('no scaling row for ' + baseline + ' at ' + budget);
+    return r;
+  };
+  const memo = at('memorization', 0);
+  const hname = (hs) => [h('span', { class: 'key' + (hs.square ? ' sq' : ''), style: 'background:' + hs.color }), hs.name];
+  const N = (label) => ({ v: label, cls: 'n' });
+  const papers = (b) => b + (b === 1 ? ' paper' : ' papers') + ' per gene';
+
+  // ------------------------------------------------------------ chart
+  const W = 340;
+  const H = 250;
+  const M = { l: 30, r: 44, t: 12, b: 38 };
+  const PW = W - M.l - M.r;
+  const PH = H - M.t - M.b;
+  const INSET = 12;
+  const BAND = 0.16;
+  const top = Math.max(...R.scaling.flatMap((r) => TASKS.map((t) => r[t.key][2])));
+  const yMax = Math.ceil((top + 2) / 10) * 10;
+  const yStep = yMax <= 50 ? 10 : 20;
+  const X = (i) => M.l + INSET + (i * (PW - 2 * INSET)) / last;
+  const Y = (v) => M.t + PH * (1 - v / yMax);
+  const px = (v) => v.toFixed(1);
+  const DASH = 'stroke:var(--ink);stroke-width:1.5;stroke-dasharray:5 4';
+
+  function mark(hs, x, y, r) {
+    const ring = ';stroke:var(--paper);stroke-width:1.5';
+    if (hs.square) return s('rect', { x: px(x - r), y: px(y - r), width: 2 * r, height: 2 * r, style: 'fill:' + hs.color + ring });
+    return s('circle', { cx: px(x), cy: px(y), r, style: 'fill:' + hs.color + ring });
+  }
+
+  const charts = [];
+  let shown = -1;
+  let shownIn = null;
+
+  function fillTip(c, i) {
+    const b = budgets[i];
+    const row = (hs, v) => h('div', null, h('span', null, hname(hs).slice(0, 1), hs.key === 'memorization' ? 'No papers' : hs.name), h('span', null, f1(v)));
+    const ma = at('multi_agent', b)[c.task.key];
+    c.tip.replaceChildren(
+      h('b', null, papers(b)),
+      row(HARNESS[0], ma[0]),
+      h('div', { class: 'sub' }, h('span', null, '95% CI'), h('span', null, f1(ma[1]) + '–' + f1(ma[2]))),
+      row(HARNESS[1], at('single_agent', b)[c.task.key][0]),
+      row(HARNESS[2], at('pipeline', b)[c.task.key][0]),
+      row(HARNESS[3], memo[c.task.key][0]));
+  }
+  function place(c, i) {
+    const pw = c.el.clientWidth;
+    const x = (X(i) / W) * c.svg.getBoundingClientRect().width;
+    const tw = c.tip.offsetWidth;
+    let left = x + 12;
+    if (left + tw > pw) left = x - 12 - tw;
+    if (left < 0) left = pw - x > x ? pw - tw : 0;
+    c.tip.style.left = Math.max(0, Math.min(left, pw - tw)) + 'px';
+  }
+  function show(i, c) {
+    if (i === shown && c === shownIn) return;
+    shown = i;
+    shownIn = c;
+    charts.forEach((o) => {
+      o.cross.setAttribute('x1', px(X(i)));
+      o.cross.setAttribute('x2', px(X(i)));
+      o.cross.removeAttribute('visibility');
+      if (o === c) {
+        fillTip(o, i);
+        o.tip.hidden = false;
+        place(o, i);
+      } else o.tip.hidden = true;
+    });
+  }
+  function hide() {
+    if (shown < 0) return;
+    shown = -1;
+    shownIn = null;
+    charts.forEach((o) => {
+      o.cross.setAttribute('visibility', 'hidden');
+      o.tip.hidden = true;
+    });
+  }
+
+  function chart(task) {
+    const ma = budgets.map((b) => at('multi_agent', b)[task.key]);
+    const mv = memo[task.key][0];
+    const svg = s('svg', {
+      viewBox: '0 0 ' + W + ' ' + H, role: 'img', tabindex: '0',
+      'aria-label': task.name + ', ' + task.unit.replace(', %', '') + ' in percent, by papers per gene. Multi-Agent goes from ' + f1(ma[0][0]) +
+        ' at ' + budgets[0] + ' to ' + f1(ma[last][0]) + ' at ' + budgets[last] + '. With no papers: ' + f1(mv) +
+        '. Left and right arrow keys step through the budgets. The table view lists every value.',
+    });
+    for (let v = 0; v <= yMax; v += yStep) {
+      svg.append(
+        s('line', { class: v === 0 ? 'axis' : 'grid', x1: M.l, x2: W - M.r, y1: px(Y(v)), y2: px(Y(v)) }),
+        s('text', { class: 'tick', x: M.l - 6, y: px(Y(v) + 4), 'text-anchor': 'end' }, v));
+    }
+    budgets.forEach((b, i) => svg.append(s('text', { class: 'tick', x: px(X(i)), y: H - M.b + 16, 'text-anchor': 'middle' }, b)));
+    svg.append(s('text', { class: 'tick', x: M.l + PW / 2, y: H - 5, 'text-anchor': 'middle' }, 'papers per gene'));
+
+    const band = ma.map((a, i) => px(X(i)) + ',' + px(Y(a[2]))).concat(ma.map((a, i) => px(X(i)) + ',' + px(Y(a[1]))).reverse());
+    svg.append(s('polygon', { points: band.join(' '), style: 'fill:var(--multi);opacity:' + BAND }));
+    svg.append(s('line', { x1: M.l, x2: W - M.r, y1: px(Y(mv)), y2: px(Y(mv)), style: DASH }));
+    [HARNESS[2], HARNESS[1], HARNESS[0]].forEach((hs) => {
+      const lead = hs.key === 'multi_agent';
+      const vals = budgets.map((b) => at(hs.key, b)[task.key][0]);
+      svg.append(s('polyline', {
+        points: vals.map((v, i) => px(X(i)) + ',' + px(Y(v))).join(' '),
+        style: 'fill:none;stroke:' + hs.color + ';stroke-width:' + (lead ? 3 : 2) + ';stroke-linejoin:round;stroke-linecap:round',
+      }));
+      vals.forEach((v, i) => svg.append(mark(hs, X(i), Y(v), lead ? 4.5 : 3.5)));
+    });
+
+    // The two values a reader wants without hovering: Multi-Agent at the largest budget, and no papers.
+    let ya = Y(ma[last][0]) + 4;
+    let yb = Y(mv) + 4;
+    const gap = 14;
+    if (Math.abs(ya - yb) < gap) {
+      const mid = (ya + yb) / 2;
+      const up = ya <= yb ? -1 : 1;
+      ya = mid + (up * gap) / 2;
+      yb = mid - (up * gap) / 2;
+    }
+    svg.append(
+      s('text', { class: 'endlab', x: W - M.r + 7, y: px(ya) }, f1(ma[last][0])),
+      s('text', { class: 'endlab dim', x: W - M.r + 7, y: px(yb) }, f1(mv)));
+
+    const cross = s('line', { class: 'cross', y1: M.t, y2: M.t + PH, visibility: 'hidden' });
+    svg.append(cross);
+    const tip = h('div', { class: 'tip', role: 'status', hidden: true });
+    const el = h('div', { class: 'panel' }, h('h4', null, task.name, h('small', null, task.unit)), svg, tip);
+    const c = { task, el, svg, cross, tip };
+
+    const pick = (e) => {
+      const r = svg.getBoundingClientRect();
+      const xv = ((e.clientX - r.left) / r.width) * W;
+      let best = 0;
+      budgets.forEach((b, i) => { if (Math.abs(X(i) - xv) < Math.abs(X(best) - xv)) best = i; });
+      show(best, c);
+    };
+    svg.addEventListener('pointermove', pick);
+    svg.addEventListener('pointerdown', pick);
+    svg.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') hide(); });
+    svg.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') { hide(); return; }
+      if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+      e.preventDefault();
+      const step = e.key === 'ArrowRight' ? 1 : -1;
+      const from = shown < 0 ? (step > 0 ? -1 : budgets.length) : shown;
+      show(Math.max(0, Math.min(last, from + step)), c);
+    });
+    svg.addEventListener('focus', () => { if (svg.matches(':focus-visible')) show(shown < 0 ? last : shown, c); });
+    svg.addEventListener('blur', hide);
+    return c;
+  }
+
+  TASKS.forEach((t) => charts.push(chart(t)));
+  document.addEventListener('pointerdown', (e) => {
+    if (!(e.target instanceof Element) || !e.target.closest('.panel svg')) hide();
+  });
+
+  const sw = (...kids) => s('svg', { class: 'lg', viewBox: '0 0 30 12', width: 30, height: 12, 'aria-hidden': 'true' }, kids);
+  const lineSw = (hs, w) => sw(
+    s('line', { x1: 1, x2: 29, y1: 6, y2: 6, style: 'stroke:' + hs.color + ';stroke-width:' + w + ';stroke-linecap:round' }),
+    mark(hs, 15, 6, w > 2 ? 4.5 : 3.5));
+  const legend = h('ul', { class: 'legend', role: 'list' },
+    h('li', null, lineSw(HARNESS[0], 3), 'Multi-Agent'),
+    h('li', null, lineSw(HARNESS[1], 2), 'Single-Agent'),
+    h('li', null, lineSw(HARNESS[2], 2), 'Pipeline'),
+    h('li', null, sw(s('line', { x1: 1, x2: 29, y1: 6, y2: 6, style: DASH })), 'No papers (Memorization)'),
+    h('li', null, sw(s('rect', { x: 1, y: 1, width: 28, height: 10, rx: 2, style: 'fill:var(--multi);opacity:' + BAND })), '95% interval, Multi-Agent'));
+
+  const panels = h('div', { class: 'panels' }, charts.map((c) => c.el));
+  const rowsFor = (hs, gi) => (hs.key === 'memorization' ? [0] : budgets).map((b, i) => {
+    const r = at(hs.key, b);
+    return {
+      cls: i === 0 && gi > 0 ? 'grp' : null,
+      cells: [{ th: true, v: hname(hs) }, { cls: 'n', v: b === 0 ? 'none' : b }, ci(r.go), ci(r.expr), ci(r.syn), ci(r.avg)],
+    };
+  });
+  const dataTable = table('Recall by harness and paper budget, with 95% intervals',
+    [['Harness', N('Papers'), N('Function'), N('Expression'), N('Synonyms'), N('Average')]],
+    HARNESS.flatMap(rowsFor));
+  dataTable.hidden = true;
+  const toggle = h('button', { type: 'button', class: 'b mini', 'aria-pressed': 'false' }, 'Table view');
+  toggle.addEventListener('click', () => {
+    const on = toggle.getAttribute('aria-pressed') !== 'true';
+    toggle.setAttribute('aria-pressed', on ? 'true' : 'false');
+    panels.hidden = on;
+    dataTable.hidden = !on;
+    hide();
+  });
+  must('chart').append(h('div', { class: 'chart-head' }, legend, toggle), panels, dataTable);
+
+  // ------------------------------------------------------------ model table
+  const COLS = ['go', 'expr', 'syn', 'avg'];
+  const bestOf = (rows, get) => Math.max(...rows.map(get));
+  const bestModel = {};
+  COLS.forEach((c) => { bestModel[c] = bestOf(R.models, (m) => m[c][0]); });
+  must('models').append(
+    table('Six models in the Multi-Agent harness',
+      [['Model', N('Cost / gene'), N('Tokens / gene'), N('Annotations / gene'), N('Function'), N('Expression'), N('Synonyms'), N('Average')]],
+      R.models.map((m) => ({
+        cells: [{ th: true, v: m.model }, { cls: 'n', v: '$' + m.cost.toFixed(2) }, { cls: 'n', v: m.tokens }, { cls: 'n', v: m.pred }]
+          .concat(COLS.map((c) => pm(m[c], m[c][0] === bestModel[c]))),
+      }))),
+    h('p', { class: 'small prose' }, 'Cost, tokens and the number of annotations returned are averages per gene. Bold marks the highest value in each column; compare the \u00B1 before reading it as a ranking.'));
+
+  // ------------------------------------------------------------ extra tables
+  const fold = (title, ...kids) => h('details', null, h('summary', null, title), h('div', null, kids));
+  const note = (t) => h('p', { class: 'small prose' }, t);
+  const bMax = budgets[last];
+  const setup = 'GPT-5-mini, ' + bMax + ' papers per gene (Memorization: no papers), ' + R.dataset.genes + ' genes.';
+
+  // 1. four models across three settings
+  const SETTING = { memorization: 'No papers', single_agent: 'Single-Agent, ', multi_agent: 'Multi-Agent, ' };
+  const fam = R.cross_family.map((r, i, a) => ({
+    cls: i > 0 && a[i - 1].baseline !== r.baseline ? 'grp' : null,
+    cells: [{ th: true, v: SETTING[r.baseline] + (r.budget ? r.budget + ' papers' : '') }, r.model, ci(r.go), ci(r.expr), ci(r.syn), ci(r.avg)],
+  }));
+  const failed = R.deepseek_failed;
+  const t1 = fold('Four models, with and without papers',
+    note('Recall with 95% gene-bootstrap intervals, ' + R.dataset.genes + ' genes per row.'),
+    table('Four models in three settings', [['Setting', 'Model', N('Function'), N('Expression'), N('Synonyms'), N('Average')]], fam),
+    note('DeepSeek V3.2 returned a failed or empty output for ' + failed.memorization + ' of ' + R.dataset.genes + ' genes with no papers, ' + failed.single_agent +
+      ' as a single agent and ' + failed.multi_agent + ' as a multi-agent. Failed runs score zero, so its rows combine failure rate and answer quality.'));
+
+  // 2. exact-term recall next to partial credit
+  const t2 = fold('Exact-term recall next to partial credit',
+    note(setup + ' Exact counts only the identical ontology term. Partial credit is the main metric. Synonyms are always matched exactly.'),
+    table('Exact-term recall and partial-credit recall',
+      [[{ v: 'Harness', rows: 2 }, { v: 'Function', span: 2, cls: 'g' }, { v: 'Expression', span: 2, cls: 'g' }, N('Synonyms')],
+        [N('Exact term'), N('Partial credit'), N('Exact term'), N('Partial credit'), N('Exact name')]],
+      HARNESS.map((hs) => {
+        const r = at(hs.key, hs.key === 'memorization' ? 0 : bMax);
+        const e = R.exact[hs.key];
+        return { cells: [{ th: true, v: hname(hs) }, num(e[0]), num(r.go[0]), num(e[1]), num(r.expr[0]), num(e[2])] };
+      })));
+
+  // 3. precision, recall, F1
+  const t3 = fold('Precision, recall and F1',
+    note(setup + ' An answer that curators have not recorded counts against precision even when it is correct, so read precision and F1 as diagnostics.'),
+    table('Precision, recall and F1 by harness',
+      [[{ v: 'Harness', rows: 2 }, { v: 'Function', span: 3, cls: 'g' }, { v: 'Expression', span: 3, cls: 'g' }, { v: 'Synonyms', span: 3, cls: 'g' }],
+        TASKS.flatMap(() => [N('P'), N('R'), N('F1')])],
+      HARNESS.map((hs) => ({ cells: [{ th: true, v: hname(hs) }].concat(TASKS.flatMap((t) => R.prf[hs.key][t.key].map((v) => num(v)))) }))));
+
+  // 4. curator papers cited as evidence, and cost, by budget
+  const three = HARNESS.filter((hs) => hs.key !== 'memorization');
+  const byBudget = [['Harness'].concat(budgets.map((b) => N(b + (b === 1 ? ' paper' : ' papers'))))];
+  const t4 = fold('Evidence coverage and cost, by paper budget',
+    note('Share of the papers curators cite for the scored facts that the agent\u2019s answer cites as evidence, in percent. GPT-5-mini.'),
+    table('Curator papers cited as evidence, by paper budget', byBudget,
+      three.map((hs) => ({ cells: [{ th: true, v: hname(hs) }].concat(R.refcov[hs.key].map((v) => num(v))) }))),
+    note('Cost of one pass over all ' + R.dataset.genes + ' genes, in US dollars. GPT-5-mini.'),
+    table('Cost per 100 genes by paper budget', byBudget,
+      three.map((hs) => ({ cells: [{ th: true, v: hname(hs) }].concat(R.cost100[hs.key].map((v) => num('$' + v.toFixed(2)))) }))
+        .concat([{ cells: [{ th: true, v: hname(HARNESS[3]) }, { span: budgets.length, cls: 'n', v: '$' + R.cost100.memorization.toFixed(2) + ' with no papers' }] }])));
+
+  // 5. retrieval ablation
+  const sa8 = R.scaling.find((r) => r.baseline === 'single_agent' && r.budget === 8);
+  const isMain = (r) => !!sa8 && r[1] === sa8.go[0] && r[2] === sa8.expr[0] && r[3] === sa8.syn[0];
+  const bestR = [1, 2, 3].map((j) => bestOf(R.retrieval, (r) => r[j]));
+  const anyMain = R.retrieval.some(isMain);
+  const t5 = fold('Retrieval ablation: lexical, semantic and hybrid search',
+    note('Single-Agent, 8 papers per gene, GPT-5-mini. An ablation added during review and reported in the paper’s appendix. Rows differ in the retrieval method behind the search tool.'),
+    table('Recall by retrieval method',
+      [['Search tool', N('Function'), N('Expression'), N('Synonyms')]],
+      R.retrieval.map((r) => ({
+        cls: isMain(r) ? 'us' : null,
+        cells: [{ th: true, v: isMain(r) ? [r[0], h('span', { class: 'sr' }, ' (used for every other result on this page)')] : r[0] }]
+          .concat([1, 2, 3].map((j) => num(r[j], r[j] === bestR[j - 1]))),
+      }))),
+    anyMain ? note('The shaded row is the search tool behind every other result on this page.') : null);
+
+  // 6. the six models again, with intervals
+  const t6 = fold('Six models, with 95% intervals',
+    note('The model table above with gene-bootstrap intervals in place of \u00B1. Multi-Agent, ' + bMax + ' papers per gene.'),
+    table('Six models with 95% intervals', [['Model', N('Function'), N('Expression'), N('Synonyms'), N('Average')]],
+      R.models_ci.map((m) => ({ cells: [{ th: true, v: m.model }, ci(m.go), ci(m.expr), ci(m.syn), ci(m.avg)] }))));
+
+  // 7. doubling the largest budget
+  const b32 = R.budget32;
+  const bKeys = Object.keys(b32).sort((a, b) => a - b);
+  const delta = (a, b) => (b < a ? '\u2212' : '+') + Math.abs(b - a).toFixed(1);
+  const t7 = fold('Doubling the budget to ' + bKeys[bKeys.length - 1] + ' papers',
+    note('Multi-Agent, GPT-5-mini, ' + R.dataset.genes + ' genes. An extended run reported in the paper\u2019s appendix.'),
+    table('Recall at ' + bKeys.join(' and ') + ' papers per gene', [['Papers per gene', N('Function'), N('Expression'), N('Synonyms')]],
+      bKeys.map((k) => ({ cells: [{ th: true, v: k }].concat(b32[k].map((v) => num(v))) }))
+        .concat([{ cls: 'grp', cells: [{ th: true, v: 'Change, points' }].concat(b32[bKeys[0]].map((v, j) => num(delta(v, b32[bKeys[bKeys.length - 1]][j])))) }])));
+
+  // 8. function recall by GO aspect
+  const asp = R.aspect_miss;
+  const t8 = fold('Function recall by Gene Ontology aspect',
+    note('Multi-Agent, GPT-5-mini, ' + bMax + ' papers per gene. The paper reports the share missed, and recall is 100 minus that share.'),
+    table('Function recall by Gene Ontology aspect', [['Aspect', N('Recall, %'), N('Missed, %')]],
+      Object.keys(asp).sort((a, b) => asp[a] - asp[b]).map((k) => ({
+        cells: [{ th: true, v: k.charAt(0) + k.slice(1).toLowerCase() }, { cls: 'n', v: 100 - asp[k] }, { cls: 'n', v: asp[k] }],
+      }))));
+
+  // 9. Single-Agent against Multi-Agent, per annotation. Each entry is [Single-Agent higher, Multi-Agent higher, tie].
+  const wdl = R.wdl;
+  const sum = (a) => a.reduce((x, y) => x + y, 0);
+  const share = (a, j) => ({ cls: 'n', v: [a[j], h('span', { class: 'pm' }, f1((100 * a[j]) / sum(a)) + '%')] });
+  const t9 = fold('Single-Agent against Multi-Agent, annotation by annotation',
+    note('For each reference annotation, the best similarity among each harness\u2019s top-k answers is compared. ' + bMax + ' papers per gene, GPT-5-mini. The totals count ground-truth annotation rows, as in the paper’s table, and are larger than the numbers of distinct facts scored elsewhere on this page.'),
+    table('Per-annotation comparison of Single-Agent and Multi-Agent',
+      [['Task', N('Single-Agent higher'), N('Multi-Agent higher'), N('Tie'), N('Annotations')]],
+      TASKS.map((t) => ({ cells: [{ th: true, v: t.name }, share(wdl[t.key], 0), share(wdl[t.key], 1), share(wdl[t.key], 2), { cls: 'n', v: sum(wdl[t.key]) }] }))));
+
+  // 10. hidden-term experiment
+  const ms = R.missing;
+  const box = must('extra');
+  const kv = (k, v, sub) => ({ cells: [{ th: true, v: sub ? h('span', { class: 'sub' }, k) : k }, { cls: 'n', v }] });
+  const t10 = fold('Hidden-term experiment',
+    note('Rare leaf terms are removed from the ontology the agent can search. Multi-Agent, GPT-5-mini, ' + bMax + ' papers per gene.' +
+      (box.dataset.missingK ? ' This analysis uses recall@' + box.dataset.missingK + '.' : '')),
+    table('Hidden-term experiment', [['Quantity', N('Value')]], [
+      kv('Function facts', ms.pairs_total),
+      kv('with the term hidden', ms.pairs_hidden, true),
+      kv('with the term available', ms.pairs_available, true),
+      kv('Recall on facts with the term hidden, %', f1(ms.recall_hidden)),
+      kv('Recall on facts with the term available, %', f1(ms.recall_available)),
+      kv('Free-text proposals written by the agent', ms.descriptions),
+      kv('resolved to a term in the full ontology', ms.resolved, true),
+      kv('matching the hidden term', ms.exact, true),
+      kv('Mean similarity of a resolved term to the hidden term', ms.mean_sim.toFixed(2)),
+    ]));
+
+  box.append(t1, t6, t2, t3, t4, t7, t8, t9, t10, t5);
+})();
+
+</script>
+</body>
+</html>

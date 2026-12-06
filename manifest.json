@@ -19,6 +19,15 @@
       "created": "2026-12-06",
       "updated": "2026-12-06"
     },
+    "flyaoc": {
+      "title": "FlyAOC: Evaluating Agentic Ontology Curation of Drosophila Scientific Knowledge Bases",
+      "source_file": "index.html",
+      "source_sha256": "1ffdda906c4abe108844fced167feb05b3cae5589958295776d9f35f6200d920",
+      "published_sha256": "027d71432c8f40e4c982ecccb04af2bf3895c26fc76fd9f93c1ab37f06b3f434",
+      "indexed": false,
+      "created": "2026-12-06",
+      "updated": "2026-12-06"
+    },
     "narrative-trace-tracker": {
       "title": "Chapter 5 Experiment Tracker",
       "source_file": "index.html",
