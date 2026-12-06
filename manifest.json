@@ -4,8 +4,8 @@
     "befm2-behavior-code-trace-audit": {
       "title": "BeFM2 Behavior-Code Trace Audit",
       "source_file": "befm2-behavior-code-trace-audit.html",
-      "source_sha256": "ed732f9bc58bd51bdd212cd179cb7e97cb55e393cbba67602efd13d078141ee3",
-      "published_sha256": "ed732f9bc58bd51bdd212cd179cb7e97cb55e393cbba67602efd13d078141ee3",
+      "source_sha256": "727abea9a37ad561a4a96b1b9d76c25297c900b4bc53d45bbf4905c67e395b2a",
+      "published_sha256": "727abea9a37ad561a4a96b1b9d76c25297c900b4bc53d45bbf4905c67e395b2a",
       "indexed": false,
       "created": "2026-12-05",
       "updated": "2026-12-06"
