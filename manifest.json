@@ -10,6 +10,15 @@
       "created": "2026-12-05",
       "updated": "2026-12-06"
     },
+    "derivative-linear-map": {
+      "title": "The Derivative Is a Linear Map",
+      "source_file": "derivative-linear-map.html",
+      "source_sha256": "233dc6b9c28812cb9d5197a0469836d892cea13ab2acb76090d208ffdacc55db",
+      "published_sha256": "873a0e89d0c5e21db9a0bc627f8bda2d5248711814a8a1523e72bdcf059a295a",
+      "indexed": false,
+      "created": "2026-12-06",
+      "updated": "2026-12-06"
+    },
     "narrative-trace-tracker": {
       "title": "Chapter 5 Experiment Tracker",
       "source_file": "index.html",
