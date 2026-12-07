@@ -13,8 +13,8 @@
     "derivative-linear-map": {
       "title": "The Derivative Is a Linear Map",
       "source_file": "derivative-linear-map.html",
-      "source_sha256": "a24170b9ba3aed2b1463e34a2a682cf7d184de1fb952367b609b3bb12fe22048",
-      "published_sha256": "ba2952b7ccfbd035e411ed4bcf6e44df98270120c525b01cdfac01ed5f92592a",
+      "source_sha256": "ba8174b02a2e6b185002066b08780eac18c74f7a3bbd1a41e94b455515192c0f",
+      "published_sha256": "dbcd1a51e88a9d537280cf556446a29a1c5c9280366bd1e83c31f5151c45ee83",
       "indexed": false,
       "created": "2026-12-06",
       "updated": "2026-12-07"

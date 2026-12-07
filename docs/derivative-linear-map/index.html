@@ -15,8 +15,11 @@
 @font-face { font-family: "Math Fallback"; src: local("STIX Two Math"), local("STIXTwoMath-Regular"), local("Cambria Math"); unicode-range: U+0370-03FF, U+2100-214F, U+2190-21FF, U+2200-22FF, U+27E8-27E9; }
 @font-face { font-family: "Math Fallback"; font-style: italic; src: local("STIX Two Text Italic"), local("STIXTwoText-Italic"), local("Cambria Italic"); unicode-range: U+0370-03FF; }
 :root { --bg: #ffffff; --fg: #000000; --rule: #d9d9d9; --blue: #3333b3; --plot: #c8321e; --curve: #0000ff; }
-/* The slides are black on white, so the page is too, in either theme. */
-:root { color-scheme: light; }
+/* The slides are black on white. A dark theme keeps the same roles with the colours inverted. */
+:root { color-scheme: light dark; }
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #121212; --fg: #e8e8e8; --rule: #3c3c3c; --blue: #a6a6f7; --plot: #ff7b66; --curve: #6b8cff; }
+}
 body { margin: 0; background: var(--bg); color: var(--fg); font: 18px/1.4 "LM Sans", "Math Fallback", "Latin Modern Sans", "CMU Sans Serif", system-ui, sans-serif; }
 main { max-width: 680px; margin: 0 auto; padding: 12px 16px 16px; }
 h1, h2 { font-size: 24px; font-weight: normal; line-height: 1.2; color: var(--blue); margin: 0 0 14px; }
@@ -95,7 +98,7 @@ th + th, td + td { padding-left: min(24px, 4.5vw); }
     <tr><td><span class="sym">ℂ</span> → <span class="sym">ℂ</span></td><td><i>f</i>&hairsp;&#8288;′(<i>z</i>)&#8239;·&#8239;<i>h</i></td><td>a complex number</td></tr>
   </table>
   <p>The first row is the subject of stop 1 below. In the last row, linear means linear over <span class="sym">ℂ</span>. The other forms are those of Vv285, slides 301–&#8288;305, 354 and 404, and of Vv286, slide 288. The five rows share the chain rule, because each entry is a linear map applied to <i>h</i>: in all of them the linear map of <i>f</i> ∘ <i>g</i> is the composition of the linear maps of <i>f</i> and of <i>g</i> (Vv186, slide 276; Vv285, slide 320; Vv286, slide 288).</p>
-  <p>The geometric content is shared as well. If <i>f</i> is differentiable at <i>x</i>, the magnified maps <i>t</i><span class="nw"> <span class="sym">↦</span> </span><i>λ</i> (<i>f</i>&hairsp;&#8288;<span class="nw">(<i>x</i> + <i>t</i>/<i>λ</i>)</span> − <i>f</i>&hairsp;&#8288;(<i>x</i>)) converge to <i>L</i> as <i>λ</i><span class="nw"> → </span>∞, uniformly for bounded <i>t</i>. Stop 1 proves this in one real variable, where it says that the magnified graph becomes a straight line, and the proof uses nothing but the definition. The figure shows the same convergence in three other pictures: a curve in the plane, the level curves of a function of two variables, and the image of a square grid under a complex function. Blue belongs to <i>f</i> and dashed red to <i>L</i>. Each panel is centred on its black point, and the slider sets <i>λ</i> between 1 and 100,000.</p>
+  <p>The geometric content is shared as well. If <i>f</i> is differentiable at <i>x</i>, the magnified maps <i>t</i><span class="nw"> <span class="sym">↦</span> </span><i>λ</i> (<i>f</i>&hairsp;&#8288;<span class="nw">(<i>x</i> + <i>t</i>/<i>λ</i>)</span> − <i>f</i>&hairsp;&#8288;(<i>x</i>)) converge to <i>L</i> as <i>λ</i><span class="nw"> → </span>∞, uniformly for bounded <i>t</i>. Stop 1 proves this in one real variable, where it says that the magnified graph becomes a straight line, and the proof uses nothing but the definition. The figure shows the same convergence in three other pictures: a curve in the plane, the level curves of a function of two variables, and the image of a square grid under a complex function. Blue belongs to <i>f</i> and dashed red to <i>L</i>. Each panel is centred on its marked point, and the slider sets <i>λ</i> between 1 and 100,000.</p>
 
   <div class="gallery" id="g5"></div>
   <div class="controls">
@@ -144,7 +147,7 @@ th + th, td + td { padding-left: min(24px, 4.5vw); }
   <div class="small nav"><span>Stop 1 of 9</span><span>Vv186, slides 245–&#8288;260</span></div>
   <h2>Zoom Until Straight</h2>
   <p>What does <i>f</i>&hairsp;&#8288;<span class="nw">(<i>x</i> + <i>h</i>)</span><span class="nw"> ≈</span> <i>f</i>&hairsp;&#8288;(<i>x</i>) + <i>L</i>(<i>h</i>) say about the graph of <i>f</i>? Magnify the graph about the point (<i>x</i>, <i>f</i>&hairsp;&#8288;(<i>x</i>)) by a factor <i>λ</i>, equally in both directions. We shall prove that <i>f</i> is differentiable at <i>x</i> exactly when the magnified graphs converge, as <i>λ</i><span class="nw"> → </span>∞, to a straight line that is not vertical, and that this line is the graph of <i>L</i>.</p>
-  <p>First the observation. Each panel is centred on its black point, and the slider sets the magnification <i>λ</i> between 1 and 100,000.</p>
+  <p>First the observation. Each panel is centred on its marked point, and the slider sets the magnification <i>λ</i> between 1 and 100,000.</p>
 
   <div class="gallery" id="g1"></div>
   <div class="controls">
@@ -160,7 +163,7 @@ th + th, td + td { padding-left: min(24px, 4.5vw); }
   <h2>Linear Part and Remainder</h2>
   <p>Let <i>f</i>&hairsp;&#8288;(<i>x</i>)<span class="nw"> =</span> <i>x</i>² and fix the point <i>x</i><span class="nw"> = </span>1. For every increment <i>h</i>,</p>
   <div class="eq"><span></span><span>(1 + <i>h</i>)² = 1 + 2<i>h</i> + <i>h</i>².</span><span></span></div>
-  <p>The right-hand side consists of the value <i>f</i>&hairsp;&#8288;(1)<span class="nw"> = </span>1, a term <i>L</i>(<i>h</i>)<span class="nw"> =</span> 2<i>h</i>, and a remainder <i>r</i>&hairsp;&#8288;(<i>h</i>)<span class="nw"> =</span> <i>h</i>². The figure draws them starting from the black point (1, 1): the increment <i>h</i> to the right, then <i>L</i>(<i>h</i>)<span class="nw"> =</span> 2<i>h</i> up to the dashed red line, then <i>r</i>&hairsp;&#8288;(<i>h</i>)<span class="nw"> =</span> <i>h</i>² further up to the graph. The slider sets <i>h</i><span class="nw"> =</span> 1/<i>λ</i>, and the frame is 4<i>h</i> wide.</p>
+  <p>The right-hand side consists of the value <i>f</i>&hairsp;&#8288;(1)<span class="nw"> = </span>1, a term <i>L</i>(<i>h</i>)<span class="nw"> =</span> 2<i>h</i>, and a remainder <i>r</i>&hairsp;&#8288;(<i>h</i>)<span class="nw"> =</span> <i>h</i>². The figure draws them starting from the marked point (1, 1): the increment <i>h</i> to the right, then <i>L</i>(<i>h</i>)<span class="nw"> =</span> 2<i>h</i> up to the dashed red line, then <i>r</i>&hairsp;&#8288;(<i>h</i>)<span class="nw"> =</span> <i>h</i>² further up to the graph. The slider sets <i>h</i><span class="nw"> =</span> 1/<i>λ</i>, and the frame is 4<i>h</i> wide.</p>
 
   <div class="gallery solo" id="g2"></div>
   <div class="controls">
@@ -197,7 +200,7 @@ th + th, td + td { padding-left: min(24px, 4.5vw); }
   <p>Nothing in this computation was special to <i>x</i>² or to the point 1. Putting an arbitrary function and an arbitrary point in their place gives the definition of Vv186, which starts from the decomposition and not from a difference quotient.</p>
     <p><span class="lbl">3.1.1. Definition.</span> Let Ω<span class="nw"> <span class="sym">⊂</span> </span><span class="sym">ℝ</span>, let <i>x</i> be an interior point of Ω, and let <i>f</i><span class="nw"> : </span>Ω<span class="nw"> → </span><span class="sym">ℝ</span>. We say <i>f</i> is <i>differentiable at x</i> if there is a linear map <i>L<sub>x</sub></i> such that, for all sufficiently small <i>h</i>,</p>
     <div class="eq"><span></span><span><i>f</i>&hairsp;&#8288;<span class="nw">(<i>x</i> + <i>h</i>)</span><span class="nw"> =</span> <i>f</i>&hairsp;&#8288;(<i>x</i>) + <i>L<sub>x</sub></i>(<i>h</i>) + <i>o</i>(<i>h</i>) &emsp;&emsp; as <i>h</i><span class="nw"> → </span>0.</span><span>(3.1.5)</span></div>
-  <p>Because <i>x</i> is an interior point, <i>f</i>&hairsp;&#8288;<span class="nw">(<i>x</i> + <i>h</i>)</span> is defined for all sufficiently small <i>h</i>. In the figures, the black point is (<i>x</i>, <i>f</i>&hairsp;&#8288;(<i>x</i>)), the dashed red line is the graph of <i>h</i><span class="nw"> <span class="sym">↦</span></span> <i>f</i>&hairsp;&#8288;(<i>x</i>) + <i>L<sub>x</sub></i>(<i>h</i>), and the <i>o</i>(<i>h</i>) term is the remainder that vanishes under magnification. The derivative <i>L<sub>x</sub></i> is linear; the approximation <i>f</i>&hairsp;&#8288;(<i>x</i>) + <i>L<sub>x</sub></i>(<i>h</i>) adds the constant <i>f</i>&hairsp;&#8288;(<i>x</i>) to it. Since a linear map on <span class="sym">ℝ</span> is multiplication by a number, the slides use one symbol for both and write <i>L<sub>x</sub></i>(<i>h</i>)<span class="nw"> =</span> <i>L<sub>x</sub></i>&#8239;·&#8239;<i>h</i>.</p>
+  <p>Because <i>x</i> is an interior point, <i>f</i>&hairsp;&#8288;<span class="nw">(<i>x</i> + <i>h</i>)</span> is defined for all sufficiently small <i>h</i>. In the figures, the marked point is (<i>x</i>, <i>f</i>&hairsp;&#8288;(<i>x</i>)), the dashed red line is the graph of <i>h</i><span class="nw"> <span class="sym">↦</span></span> <i>f</i>&hairsp;&#8288;(<i>x</i>) + <i>L<sub>x</sub></i>(<i>h</i>), and the <i>o</i>(<i>h</i>) term is the remainder that vanishes under magnification. The derivative <i>L<sub>x</sub></i> is linear; the approximation <i>f</i>&hairsp;&#8288;(<i>x</i>) + <i>L<sub>x</sub></i>(<i>h</i>) adds the constant <i>f</i>&hairsp;&#8288;(<i>x</i>) to it. Since a linear map on <span class="sym">ℝ</span> is multiplication by a number, the slides use one symbol for both and write <i>L<sub>x</sub></i>(<i>h</i>)<span class="nw"> =</span> <i>L<sub>x</sub></i>&#8239;·&#8239;<i>h</i>.</p>
     <p><span class="lbl">3.1.2. Lemma.</span> For given <i>f</i> and <i>x</i>, the linear map <i>L<sub>x</sub></i> in (3.1.5) is unique.</p>
   <p><span class="lbl">Proof of Lemma 3.1.2.</span><br>Suppose <i>L<sub>x</sub></i> and <i>M<sub>x</sub></i> both satisfy the definition. Subtracting the two equations gives</p>
   <div class="eq"><span></span><span><span class="nw">(<i>L<sub>x</sub></i> − <i>M<sub>x</sub></i>)</span> <i>h</i><span class="nw"> =</span> <i>o</i>(<i>h</i>) &emsp;&emsp; as <i>h</i><span class="nw"> → </span>0.</span><span>(3.1.6)</span></div>
@@ -603,6 +606,7 @@ th + th, td + td { padding-left: min(24px, 4.5vw); }
     var all = function () { figs.forEach(function (fig) { fig.redraw(); }); };
     all();
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(all);
+    if (window.matchMedia) window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", function () { readColors(); all(); });
   }
   start();
 })();
