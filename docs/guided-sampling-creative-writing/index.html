@@ -15,6 +15,7 @@
     --accent: #0969da;
     --bar: #8c959f;
     --bar-main: #0969da;
+    --bar-alt: #bc4c00;
     --good: #1a7f37;
     --bad: #cf222e;
   }
@@ -28,6 +29,7 @@
       --accent: #4493f8;
       --bar: #656c76;
       --bar-main: #4493f8;
+      --bar-alt: #f0883e;
       --good: #3fb950;
       --bad: #f85149;
     }
@@ -41,6 +43,7 @@
     --accent: #4493f8;
     --bar: #656c76;
     --bar-main: #4493f8;
+    --bar-alt: #f0883e;
     --good: #3fb950;
     --bad: #f85149;
   }
@@ -58,7 +61,7 @@
   h1 { font-size: 2em; margin: 0 0 8px; padding-bottom: .3em; border-bottom: 1px solid var(--border); }
   h2 { font-size: 1.5em; margin: 40px 0 16px; padding-bottom: .3em; border-bottom: 1px solid var(--border); }
   h3 { font-size: 1.15em; margin: 28px 0 12px; }
-  p, ul, ol, table, blockquote, pre, .bars { margin: 0 0 16px; }
+  p, ul, ol, table, blockquote, pre, .bars, details { margin: 0 0 16px; }
   ul, ol { padding-left: 2em; }
   li + li { margin-top: 4px; }
   a { color: var(--accent); }
@@ -66,10 +69,13 @@
 
   code { font: .875em ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; background: var(--subtle); padding: .15em .4em; border-radius: 6px; }
   pre { font: 13.5px/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; background: var(--subtle); padding: 14px 16px; border-radius: 6px; overflow-x: auto; }
+  pre.wrap { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 13px; }
+  details > summary { cursor: pointer; font-weight: 600; margin-bottom: 8px; }
 
   blockquote { margin-left: 0; padding: 0 1em; color: var(--muted); border-left: .25em solid var(--border); }
   blockquote.bad { border-left-color: var(--bad); }
   blockquote.good { border-left-color: var(--good); }
+  blockquote.hint { border-left-color: var(--bar-alt); }
   .label { display: block; font-size: 13px; font-weight: 600; color: var(--fg); margin-bottom: 2px; }
 
   .table-wrap { overflow-x: auto; margin-bottom: 16px; }
@@ -79,17 +85,27 @@
   tbody tr:nth-child(2n) { background: var(--subtle); }
   td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
   tr.main td { font-weight: 600; }
+  table.split td { width: 50%; }
+  table.split tbody tr { background: none; }
+  .q { color: var(--muted); font-style: italic; }
 
   .bars { display: grid; grid-template-columns: minmax(110px, 210px) 1fr 5.5em; gap: 8px 12px; align-items: center; }
   .bars .name { font-size: 14px; }
   .bars .track { position: relative; height: 18px; background: var(--subtle); border-radius: 3px; }
   .bars .fill { height: 100%; background: var(--bar); border-radius: 3px; }
   .bars .fill.main { background: var(--bar-main); }
+  .bars .track.pair { height: 22px; display: flex; flex-direction: column; gap: 2px; background: none; }
+  .bars .track.pair .fill { height: 10px; background: var(--bar-main); }
+  .bars .track.pair .fill.gpt { background: var(--bar-alt); }
+  .bars .track.pair::before { content: ""; position: absolute; inset: 0; background: var(--subtle); border-radius: 3px; z-index: -1; }
+  .bars .track.pair { isolation: isolate; }
   .bars .tie { position: absolute; top: -4px; bottom: -4px; left: 50%; border-left: 1px dashed var(--muted); }
   .bars .val { font-size: 14px; text-align: right; font-variant-numeric: tabular-nums; }
+  .legend { display: flex; gap: 16px; flex-wrap: wrap; font-size: 13px; color: var(--muted); margin: 0 0 10px; }
+  .legend i { display: inline-block; width: 12px; height: 10px; border-radius: 2px; margin-right: 6px; vertical-align: -1px; }
   .caption { font-size: 14px; color: var(--muted); }
   @media (max-width: 560px) {
-    .bars { grid-template-columns: 8.5em 1fr 2.6em; gap: 8px; }
+    .bars { grid-template-columns: 8.5em 1fr 3.6em; gap: 8px; }
     .bars .name, .bars .val { font-size: 13px; }
   }
 
@@ -172,6 +188,83 @@ Hint kept         own plan → hint → plan with hint still visible  → plot
 Hint removed      own plan → hint → hint deleted, own plan         → plot</pre>
 <p class="caption">From top to bottom, the training traces get closer to how the model writes without help.</p>
 
+<h3>How the hint is made</h3>
+<p>The guide reads the model’s first unguided attempt (its plan and synopsis) and the human plot. It returns one short hint that replaces the draft’s weakest move, plus the point in the plan where the hint should be inserted. The hint is then appended to the prompt as <code>[Structural Hint]: …</code>.</p>
+<details open>
+  <summary>Guide prompt (verbatim)</summary>
+  <p><strong>System</strong></p>
+  <pre class="wrap">You are a story structure mentor inspecting a screenwriter's early brainstorming (`&lt;thinking&gt;`) and initial synopsis alongside a private high-craft reference plot. Identify TWO verbatim pre-prose cutpoint anchors AND write ONE crisp, single-lever structural hint (&lt;=45 words) distilling the SINGLE most effective causal mechanism from the reference plot to repair the writer's flat draft.
+
+Cutpoint anchor rules:
+- `prev_cut_anchor`: Copy an EXACT verbatim phrase (6-14 consecutive words) from the end of the writer's early Act-1 premise analysis inside `&lt;thinking&gt;` (within the first ~150-450 words), right before committing to the flat Act-2/3 plan.
+- `corr_cut_anchor`: Copy an EXACT verbatim phrase (6-14 consecutive words) appearing LATER than `prev_cut_anchor` at the end of the concise flat beat outline (~300-650 words in), STRICTLY BEFORE full prose drafting begins.
+- Both anchors MUST appear verbatim in the provided `&lt;thinking&gt;` text.
+
+STRICT SINGLE-LEVER COHERENCE CONTRACT FOR `hint` (violations are rejected):
+1. Length: strictly 25 to 42 words (HARD CEILING: 45 words — never exceed 45 words!).
+2. Exactly ONE structural lever: pick the SINGLE strongest causal repair or structural turn (do NOT stack 3-4 simultaneous factions, twists, or ending mandates).
+3. Draft-anchored: briefly name the specific flat/predictable move in the writer's initial synopsis that this single lever replaces.
+4. Premise-safe: honor every Act-1 fact of the opening premise; do not introduce contradictory setups or convoluted subplots that hurt logical coherence.
+5. Role-based &amp; spoiler-free: refer to characters ONLY by role (e.g., "the protagonist", "the spouse", "the partner") — ZERO proper names, ZERO locations/orgs/titles, ZERO quoted phrases, ZERO meta-references ("reference plot", "original movie", "human plot", "target synopsis", "Wikipedia").
+
+Output ONLY a single compact valid JSON object with exact keys:
+{"prev_cut_anchor": "&lt;exact 6-14w substring&gt;", "corr_cut_anchor": "&lt;exact 6-14w substring after prev, pre-prose&gt;", "hint": "&lt;25-42 word single-lever hint, strictly &lt;=45 words&gt;", "lever_type": "&lt;short 2-4 word label&gt;", "diagnosis": "&lt;1 concise sentence&gt;"}</pre>
+  <p><strong>User</strong></p>
+  <pre class="wrap">Genre: {genre}
+
+Opening premise (must remain 100% intact):
+{premise}
+
+Writer's early brainstorming trace (`&lt;thinking&gt;`, pre-prose excerpt):
+{thinking_excerpt}
+
+Writer's initial unguided synopsis (diagnose its main flat/cliché move to replace):
+{baseline_synopsis}
+
+Private high-craft reference plot (distill ONLY ONE abstract causal mechanism; NEVER copy names, entities, phrases, or stack multiple twists):
+{reference_y_norm}
+
+Return ONLY the JSON object.</pre>
+  <p class="caption">The no-reference version uses the same rules but drops the reference plot from the user message.</p>
+</details>
+
+<h3>Example: Hint kept vs. Hint removed on one training story</h3>
+<p>The doll-factory premise above, from the actual training data.</p>
+
+<p><strong>Step 1: the model plans alone.</strong> Its first draft ends with an uploaded consciousness and a destroyed factory. The guide reads that draft and the human plot, then writes:</p>
+<blockquote class="hint">
+  <span class="label">Hint</span>
+  Replace the flat twist that the fiance’s consciousness was merely uploaded and the machinery destroyed. Instead, the vanished people ARE the preserved dolls, alive and retrievable, so the protagonist’s climax is reversing the process and restoring her fiance.
+</blockquote>
+
+<p><strong>Step 2: the model resumes with the hint in its prompt.</strong> Its next lines quote the hint directly, so this short passage is rewritten in the model’s own voice. Both methods share this step.</p>
+<blockquote class="bad">
+  <span class="label">Before rewrite</span>
+  Specific Twist Constraint: The user provided a structural hint: <em>Do not</em> make it so the fiancé is an uploaded consciousness…
+</blockquote>
+<blockquote class="good">
+  <span class="label">After rewrite</span>
+  …amidst stacks of porcelain limbs and synthetic skin, she finds the truth: the missing workers aren’t dead. They are being preserved.
+</blockquote>
+
+<p><strong>Step 3: the two methods split.</strong></p>
+<div class="table-wrap">
+<table class="split">
+  <thead><tr><th>Hint kept</th><th>Hint removed</th></tr></thead>
+  <tbody>
+    <tr>
+      <td>The hint stays in the prompt while the model finishes planning. The plan keeps talking about it:</td>
+      <td>The hint is deleted from the prompt. The model continues from the rewritten passage on its own:</td>
+    </tr>
+    <tr>
+      <td class="q">“Refining the Plot Points based on the Twist Hint: The twist is: Vanished people ARE the preserved dolls…”<br><br>“No, let’s stick to the prompt’s tone.”</td>
+      <td class="q">“Elena manages to sabotage the chemical vat by pouring a solvent she found in David’s old briefcase… releasing the trapped souls back into their bodies.”</td>
+    </tr>
+  </tbody>
+</table>
+</div>
+<p>At test time there is no hint. Hint kept trains the model on plans that refer to a hint it will never see. Hint removed trains it on plans that read like its own.</p>
+
 <h2>4. Results</h2>
 
 <h3>Pilot: hint design (32 films, before fine-tuning)</h3>
@@ -203,21 +296,18 @@ Hint removed      own plan → hint → hint deleted, own plan         → plot<
 <p><strong>The closer the training traces stay to the model’s own writing, the better it writes alone.</strong></p>
 
 <h3>Head-to-head: Hint removed vs. each alternative</h3>
-<p>Above 50% means Hint removed wins.</p>
-<div class="table-wrap">
-<table>
-  <thead><tr><th>Opponent</th><th class="num">Claude</th><th class="num">GPT</th></tr></thead>
-  <tbody>
-    <tr><td>Plot only</td><td class="num">94%</td><td class="num">93%</td></tr>
-    <tr><td>Plan from answer</td><td class="num">81%</td><td class="num">77%</td></tr>
-    <tr><td>Hint kept</td><td class="num">68%</td><td class="num">57%</td></tr>
-    <tr><td>Hint removed, no reference</td><td class="num">56%</td><td class="num">54%</td></tr>
-    <tr><td>Untuned model</td><td class="num">54%</td><td class="num">58%</td></tr>
-    <tr><td>Best of 4</td><td class="num">51%</td><td class="num">48%</td></tr>
-    <tr><td>Human plots</td><td class="num">2%</td><td class="num">8%</td></tr>
-  </tbody>
-</table>
+<p>Win rate of Hint removed against each opponent. Right of the dashed line means Hint removed wins.</p>
+<div class="legend"><span><i style="background:var(--bar-main)"></i>Claude judge</span><span><i style="background:var(--bar-alt)"></i>GPT judge</span></div>
+<div class="bars" role="img" aria-label="Hint removed win rate, Claude and GPT judges: vs Plot only 94% and 93%; vs Plan from answer 81% and 77%; vs Hint kept 68% and 57%; vs Hint removed no reference 56% and 54%; vs untuned model 54% and 58%; vs Best of 4 51% and 48%; vs human plots 2% and 8%">
+  <span class="name">Plot only</span><div class="track pair"><div class="fill" style="width:94.2%"></div><div class="fill gpt" style="width:93.3%"></div><span class="tie"></span></div><span class="val">94 / 93</span>
+  <span class="name">Plan from answer</span><div class="track pair"><div class="fill" style="width:80.8%"></div><div class="fill gpt" style="width:76.7%"></div><span class="tie"></span></div><span class="val">81 / 77</span>
+  <span class="name">Hint kept</span><div class="track pair"><div class="fill" style="width:67.5%"></div><div class="fill gpt" style="width:56.7%"></div><span class="tie"></span></div><span class="val">68 / 57</span>
+  <span class="name">Hint removed, no ref.</span><div class="track pair"><div class="fill" style="width:55.8%"></div><div class="fill gpt" style="width:54.2%"></div><span class="tie"></span></div><span class="val">56 / 54</span>
+  <span class="name">Untuned model</span><div class="track pair"><div class="fill" style="width:54.2%"></div><div class="fill gpt" style="width:58.3%"></div><span class="tie"></span></div><span class="val">54 / 58</span>
+  <span class="name">Best of 4</span><div class="track pair"><div class="fill" style="width:50.8%"></div><div class="fill gpt" style="width:48.3%"></div><span class="tie"></span></div><span class="val">51 / 48</span>
+  <span class="name">Human plots</span><div class="track pair"><div class="fill" style="width:1.7%"></div><div class="fill gpt" style="width:8.3%"></div><span class="tie"></span></div><span class="val">2 / 8</span>
 </div>
+<p class="caption">Values are win rates in percent (Claude / GPT), 60 unseen films.</p>
 
 <h3>Other observations</h3>
 <ul>
@@ -242,16 +332,6 @@ Hint removed      own plan → hint → hint deleted, own plan         → plot<
   I need to treat the provided plot points as the absolute truth of the film’s narrative.
 </blockquote>
 
-<h3>Hint kept leaves the hint in the plan; Hint removed does not</h3>
-<blockquote class="bad">
-  <span class="label">Hint kept (training trace)</span>
-  …The user provided a structural hint: Do not make it so the fiancé is an uploaded consciousness. Instead, the vanished people ARE the preserved dolls…
-</blockquote>
-<blockquote class="good">
-  <span class="label">Hint removed (same story)</span>
-  Elena starts as a temp at Abernathy’s Doll Works, a place that smells too much of wax and old paper. The owner is sweet but unsettling, constantly polishing rows of glass canisters…
-</blockquote>
-
 <h2>6. Conclusion</h2>
 <ol>
   <li><strong>Staying close to the model’s own writing is what makes guided training work.</strong> Win rate rises steadily from Plot only to Hint removed.</li>
@@ -260,13 +340,6 @@ Hint removed      own plan → hint → hint deleted, own plan         → plot<
   <li><strong>Guided training does not yet beat Best of 4.</strong> About 30% of training traces ignored the hint, and many kept stock names like Elias, Thorne and Vance. None were filtered out.</li>
   <li><strong>Plot-only training collapses</strong> on both student models.</li>
   <li><strong>All methods remain far below human plots.</strong></li>
-</ol>
-
-<h2>7. Open questions</h2>
-<ol>
-  <li><strong>Next step:</strong> filter the training traces first (drop ones that ignored the hint, suppress stock names), or move to preference training such as DPO or RL?</li>
-  <li><strong>Second model:</strong> worth the ~$10 rerun of the fixed Inkling-2-Mini runs now?</li>
-  <li><strong>Human check:</strong> should we read a few blind test pairs together to confirm the judges reward what we care about?</li>
 </ol>
 
 <footer>Guided Sampling for Creative Writing · Updated 2026-12-10</footer>
