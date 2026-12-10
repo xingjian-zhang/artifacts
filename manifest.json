@@ -30,9 +30,9 @@
     },
     "guided-sampling-creative-writing": {
       "title": "Guided Sampling for Creative Writing — Research Brief",
-      "source_file": "guided_sampling_1on1_brief.html",
-      "source_sha256": "d27b40d2cfd8aebdea761a6b8ee53402dd4ba34086eed0a8144d1df151807bbb",
-      "published_sha256": "6b3cf885b82c45709a1d1540a2366f49c8452d15fb943ee9b361189a9b4fc8f7",
+      "source_file": "index.html",
+      "source_sha256": "fd5434bbc88fb937e4282a140dd00d615b7a88e2afd5d1c9bece84d68e6e567a",
+      "published_sha256": "963983d25f5fa87c19dbc543aed1e99302e2ec003a12b8f6f59056e5c999794f",
       "indexed": false,
       "created": "2026-12-10",
       "updated": "2026-12-10"
