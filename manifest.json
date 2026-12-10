@@ -31,8 +31,8 @@
     "narrative-trace-tracker": {
       "title": "Chapter 5 Experiment Tracker",
       "source_file": "index.html",
-      "source_sha256": "f6fb7af6dd5b5eb258e52e0775feb1507318793e637a1ff1eca5660691dc3600",
-      "published_sha256": "ab2b4bf9239fd1b13e72b1ffd0ac49c19f79088f87a2b9d75f383bb367fc5414",
+      "source_sha256": "9d4f9942dac7d11b1d3060e6a55cecacc584c544d579c5fe0fb71e392f83d9cf",
+      "published_sha256": "796438f6d00482b85e3379d945fafd095a2212415a0511efe9ad170463fe0708",
       "indexed": false,
       "created": "2026-12-03",
       "updated": "2026-12-10"
