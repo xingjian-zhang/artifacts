@@ -31,11 +31,11 @@
     "narrative-trace-tracker": {
       "title": "Chapter 5 Experiment Tracker",
       "source_file": "index.html",
-      "source_sha256": "bad0c8ffd1d715c5cb5d730200aa1f7a13cd4b5e0fd38a520d51103b062121c5",
-      "published_sha256": "9c54de13dedb8102f965f1a1b3177d2ddcf87ac669c1b58b6da933e96eacefa6",
+      "source_sha256": "f6fb7af6dd5b5eb258e52e0775feb1507318793e637a1ff1eca5660691dc3600",
+      "published_sha256": "ab2b4bf9239fd1b13e72b1ffd0ac49c19f79088f87a2b9d75f383bb367fc5414",
       "indexed": false,
       "created": "2026-12-03",
-      "updated": "2026-12-04"
+      "updated": "2026-12-10"
     },
     "personal-artifact-cheatsheet": {
       "title": "personal-artifact cheatsheet",
