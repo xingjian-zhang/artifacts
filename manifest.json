@@ -28,6 +28,15 @@
       "created": "2026-12-06",
       "updated": "2026-12-06"
     },
+    "guided-sampling-creative-writing": {
+      "title": "Guided Sampling for Creative Writing — Research Brief",
+      "source_file": "guided_sampling_1on1_brief.html",
+      "source_sha256": "d27b40d2cfd8aebdea761a6b8ee53402dd4ba34086eed0a8144d1df151807bbb",
+      "published_sha256": "6b3cf885b82c45709a1d1540a2366f49c8452d15fb943ee9b361189a9b4fc8f7",
+      "indexed": false,
+      "created": "2026-12-10",
+      "updated": "2026-12-10"
+    },
     "narrative-trace-tracker": {
       "title": "Chapter 5 Experiment Tracker",
       "source_file": "index.html",
