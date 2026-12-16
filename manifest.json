@@ -38,10 +38,10 @@
       "updated": "2026-12-10"
     },
     "narrative-failure-modes": {
-      "title": "Failure-Driven On-Policy Thinking Interventions",
+      "title": "Failure-Driven On-Policy Thinking Interventions — Narrative Failure-Mode Mining",
       "source_file": "narrative-failure-modes.html",
-      "source_sha256": "13f184c168314b943f05351a3a1c63482c9d85ceae9d462e938af186e6fa58a2",
-      "published_sha256": "fa0f357d04c41927617ba3badaba8c24f37b54e41f5612d146c4c0c0aacb19f3",
+      "source_sha256": "e34b42ba7114bc140831393378a8e6d3456504267f1946cc6bce8cfa700dee49",
+      "published_sha256": "ada46cd465abbc9455fce2c525078c4f4b0dc7543718b1b242da59c22c7da329",
       "indexed": false,
       "created": "2026-12-16",
       "updated": "2026-12-16"
