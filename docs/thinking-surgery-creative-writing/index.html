@@ -32,6 +32,7 @@
     --bar-main: #0969da;
     --bar-alt: #bc4c00;
     --good: #1a7f37;
+    --mild: #bf8700;
     --bad: #cf222e;
   }
   @media (prefers-color-scheme: dark) {
@@ -46,6 +47,7 @@
       --bar-main: #4493f8;
       --bar-alt: #f0883e;
       --good: #3fb950;
+      --mild: #d29922;
       --bad: #f85149;
     }
   }
@@ -132,16 +134,14 @@
   table.split tbody tr { background: none; }
   .q { color: var(--muted); font-style: italic; }
 
-  .bars { display: grid; grid-template-columns: minmax(150px, 235px) 1fr 6.5em; gap: 8px 12px; align-items: center; }
+  .bars { display: grid; grid-template-columns: minmax(150px, 235px) 1fr 8.5em; gap: 10px 12px; align-items: center; }
   .bars .name { font-size: 14px; }
-  .bars .track { position: relative; height: 18px; background: var(--subtle); border-radius: 3px; }
-  .bars .fill { height: 100%; background: var(--bar); border-radius: 3px; }
-  .bars .fill.good { background: var(--good); }
-  .bars .fill.bad { background: var(--bad); }
-  .bars .track.pair { height: 22px; display: flex; flex-direction: column; gap: 2px; background: none; isolation: isolate; }
-  .bars .track.pair::before { content: ""; position: absolute; inset: 0; background: var(--subtle); border-radius: 3px; z-index: -1; }
-  .bars .track.pair .fill { height: 10px; }
-  .bars .val { font-size: 13.5px; text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .bars .track.stack { display: flex; height: 20px; border-radius: 4px; overflow: hidden; background: var(--subtle); }
+  .bars .seg { height: 100%; }
+  .bars .seg.good { background: var(--good); }
+  .bars .seg.mild { background: var(--mild); }
+  .bars .seg.bad { background: var(--bad); }
+  .bars .val { font-size: 13px; text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; color: var(--muted); }
   .legend { display: flex; gap: 16px; flex-wrap: wrap; font-size: 13px; color: var(--muted); margin: 0 0 10px; }
   .legend i { display: inline-block; width: 12px; height: 10px; border-radius: 2px; margin-right: 6px; vertical-align: -1px; }
   .caption { font-size: 14px; color: var(--muted); }
@@ -202,25 +202,26 @@
 <p class="zh">任何有效的修改都会打破学生原本的惯性，这和“贴近学生原生写法”天然矛盾。在开发 agent 之前，我们在两个模型上用 <strong>120 次受控续写</strong>横向比较了 3 种改写方式（每种 40 次；详见<a href="https://xingjianz.com/artifacts/nll-sweet-spot-probe/">完整校准报告</a>）。</p>
 
 <div class="legend">
-  <span><i style="background:var(--good)"></i><span class="en">Finished cleanly (passed format &amp; loop checks)</span><span class="zh">干净成稿率（通过格式与循环检查）</span></span>
-  <span><i style="background:var(--bad)"></i><span class="en">Severe derailment (separate reaction rating)</span><span class="zh">严重脱轨率（独立的模型反应标注）</span></span>
+  <span><i style="background:var(--good)"></i><span class="en">Smooth acceptance</span><span class="zh">顺滑接受</span></span>
+  <span><i style="background:var(--mild)"></i><span class="en">Mild hesitation</span><span class="zh">轻微卡顿</span></span>
+  <span><i style="background:var(--bad)"></i><span class="en">Severe derailment</span><span class="zh">严重脱轨</span></span>
 </div>
-<div class="bars" role="img" aria-label="Clean completion vs severe derailment across three editing styles">
+<div class="bars" role="img" aria-label="100% stacked model reaction across three editing styles: Concrete in-voice edit 82.5% smooth, 15% mild, 2.5% severe; Short in-voice nudge 75% smooth, 17.5% mild, 7.5% severe; Formal editorial instruction 50% smooth, 20% mild, 30% severe">
   <span class="name"><strong><span class="en">Concrete edit in student's voice</span><span class="zh">学生口吻的具体修改</span></strong></span>
-  <div class="track pair"><div class="fill good" style="width:95%"></div><div class="fill bad" style="width:2.5%"></div></div>
-  <span class="val"><strong>95% / 2.5%</strong></span>
+  <div class="track stack"><div class="seg good" style="width:82.5%"></div><div class="seg mild" style="width:15%"></div><div class="seg bad" style="width:2.5%"></div></div>
+  <span class="val"><strong>82.5 / 15 / 2.5%</strong></span>
 
   <span class="name"><span class="en">Short nudge in student's voice</span><span class="zh">学生口吻的极短轻推</span></span>
-  <div class="track pair"><div class="fill good" style="width:85%"></div><div class="fill bad" style="width:7.5%"></div></div>
-  <span class="val">85% / 7.5%</span>
+  <div class="track stack"><div class="seg good" style="width:75%"></div><div class="seg mild" style="width:17.5%"></div><div class="seg bad" style="width:7.5%"></div></div>
+  <span class="val">75 / 17.5 / 7.5%</span>
 
   <span class="name"><span class="en">Formal editorial instruction</span><span class="zh">外部编辑指令</span></span>
-  <div class="track pair"><div class="fill good" style="width:70%"></div><div class="fill bad" style="width:30%"></div></div>
-  <span class="val">70% / 30%</span>
+  <div class="track stack"><div class="seg good" style="width:50%"></div><div class="seg mild" style="width:20%"></div><div class="seg bad" style="width:30%"></div></div>
+  <span class="val">50 / 20 / 30%</span>
 </div>
 <p class="caption">
-  <span class="en">Two separate metrics over 40 continuations each (Qwen3.5-9B + Inkling-2-Mini). Concrete edits in the student's voice fixed the target flaw cleanly 37.5% of the time—3× higher than retrying without an edit (12.5%).</span>
-  <span class="zh">两组并列展示的是两项独立指标（每种方式各 40 次续写，汇总 Qwen3.5-9B 与 Inkling-2-Mini）。学生口吻具体修改的“干净且修好”率达 37.5%，是不改重跑（12.5%）的 3 倍。</span>
+  <span class="en">Each bar sums to 100% across 40 continuations (Qwen3.5-9B + Inkling-2-Mini). Concrete edits in the student's voice produced clean story outputs 95% of the time and fixed the target flaw 3× as often as retrying without an edit (37.5% vs. 12.5%).</span>
+  <span class="zh">每条横柱合计 100%（每种改写方式各 40 次续写，汇总 Qwen3.5-9B 与 Inkling-2-Mini）。学生口吻具体修改的干净成稿率达 95%，且“干净且修好目标缺陷”的比例是不改重跑的 3 倍（37.5% vs 12.5%）。</span>
 </p>
 
 <ul>
