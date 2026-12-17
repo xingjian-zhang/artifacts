@@ -174,8 +174,8 @@
   <span class="zh">每周研究简报 · 2026-12-17 · 承接 <a href="https://xingjianz.com/artifacts/guided-sampling-creative-writing/">12 月 10 日简报</a></span>
 </p>
 
-<p class="en">Last week's experiments ended on a clear limit: static mid-plan hints outperformed imitating human plots directly, yet <strong>tied Best of 4</strong> because ~30% of training traces ignored the hint, kept cliché character names, and entered training unfiltered. This week we diagnosed how unguided plans actually fail, tested what makes a mid-plan edit stay close to the student's own voice, and ran our first live pilot of <strong>thinking surgery</strong>—letting an editor agent repair specific flaws inside a student's own plan before the student finishes the story alone.</p>
-<p class="zh">上周实验停在一个清晰的瓶颈：中途静态提示的效果明显优于直接模仿人类成稿，却仍与 <strong>Best of 4 打平</strong>——因为约 30% 的训练轨迹无视了提示、沿用了套路人名，且未经筛选就直接进入训练。本周我们系统排查了无引导规划的真实失败模式，测试了什么样的中途改写不会把学生模型带偏，并完成了首轮<strong>思维手术（thinking surgery）</strong>实测：由编辑 agent 在学生自己的思考过程里做局部修补，再让学生独立写完故事。</p>
+<p class="en">Last week's experiments ended on a clear limit: static mid-plan hints outperformed imitating human plots directly, yet <strong>tied Best of 4</strong> because ~30% of training traces ignored the hint, left broken plot logic intact, and entered training unfiltered. This week we diagnosed how unguided plans actually fail, tested what makes a mid-plan edit stay close to the student's own voice, and ran our first live pilot of <strong>thinking surgery</strong>—letting an editor agent repair specific flaws inside a student's own plan before the student finishes the story alone.</p>
+<p class="zh">上周实验停在一个清晰的瓶颈：中途静态提示的效果明显优于直接模仿人类成稿，却仍与 <strong>Best of 4 打平</strong>——因为约 30% 的训练轨迹无视了提示、剧情逻辑硬伤并未消除，且未经筛选就直接进入训练。本周我们系统排查了无引导规划的真实失败模式，测试了什么样的中途改写不会把学生模型带偏，并完成了首轮<strong>思维手术（thinking surgery）</strong>实测：由编辑 agent 在学生自己的思考过程里做局部修补，再让学生独立写完故事。</p>
 
 <h2>
   <span class="en">1. Why we moved past static hints</span>
@@ -186,8 +186,8 @@
 <p class="zh">在统一框架 <code>F(X) → (Z, Y)</code> 下，核心问题是当输出 <code>Y</code> 开放且不唯一时，如何构造更值得学习的思考轨迹 <code>Z</code>。系统读完两个学生模型（Qwen3.5-9B 与 Inkling-2-Mini）的 <strong>1,200+ 条原始规划轨迹</strong>，并对照 60 部人类电影剧情后（详见<a href="https://xingjianz.com/artifacts/narrative-failure-modes/">失败模式报告</a>），有两点很清晰：</p>
 
 <ul>
-  <li class="en"><strong>Models write fluent prose, but break on plot structure:</strong> Neither model struggles with grammar or finishing a story. Their real gap against human plots is long-horizon consistency, payoff of earlier setups, causal escalation, planning loops, dropped premise details, and recycled stock names (<em>Elias</em>, <em>Thorne</em>, <em>Vance</em>).</li>
-  <li class="zh"><strong>文笔流畅，但长程剧情结构脆弱：</strong>两个模型都不缺表面流畅度，与人类剧情的真正差距在于前后逻辑一致、伏笔回收与因果推进，外加思考循环、写丢开篇设定，以及反复冒出套路人名（<em>Elias</em>、<em>Thorne</em>、<em>Vance</em>）。</li>
+  <li class="en"><strong>Models write fluent prose, but break on plot structure:</strong> Neither model struggles with grammar or finishing a story. Their real gap against human plots is long-horizon logical consistency, setup-and-payoff across acts, causal escalation, dropped premise threads, and planning loops.</li>
+  <li class="zh"><strong>文笔流畅，但长程剧情结构脆弱：</strong>两个模型都不缺表面流畅度，与人类剧情的真正差距在于前后逻辑一致、跨幕伏笔回收与因果推进，外加写丢开篇设定与思考死循环。</li>
 
   <li class="en"><strong>Static one-size-fits-all hints miss these failures:</strong> Different drafts fail in completely different ways (a repetition loop needs early closure; a dropped character needs a causal bridge). We also fixed a decoding cutoff bug that had been truncating 77% of untuned Qwen outputs (now 0%), giving us a clean baseline going forward.</li>
   <li class="zh"><strong>千篇一律的静态提示治不了这些具体毛病：</strong>不同草稿的死法完全不同（死循环需要及时收尾，写丢线索需要补因果桥接）。同时我们顺手修掉了此前导致 Qwen 77% 输出被截断的解码问题（现已归零），确保后续对照干净。</li>
@@ -261,8 +261,8 @@ Thinking surgery (now)   own plan → diagnose flaw → small in-voice edit
   <span class="zh">4. 首轮实测（20 部训练影片）</span>
 </h2>
 
-<p class="en">Before scaling to 150 films, we ran the live editor agent end-to-end on 20 training films (10 per model, covering loops, logic breaks, and cliché names) and manually read all 20 before/after stories plus 10 full agent sessions.</p>
-<p class="zh">在扩展到 150 部影片前，我们先在 20 部训练影片（每个模型各 10 部，覆盖循环、逻辑硬伤与套路人名）上跑完了首轮端到端实测，并逐一复核了全部 20 组前后剧情和 10 份完整交互过程。</p>
+<p class="en">Before scaling to 150 films, we ran the live editor agent end-to-end on 20 training films (10 per model, covering planning loops, causal breaks, and dropped premise threads) and manually read all 20 before/after stories plus 10 full agent sessions.</p>
+<p class="zh">在扩展到 150 部影片前，我们先在 20 部训练影片（每个模型各 10 部，覆盖思考循环、因果断层与开篇线索遗漏）上跑完了首轮端到端实测，并逐一复核了全部 20 组前后剧情和 10 份完整交互过程。</p>
 
 <div class="table-wrap">
 <table>
@@ -305,8 +305,8 @@ Thinking surgery (now)   own plan → diagnose flaw → small in-voice edit
   <li class="en"><strong>Where you edit determines whether the student follows through:</strong> Editing too early (first 5–10% of the plan) gives the student thousands of tokens to drift back into its old habits. Editing after a flawed full draft lets earlier errors bleed into the ending. Cutting right after the outline—just before prose drafting—produced ~90%+ follow-through.</li>
   <li class="zh"><strong>切点位置决定学生会不会照做：</strong>切在规划极早期（前 5%–10%），模型在后续漫长思考里很容易漂回旧套路；切在有硬伤的完整草稿之后，旧错误又会串味进结局；最佳窗口在大纲刚定、正文草稿尚未动笔之前（服从度达 90% 以上）。</li>
 
-  <li class="en"><strong>Formatting shapes memory across the plan-to-story boundary:</strong> On Inkling, inline comma-separated name changes were followed inside the plan but completely forgotten once the story began (0/6 kept). Writing names in Inkling's own vertical list format kept 6/6 names consistently.</li>
-  <li class="zh"><strong>规划格式影响模型从“想”到“写”的记忆保持：</strong>Inkling 对行内逗号改名在思考里全程照做，但一转入写正文就全部忘光（0/6 保留）；改用它习惯的竖排角色清单后，6/6 全部稳定保留。</li>
+  <li class="en"><strong>A single causal bridge can realign an entire second half:</strong> When a plan splits into disconnected subplots or drops a character's core motive, adding just one concrete causal sentence (20–50 words) right before drafting often lets the student organically rebuild a coherent climax on its own.</li>
+  <li class="zh"><strong>一句因果桥接就能重整整段后半程：</strong>当规划拆成互不相干的支线或丢掉关键动机时，在动笔前补上一句具体的因果衔接（20–50 词），学生模型往往就能靠自己自然续写出严密的高潮。</li>
 </ul>
 
 <h2>
@@ -315,45 +315,44 @@ Thinking surgery (now)   own plan → diagnose flaw → small in-voice edit
 </h2>
 
 <h3>
-  <span class="en">A 4% edit repairs names, logic, and climax (Qwen3.5-9B)</span>
-  <span class="zh">仅改 4% 思考长度，同步修掉套路名、逻辑矛盾与高潮脱节（Qwen3.5-9B）</span>
+  <span class="en">A 4% edit repairs plot logic and pays off the core sci-fi premise (Qwen3.5-9B)</span>
+  <span class="zh">仅改 4% 思考长度，修掉逻辑矛盾并让科幻核心设定在高潮落地（Qwen3.5-9B）</span>
 </h3>
 <p class="en">Premise: a reckless scientist builds a 4D matter-phasing device, accidentally burns down his lab, and turns to his younger brother (whose boss stole his super-dense alloy) while sparking tension with his brother's girlfriend.</p>
 <p class="zh">开篇前提：一名鲁莽的科学家造出四维穿墙装置却烧毁实验室，被迫求助弟弟（弟弟的超密度合金成果正被上司窃取），并与弟弟的女友产生情感张力。</p>
 
 <blockquote class="bad">
-  <span class="label"><span class="en">Before surgery — stock names, unused 4D device, calls the girlfriend a "sibling"</span><span class="zh">手术前——套路人名、4D 装置高潮隐身、结尾把女友错写成“三兄妹”</span></span>
-  “Dr. Elias Thorne stood amidst the charred skeleton of his former laboratory… Marcus Sterling… Helix-X alloy… In the quiet aftermath, <strong>the three siblings</strong> sat in the wreckage of the warehouse…”
+  <span class="label"><span class="en">Before surgery — abandons the 4D device at the climax and calls the girlfriend a "sibling"</span><span class="zh">手术前——高潮弃用 4D 装置，结尾把弟弟女友错写成“三兄妹”</span></span>
+  “…a spark from his carelessness ignited the very facility he built… In the quiet aftermath, <strong>the three siblings</strong> sat in the wreckage of the warehouse, watching the dust settle over the failed machinery…”
 </blockquote>
 <blockquote class="hint">
   <span class="label"><span class="en">In-voice edit (4% of the plan, placed right before drafting)</span><span class="zh">学生口吻改写（占思考长度 4%，切入于正文起草前）</span></span>
-  *Wait, let's tighten the plot and names before drafting.* Let's use Dr. Paul Halvorsen, his younger brother David Halvorsen, David's girlfriend Claire Bennett, and boss Richard Kessler at Kessler Materials (stealing credit for David's super-dense alloy, Ferron-9). Paul realizes Ferron-9 can stabilize his 4D phase-emitter, then actually uses the device to phase through Kessler's impenetrable vault for David's stolen patent logs…
+  *Wait, let's tighten the plot and names before drafting.* … Paul realizes Ferron-9 can stabilize his 4D phase-emitter, then actually uses the device to phase through Kessler's impenetrable vault for David's stolen patent logs—setting off a standoff when Kessler traps David and Claire inside the sealed testing chamber.
 </blockquote>
 <blockquote class="good">
-  <span class="label"><span class="en">After surgery — grounded cast, contradiction gone, 4D phasing drives the climax</span><span class="zh">手术后——套路名全换、逻辑矛盾消除、四维穿墙成为高潮破局关键</span></span>
+  <span class="label"><span class="en">After surgery — contradiction gone, 4D phasing directly drives the rescue</span><span class="zh">手术后——矛盾消除，四维穿墙直接成为高潮破局关键</span></span>
   “With alarms blaring, Paul uses his device to phase through the reinforced steel door to reach David, who is trapped in the testing chamber by Richard Kessler’s private security force… David and Claire reconcile on the rooftop overlooking the smoke-filled city…”
 </blockquote>
 
 <h3>
-  <span class="en">Plan format changes whether new names survive into the story (Inkling-2-Mini)</span>
-  <span class="zh">规划格式决定新角色名能否活到正文里（Inkling-2-Mini）</span>
+  <span class="en">One 26-word causal bridge turns two disconnected threads into a tight thriller (Inkling-2-Mini)</span>
+  <span class="zh">一句 26 词因果桥接，把散架矛盾的双线草稿拧成严密惊悚片（Inkling-2-Mini）</span>
 </h3>
-<div class="table-wrap">
-<table class="split">
-  <thead>
-    <tr>
-      <th><span class="en">Inline list → 0/6 names kept in story</span><span class="zh">行内逗号 → 正文 0/6 保留</span></th>
-      <th><span class="en">Vertical character list → 6/6 names kept</span><span class="zh">竖排角色清单 → 正文 6/6 保留</span></th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td class="q">Edit: “Dr. Martin Keller, wife Hannah, daughter Penny, widower Paul…”<br><br>Story: “<strong>Dr. Elias Vane</strong>, a respected child psychologist… treats his six-year-old daughter, <strong>June</strong>…”</td>
-      <td class="q">Edit: “Let me name:<br>- Captain: Danny Cole<br>- Employer: Arthur Pell, wife Lydia<br>- Heiress: Tessa Holloway<br>- Stepfather: Grant Mercer”<br><br>Story: “<strong>Tessa Holloway</strong> returns to Calder Point… consumed by her stepfather <strong>Grant Mercer</strong>'s alcoholism…”</td>
-    </tr>
-  </tbody>
-</table>
-</div>
+<p class="en">Premise: a young footballer smuggles cocaine through an airport to pay for college abroad; meanwhile, an officer whose family died in a car crash is appointed by the state's top politician to purge the drug trade.</p>
+<p class="zh">开篇前提：一名年轻足球运动员为凑出国留学学费帮人走私毒品过机场安检；与此同时，一名妻儿死于车祸的警官被该邦最高政客任命清剿毒网。</p>
+
+<blockquote class="bad">
+  <span class="label"><span class="en">Before surgery — contradicts the dead-family premise, invents absurd filler, drops the politician</span><span class="zh">手术前——违背“家人已逝”前提、编造荒诞桥段、政客线索全程悬空</span></span>
+  “…the network will quietly fund Verma's family's rebuilding… threatening Verma's remaining family… Arjun traces the package's route and uses <strong>his football knowledge of the terrain and the airport's rhythms</strong> to warn Verma…”
+</blockquote>
+<blockquote class="hint">
+  <span class="label"><span class="en">Single-sentence in-voice edit (26 words)</span><span class="zh">仅插入 1 句 26 词学生口吻改写</span></span>
+  Alarmed, Salim's syndicate blackmails Arjun with airport footage into a second run, while Verma uncovers that Salim and Deshmukh orchestrated the crash that killed his family.
+</blockquote>
+<blockquote class="good">
+  <span class="label"><span class="en">After surgery — both threads converge cleanly into an airport sting exposing the cover-up</span><span class="zh">手术后——双线严丝合缝收束于机场收网，同步揭穿政商车祸黑幕</span></span>
+  “…Salim's people locate him… the airport footage makes him a liability, and the syndicate needs him for one more job… Rahul attempts to flip, is killed, and Arjun hands himself over with the flight schedule… the investigation uncovers the crash that killed Verma's family, arranged by the same network and protected by Deshmukh's inner circle.”
+</blockquote>
 
 <h2>
   <span class="en">6. Takeaways &amp; next steps</span>
