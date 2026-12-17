@@ -264,7 +264,7 @@ Thinking surgery (now)   own plan → diagnose flaw → small in-voice edit
       <th><span class="en">Student model (10 films each)</span><span class="zh">学生模型（各 10 部）</span></th>
       <th class="num"><span class="en">Completed / Aborted / Timeout</span><span class="zh">完成 / 主动放弃 / 超时</span></th>
       <th><span class="en">Our qualitative check (before running blind judges)</span><span class="zh">人工初评（盲评裁判前）</span></th>
-      <th class="num"><span class="en">Avg edit size</span><span class="zh">平均改动占比</span></th>
+      <th class="num"><span class="en">Avg edit length</span><span class="zh">平均改写长度</span></th>
     </tr>
   </thead>
   <tbody>
@@ -272,19 +272,19 @@ Thinking surgery (now)   own plan → diagnose flaw → small in-voice edit
       <td>Qwen3.5-9B</td>
       <td class="num">7 / 2 / 1</td>
       <td><span class="en"><strong>4 clearly better</strong>, 2 partial, 1 tie, 0 worse</span><span class="zh"><strong>4 明显变好</strong>、2 部分改善、1 持平、0 变差</span></td>
-      <td class="num">5.0%</td>
+      <td class="num"><span class="en">102 words</span><span class="zh">102 词</span></td>
     </tr>
     <tr>
       <td>Inkling-2-Mini</td>
       <td class="num">9 / 1 / 0</td>
       <td><span class="en"><strong>6 clearly better</strong>, 2 partial, 1 tie, 0 worse</span><span class="zh"><strong>6 明显变好</strong>、2 部分改善、1 持平、0 变差</span></td>
-      <td class="num">6.1%</td>
+      <td class="num"><span class="en">47 words</span><span class="zh">47 词</span></td>
     </tr>
     <tr class="main">
       <td><span class="en">Total (20 films)</span><span class="zh">合计（20 部）</span></td>
       <td class="num">16 / 3 / 1</td>
       <td><span class="en">10 clearly better, 4 partial, 2 ties, 0 worse</span><span class="zh">10 明显变好、4 部分改善、2 持平、0 变差</span></td>
-      <td class="num">5.6%</td>
+      <td class="num"><span class="en">72 words</span><span class="zh">72 词</span></td>
     </tr>
   </tbody>
 </table>
@@ -295,8 +295,8 @@ Thinking surgery (now)   own plan → diagnose flaw → small in-voice edit
   <span class="zh">实测中看到的两个关键现象</span>
 </h3>
 <ul>
-  <li class="en"><strong>Where you edit determines whether the student follows through:</strong> Editing too early (first 5–10% of the plan) gives the student thousands of tokens to drift back into its old habits. Editing after a flawed full draft lets earlier errors bleed into the ending. Cutting right after the outline—just before prose drafting—produced ~90%+ follow-through.</li>
-  <li class="zh"><strong>切点位置决定学生会不会照做：</strong>切在规划极早期（前 5%–10%），模型在后续漫长思考里很容易漂回旧套路；切在有硬伤的完整草稿之后，旧错误又会串味进结局；最佳窗口在大纲刚定、正文草稿尚未动笔之前（服从度达 90% 以上）。</li>
+  <li class="en"><strong>Where you edit determines whether the student follows through:</strong> Editing at the very start of a plan leaves plenty of room for the student to drift back into its old habits. Editing after a flawed full draft lets earlier errors bleed into the ending. Cutting right after the outline—just before prose drafting—produced ~90%+ follow-through.</li>
+  <li class="zh"><strong>切点位置决定学生会不会照做：</strong>在规划刚开头就动手，模型在后续漫长思考里很容易漂回旧套路；在有硬伤的完整草稿之后才改，旧错误又会串味进结局；最佳窗口在大纲刚定、正文尚未动笔之前（服从度达 90% 以上）。</li>
 
   <li class="en"><strong>A single causal bridge can realign an entire second half:</strong> When a plan splits into disconnected subplots or drops a character's core motive, adding just one concrete causal sentence (20–50 words) right before drafting often lets the student organically rebuild a coherent climax on its own.</li>
   <li class="zh"><strong>一句因果桥接就能重整整段后半程：</strong>当规划拆成互不相干的支线或丢掉关键动机时，在动笔前补上一句具体的因果衔接（20–50 词），学生模型往往就能靠自己自然续写出严密的高潮。</li>
@@ -308,8 +308,8 @@ Thinking surgery (now)   own plan → diagnose flaw → small in-voice edit
 </h2>
 
 <h3>
-  <span class="en">A 4% edit repairs plot logic and pays off the core sci-fi premise (Qwen3.5-9B)</span>
-  <span class="zh">仅改 4% 思考长度，修掉逻辑矛盾并让科幻核心设定在高潮落地（Qwen3.5-9B）</span>
+  <span class="en">One short paragraph (90 words) repairs plot logic and pays off the sci-fi premise (Qwen3.5-9B)</span>
+  <span class="zh">一段 90 词的改写，修掉逻辑矛盾并让科幻核心设定在高潮落地（Qwen3.5-9B）</span>
 </h3>
 <p class="en">Premise: a reckless scientist builds a 4D matter-phasing device, accidentally burns down his lab, and turns to his younger brother (whose boss stole his super-dense alloy) while sparking tension with his brother's girlfriend.</p>
 <p class="zh">开篇前提：一名鲁莽的科学家造出四维穿墙装置却烧毁实验室，被迫求助弟弟（弟弟的超密度合金成果正被上司窃取），并与弟弟的女友产生情感张力。</p>
@@ -319,7 +319,7 @@ Thinking surgery (now)   own plan → diagnose flaw → small in-voice edit
   “…a spark from his carelessness ignited the very facility he built… In the quiet aftermath, <strong>the three siblings</strong> sat in the wreckage of the warehouse, watching the dust settle over the failed machinery…”
 </blockquote>
 <blockquote class="hint">
-  <span class="label"><span class="en">In-voice edit (4% of the plan, placed right before drafting)</span><span class="zh">学生口吻改写（占思考长度 4%，切入于正文起草前）</span></span>
+  <span class="label"><span class="en">In-voice edit (90 words inside a ~2,000-word plan, placed right before drafting)</span><span class="zh">学生口吻改写（在约 2,000 词规划中插入 90 词，切入于正文起草前）</span></span>
   *Wait, let's tighten the plot and names before drafting.* … Paul realizes Ferron-9 can stabilize his 4D phase-emitter, then actually uses the device to phase through Kessler's impenetrable vault for David's stolen patent logs—setting off a standoff when Kessler traps David and Claire inside the sealed testing chamber.
 </blockquote>
 <blockquote class="good">
@@ -356,8 +356,8 @@ Thinking surgery (now)   own plan → diagnose flaw → small in-voice edit
   <li class="en"><strong>Voice matching is measurable and decisive:</strong> writing in the student's own voice yields 95% clean completions (3× the bug-fix rate of retrying), whereas editorial instructions derail 30% of runs.</li>
   <li class="zh"><strong>口吻匹配可度量且起决定作用：</strong>学生口吻改写有 95% 干净收尾（修复率是不改重跑的 3 倍），而外部编辑指令有 30% 脱轨。</li>
 
-  <li class="en"><strong>Small targeted edits improve stories before any fine-tuning:</strong> modifying ~5–6% of a plan yielded 10/16 clear qualitative wins and 0 regressions in our first 20-film pilot.</li>
-  <li class="zh"><strong>微调前已见明显成稿收益：</strong>首轮 20 部试点仅改动约 5%–6% 的规划内容，16 条完成样本中 10 条明显变好、0 条变差。</li>
+  <li class="en"><strong>Small targeted edits improve stories before any fine-tuning:</strong> inserting an average of ~70 words (~3–5 sentences) into a student's plan yielded 10/16 clear qualitative wins and 0 regressions in our first 20-film pilot.</li>
+  <li class="zh"><strong>微调前已见明显成稿收益：</strong>首轮 20 部试点中，平均只在学生思考里插入约 70 词（约 3–5 句话），16 条完成样本就有 10 条明显变好、0 条变差。</li>
 
   <li class="en"><strong>Next (20-film blind check):</strong> simplify the editor so it can intervene anywhere in the trace without brittle heuristic caps, run a quick ablation on whether an explicit voice-check tool is needed, and score the 20 pilot films with blind judges (Claude and GPT).</li>
   <li class="zh"><strong>下一步（20 部双序盲评验证）：</strong>简化编辑工具使之可对任意位置生效并去掉拍脑袋的硬上限，快速检验“显式口吻预检工具”是否必要，并用 Claude 与 GPT 双裁判对 20 部试点样本跑双序盲评。</li>
