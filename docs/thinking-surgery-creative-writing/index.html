@@ -146,6 +146,27 @@
   .legend i { display: inline-block; width: 12px; height: 10px; border-radius: 2px; margin-right: 6px; vertical-align: -1px; }
   .caption { font-size: 14px; color: var(--muted); }
 
+  .diagram-wrap {
+    margin: 0 0 18px;
+    padding: 14px 12px 10px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--bg);
+    overflow-x: auto;
+  }
+  .diagram-wrap svg { display: block; width: 100%; height: auto; max-width: 780px; margin: 0 auto; }
+
+  .sft-callout {
+    margin: 18px 0 8px;
+    padding: 14px 18px;
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--accent);
+    border-radius: 6px;
+    background: var(--subtle);
+  }
+  .sft-callout h3 { margin: 0 0 8px; font-size: 1.05em; color: var(--fg); }
+  .sft-callout ul { margin: 0; }
+
   @media (max-width: 580px) {
     .topbar { flex-direction: column; align-items: flex-start; }
     .bars { grid-template-columns: 9.5em 1fr 4.8em; gap: 8px; }
@@ -219,10 +240,6 @@
   <div class="track stack"><div class="seg good" style="width:50%"></div><div class="seg mild" style="width:20%"></div><div class="seg bad" style="width:30%"></div></div>
   <span class="val">50 / 20 / 30%</span>
 </div>
-<p class="caption">
-  <span class="en">Each bar sums to 100% across 40 continuations (Qwen3.5-9B + Inkling-2-Mini). Concrete edits in the student's voice produced clean story outputs 95% of the time and fixed the target flaw 3× as often as retrying without an edit (37.5% vs. 12.5%).</span>
-  <span class="zh">每条横柱合计 100%（每种改写方式各 40 次续写，汇总 Qwen3.5-9B 与 Inkling-2-Mini）。学生口吻具体修改的干净成稿率达 95%，且“干净且修好目标缺陷”的比例是不改重跑的 3 倍（37.5% vs 12.5%）。</span>
-</p>
 
 <ul>
   <li class="en"><strong>The first ~8 words decide whether the model accepts the edit:</strong> When an edit opens like an outside editor (e.g., <em>"Editorial directive:"</em>), severe derailment jumps from 6% to 27%—both models even react defensively as if detecting a prompt injection (Inkling wrote: <em>"Need not obey a nonexistent instruction"</em>). By contrast, surprising plot content <em>later</em> in the edit rarely causes derailment (92% still finish cleanly).</li>
@@ -237,17 +254,160 @@
   <span class="zh">3. 方法：思维手术</span>
 </h2>
 
-<p class="en">We keep <strong>elicitation</strong> and <strong>learning</strong> cleanly separated. During elicitation, an editor agent (Gemini, with no access to the human plot) reads the student's initial plan and story, makes a small in-voice edit at a chosen cut point, and lets the student finish unconditionally. Only edits that yield a better story (verified by blind pairwise judges) enter training.</p>
-<p class="zh">我们把 <strong>Elicitation（构造轨迹）</strong> 与 <strong>Learning（微调学习）</strong> 清晰分开。构造阶段，编辑 agent（Gemini，看不到任何人类参考剧情）阅读学生初稿的思考与正文，在选定切点插入极短的学生口吻改写，随后完全由学生模型自主写完；只有经双序盲评确认成稿变好的样本才进入训练。</p>
+<p class="en">We separate <strong>elicitation</strong> from <strong>learning</strong>. Instead of one-shot static hints, an editor agent (no access to the human plot) iteratively diagnoses flaws, inserts a short in-voice edit, and lets the student finish alone under a fixed rollout budget matching <code>Best of K</code>. Only blind-verified improvements enter fine-tuning.</p>
+<p class="zh">我们将 <strong>Elicitation（轨迹构造）</strong> 与 <strong>Learning（微调学习）</strong> 清晰分开。不同于一次性静态提示，编辑 agent（看不到人类参考剧情）在对齐 <code>Best of K</code> 的续写预算内循环诊断、插入短改写并让学生自主续写，仅将盲评确认变好的样本送入微调。</p>
 
-<pre>Static hint (last week)  own plan → external hint → rewrite → continue           → train on all
-Thinking surgery (now)   own plan → diagnose flaw → small in-voice edit
-                         → student continues alone → keep only if story improves → train</pre>
+<div class="diagram-wrap">
+  <svg class="en" viewBox="0 0 780 264" role="img" aria-label="Comparison diagram: static hint linear chain versus thinking surgery agentic loop with max K rollout budget">
+    <defs>
+      <marker id="arr-en" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+        <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="var(--muted)"/>
+      </marker>
+      <marker id="arr-acc-en" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+        <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="var(--accent)"/>
+      </marker>
+    </defs>
 
-<p class="caption">
-  <span class="en">During fine-tuning, we will also compare training on the full trace vs. masking out the edited span so the student learns strictly from what it generates on its own after the edit.</span>
-  <span class="zh">微调阶段，我们还将对比“整条轨迹全学”与“屏蔽改写片段、只学学生自己续写的后半段”两种训练方式。</span>
-</p>
+    <!-- Row 1: Static hint -->
+    <text x="8" y="21" font-size="12.5" font-weight="600" fill="var(--muted)">Static hint (last week)</text>
+    <rect x="8" y="32" width="146" height="36" rx="6" fill="var(--subtle)" stroke="var(--border)" stroke-width="1.2"/>
+    <text x="81" y="54.5" text-anchor="middle" font-size="13" fill="var(--fg)">Initial plan</text>
+
+    <line x1="154" y1="50" x2="208" y2="50" stroke="var(--muted)" stroke-width="1.4" marker-end="url(#arr-en)"/>
+
+    <rect x="212" y="32" width="146" height="36" rx="6" fill="var(--subtle)" stroke="var(--border)" stroke-width="1.2"/>
+    <text x="285" y="54.5" text-anchor="middle" font-size="13" fill="var(--fg)">Static hint</text>
+
+    <line x1="358" y1="50" x2="412" y2="50" stroke="var(--muted)" stroke-width="1.4" marker-end="url(#arr-en)"/>
+
+    <rect x="416" y="32" width="160" height="36" rx="6" fill="var(--subtle)" stroke="var(--border)" stroke-width="1.2"/>
+    <text x="496" y="54.5" text-anchor="middle" font-size="13" fill="var(--fg)">Student continues</text>
+
+    <line x1="576" y1="50" x2="626" y2="50" stroke="var(--muted)" stroke-width="1.4" marker-end="url(#arr-en)"/>
+
+    <rect x="630" y="32" width="142" height="36" rx="6" fill="var(--subtle)" stroke="var(--border)" stroke-width="1.2"/>
+    <text x="701" y="54.5" text-anchor="middle" font-size="13" fill="var(--fg)">Train on all</text>
+
+    <!-- Divider -->
+    <line x1="8" y1="88" x2="772" y2="88" stroke="var(--border)" stroke-width="1" stroke-dasharray="4 4"/>
+
+    <!-- Row 2: Thinking surgery -->
+    <text x="8" y="112" font-size="12.5" font-weight="600" fill="var(--fg)">Thinking surgery (now)</text>
+
+    <rect x="8" y="156" width="110" height="38" rx="6" fill="var(--subtle)" stroke="var(--border)" stroke-width="1.2"/>
+    <text x="63" y="179.5" text-anchor="middle" font-size="13" fill="var(--fg)">Initial draft</text>
+
+    <!-- Agentic loop box -->
+    <rect x="140" y="124" width="394" height="128" rx="10" fill="var(--subtle)" stroke="var(--accent)" stroke-width="1.4" stroke-dasharray="5 4"/>
+    <text x="154" y="143" font-size="12" font-weight="600" fill="var(--accent)">Editor loop · ≤ K rollouts (same budget as Best of K)</text>
+
+    <line x1="118" y1="175" x2="150" y2="175" stroke="var(--muted)" stroke-width="1.4" marker-end="url(#arr-en)"/>
+
+    <rect x="154" y="156" width="100" height="38" rx="6" fill="var(--bg)" stroke="var(--border)" stroke-width="1.2"/>
+    <text x="204" y="179.5" text-anchor="middle" font-size="13" fill="var(--fg)">Diagnose</text>
+
+    <line x1="254" y1="175" x2="274" y2="175" stroke="var(--muted)" stroke-width="1.4" marker-end="url(#arr-en)"/>
+
+    <rect x="278" y="156" width="114" height="38" rx="6" fill="var(--bg)" stroke="var(--bar-alt)" stroke-width="1.5"/>
+    <text x="335" y="179.5" text-anchor="middle" font-size="13" font-weight="600" fill="var(--fg)">In-voice edit</text>
+
+    <line x1="392" y1="175" x2="412" y2="175" stroke="var(--muted)" stroke-width="1.4" marker-end="url(#arr-en)"/>
+
+    <rect x="416" y="156" width="104" height="38" rx="6" fill="var(--bg)" stroke="var(--border)" stroke-width="1.2"/>
+    <text x="468" y="179.5" text-anchor="middle" font-size="13" fill="var(--fg)">Continue</text>
+
+    <!-- Loop-back arrow -->
+    <path d="M 468 194 L 468 224 L 204 224 L 204 198" fill="none" stroke="var(--accent)" stroke-width="1.4" marker-end="url(#arr-acc-en)"/>
+    <text x="336" y="241" text-anchor="middle" font-size="11.5" fill="var(--muted)">Retry if flaw remains (within budget)</text>
+
+    <!-- Exit to filter + SFT -->
+    <line x1="520" y1="175" x2="550" y2="175" stroke="var(--muted)" stroke-width="1.4" marker-end="url(#arr-en)"/>
+
+    <rect x="554" y="156" width="102" height="38" rx="6" fill="var(--bg)" stroke="var(--good)" stroke-width="1.5"/>
+    <text x="605" y="179.5" text-anchor="middle" font-size="13" fill="var(--fg)">Blind filter</text>
+    <text x="605" y="210" text-anchor="middle" font-size="11.5" fill="var(--muted)">keep Y′ &gt; Y</text>
+
+    <line x1="656" y1="175" x2="678" y2="175" stroke="var(--muted)" stroke-width="1.4" marker-end="url(#arr-en)"/>
+
+    <rect x="682" y="156" width="90" height="38" rx="6" fill="var(--subtle)" stroke="var(--accent)" stroke-width="1.6"/>
+    <text x="727" y="179.5" text-anchor="middle" font-size="13" font-weight="600" fill="var(--accent)">Fine-tune</text>
+  </svg>
+
+  <svg class="zh" viewBox="0 0 780 264" role="img" aria-label="方法对比图：上周线性静态提示链对比本周带续写预算上限的思维手术编辑循环">
+    <defs>
+      <marker id="arr-zh" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+        <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="var(--muted)"/>
+      </marker>
+      <marker id="arr-acc-zh" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+        <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="var(--accent)"/>
+      </marker>
+    </defs>
+
+    <!-- Row 1: Static hint -->
+    <text x="8" y="21" font-size="12.5" font-weight="600" fill="var(--muted)">静态提示（上周）</text>
+    <rect x="8" y="32" width="146" height="36" rx="6" fill="var(--subtle)" stroke="var(--border)" stroke-width="1.2"/>
+    <text x="81" y="54.5" text-anchor="middle" font-size="13" fill="var(--fg)">初始规划</text>
+
+    <line x1="154" y1="50" x2="208" y2="50" stroke="var(--muted)" stroke-width="1.4" marker-end="url(#arr-zh)"/>
+
+    <rect x="212" y="32" width="146" height="36" rx="6" fill="var(--subtle)" stroke="var(--border)" stroke-width="1.2"/>
+    <text x="285" y="54.5" text-anchor="middle" font-size="13" fill="var(--fg)">静态提示</text>
+
+    <line x1="358" y1="50" x2="412" y2="50" stroke="var(--muted)" stroke-width="1.4" marker-end="url(#arr-zh)"/>
+
+    <rect x="416" y="32" width="160" height="36" rx="6" fill="var(--subtle)" stroke="var(--border)" stroke-width="1.2"/>
+    <text x="496" y="54.5" text-anchor="middle" font-size="13" fill="var(--fg)">学生续写</text>
+
+    <line x1="576" y1="50" x2="626" y2="50" stroke="var(--muted)" stroke-width="1.4" marker-end="url(#arr-zh)"/>
+
+    <rect x="630" y="32" width="142" height="36" rx="6" fill="var(--subtle)" stroke="var(--border)" stroke-width="1.2"/>
+    <text x="701" y="54.5" text-anchor="middle" font-size="13" fill="var(--fg)">全量微调</text>
+
+    <!-- Divider -->
+    <line x1="8" y1="88" x2="772" y2="88" stroke="var(--border)" stroke-width="1" stroke-dasharray="4 4"/>
+
+    <!-- Row 2: Thinking surgery -->
+    <text x="8" y="112" font-size="12.5" font-weight="600" fill="var(--fg)">思维手术（本周）</text>
+
+    <rect x="8" y="156" width="110" height="38" rx="6" fill="var(--subtle)" stroke="var(--border)" stroke-width="1.2"/>
+    <text x="63" y="179.5" text-anchor="middle" font-size="13" fill="var(--fg)">初始草稿</text>
+
+    <!-- Agentic loop box -->
+    <rect x="140" y="124" width="394" height="128" rx="10" fill="var(--subtle)" stroke="var(--accent)" stroke-width="1.4" stroke-dasharray="5 4"/>
+    <text x="154" y="143" font-size="12" font-weight="600" fill="var(--accent)">编辑循环 · 最多 K 次续写（对齐 Best of K 预算）</text>
+
+    <line x1="118" y1="175" x2="150" y2="175" stroke="var(--muted)" stroke-width="1.4" marker-end="url(#arr-zh)"/>
+
+    <rect x="154" y="156" width="100" height="38" rx="6" fill="var(--bg)" stroke="var(--border)" stroke-width="1.2"/>
+    <text x="204" y="179.5" text-anchor="middle" font-size="13" fill="var(--fg)">诊断缺陷</text>
+
+    <line x1="254" y1="175" x2="274" y2="175" stroke="var(--muted)" stroke-width="1.4" marker-end="url(#arr-zh)"/>
+
+    <rect x="278" y="156" width="114" height="38" rx="6" fill="var(--bg)" stroke="var(--bar-alt)" stroke-width="1.5"/>
+    <text x="335" y="179.5" text-anchor="middle" font-size="13" font-weight="600" fill="var(--fg)">口吻改写</text>
+
+    <line x1="392" y1="175" x2="412" y2="175" stroke="var(--muted)" stroke-width="1.4" marker-end="url(#arr-zh)"/>
+
+    <rect x="416" y="156" width="104" height="38" rx="6" fill="var(--bg)" stroke="var(--border)" stroke-width="1.2"/>
+    <text x="468" y="179.5" text-anchor="middle" font-size="13" fill="var(--fg)">学生续写</text>
+
+    <!-- Loop-back arrow -->
+    <path d="M 468 194 L 468 224 L 204 224 L 204 198" fill="none" stroke="var(--accent)" stroke-width="1.4" marker-end="url(#arr-acc-zh)"/>
+    <text x="336" y="241" text-anchor="middle" font-size="11.5" fill="var(--muted)">未修好且有预算 → 重试</text>
+
+    <!-- Exit to filter + SFT -->
+    <line x1="520" y1="175" x2="550" y2="175" stroke="var(--muted)" stroke-width="1.4" marker-end="url(#arr-zh)"/>
+
+    <rect x="554" y="156" width="102" height="38" rx="6" fill="var(--bg)" stroke="var(--good)" stroke-width="1.5"/>
+    <text x="605" y="179.5" text-anchor="middle" font-size="13" fill="var(--fg)">盲评筛选</text>
+    <text x="605" y="210" text-anchor="middle" font-size="11.5" fill="var(--muted)">仅保留 Y′ &gt; Y</text>
+
+    <line x1="656" y1="175" x2="678" y2="175" stroke="var(--muted)" stroke-width="1.4" marker-end="url(#arr-zh)"/>
+
+    <rect x="682" y="156" width="90" height="38" rx="6" fill="var(--subtle)" stroke="var(--accent)" stroke-width="1.6"/>
+    <text x="727" y="179.5" text-anchor="middle" font-size="13" font-weight="600" fill="var(--accent)">SFT 微调</text>
+  </svg>
+</div>
 
 <h2>
   <span class="en">4. First live pilot (20 training films)</span>
@@ -261,29 +421,25 @@ Thinking surgery (now)   own plan → diagnose flaw → small in-voice edit
 <table>
   <thead>
     <tr>
-      <th><span class="en">Student model (10 films each)</span><span class="zh">学生模型（各 10 部）</span></th>
-      <th class="num"><span class="en">Completed / Aborted / Timeout</span><span class="zh">完成 / 主动放弃 / 超时</span></th>
-      <th><span class="en">Our qualitative check (before running blind judges)</span><span class="zh">人工初评（盲评裁判前）</span></th>
+      <th><span class="en">Student model</span><span class="zh">学生模型</span></th>
+      <th><span class="en">Qualitative check (before blind judges)</span><span class="zh">人工初评（盲评裁判前）</span></th>
       <th class="num"><span class="en">Avg edit length</span><span class="zh">平均改写长度</span></th>
     </tr>
   </thead>
   <tbody>
     <tr>
       <td>Qwen3.5-9B</td>
-      <td class="num">7 / 2 / 1</td>
-      <td><span class="en"><strong>4 clearly better</strong>, 2 partial, 1 tie, 0 worse</span><span class="zh"><strong>4 明显变好</strong>、2 部分改善、1 持平、0 变差</span></td>
+      <td><span class="en"><strong>4 clearly better</strong>, 2 partial, 1 tie, 0 worse (7 edited)</span><span class="zh"><strong>4 明显变好</strong>、2 部分改善、1 持平、0 变差（完成 7 部）</span></td>
       <td class="num"><span class="en">102 words</span><span class="zh">102 词</span></td>
     </tr>
     <tr>
       <td>Inkling-2-Mini</td>
-      <td class="num">9 / 1 / 0</td>
-      <td><span class="en"><strong>6 clearly better</strong>, 2 partial, 1 tie, 0 worse</span><span class="zh"><strong>6 明显变好</strong>、2 部分改善、1 持平、0 变差</span></td>
+      <td><span class="en"><strong>6 clearly better</strong>, 2 partial, 1 tie, 0 worse (9 edited)</span><span class="zh"><strong>6 明显变好</strong>、2 部分改善、1 持平、0 变差（完成 9 部）</span></td>
       <td class="num"><span class="en">47 words</span><span class="zh">47 词</span></td>
     </tr>
     <tr class="main">
       <td><span class="en">Total (20 films)</span><span class="zh">合计（20 部）</span></td>
-      <td class="num">16 / 3 / 1</td>
-      <td><span class="en">10 clearly better, 4 partial, 2 ties, 0 worse</span><span class="zh">10 明显变好、4 部分改善、2 持平、0 变差</span></td>
+      <td><span class="en">10 clearly better, 4 partial, 2 ties, 0 worse (16 edited)</span><span class="zh">10 明显变好、4 部分改善、2 持平、0 变差（完成 16 部）</span></td>
       <td class="num"><span class="en">72 words</span><span class="zh">72 词</span></td>
     </tr>
   </tbody>
@@ -352,19 +508,30 @@ Thinking surgery (now)   own plan → diagnose flaw → small in-voice edit
   <span class="zh">6. 总结与下一步</span>
 </h2>
 
-<ol>
-  <li class="en"><strong>Voice matching is measurable and decisive:</strong> writing in the student's own voice yields 95% clean completions (3× the bug-fix rate of retrying), whereas editorial instructions derail 30% of runs.</li>
-  <li class="zh"><strong>口吻匹配可度量且起决定作用：</strong>学生口吻改写有 95% 干净收尾（修复率是不改重跑的 3 倍），而外部编辑指令有 30% 脱轨。</li>
+<ul>
+  <li class="en"><strong>Voice matching is measurable and decisive:</strong> writing in the student's own voice achieves 82.5% smooth acceptance and cuts severe derailment from 30% down to 2.5%.</li>
+  <li class="zh"><strong>口吻匹配可度量且起决定作用：</strong>学生口吻改写的顺滑接受率达 82.5%，并将严重脱轨率从 30% 压低到 2.5%。</li>
 
   <li class="en"><strong>Small targeted edits improve stories before any fine-tuning:</strong> inserting an average of ~70 words (~3–5 sentences) into a student's plan yielded 10/16 clear qualitative wins and 0 regressions in our first 20-film pilot.</li>
   <li class="zh"><strong>微调前已见明显成稿收益：</strong>首轮 20 部试点中，平均只在学生思考里插入约 70 词（约 3–5 句话），16 条完成样本就有 10 条明显变好、0 条变差。</li>
+</ul>
 
-  <li class="en"><strong>Next (20-film blind check):</strong> simplify the editor so it can intervene anywhere in the trace without brittle heuristic caps, run a quick ablation on whether an explicit voice-check tool is needed, and score the 20 pilot films with blind judges (Claude and GPT).</li>
-  <li class="zh"><strong>下一步（20 部双序盲评验证）：</strong>简化编辑工具使之可对任意位置生效并去掉拍脑袋的硬上限，快速检验“显式口吻预检工具”是否必要，并用 Claude 与 GPT 双裁判对 20 部试点样本跑双序盲评。</li>
+<div class="sft-callout">
+  <h3>
+    <span class="en">Next: Main Fine-Tuning (SFT) Experiments</span>
+    <span class="zh">下一步重点：主实验（SFT 微调验证）</span>
+  </h3>
+  <ul>
+    <li class="en"><strong>Scale elicitation to 150 training films:</strong> run the editor loop under the same rollout budget as <code>Best of K</code> and keep only blind-verified improvements (<code>Y′ &gt; Y</code> via Claude and GPT judges).</li>
+    <li class="zh"><strong>扩展到 150 部训练影片：</strong>在对齐 <code>Best of K</code> 的续写预算下运行编辑循环，仅保留经 Claude 与 GPT 盲评确认变好的样本（<code>Y′ &gt; Y</code>）。</li>
 
-  <li class="en"><strong>Main test (150 training films → 60 unseen test films):</strong> scale elicitation to all 150 training films, keep only blind-verified improvements, fine-tune both models (comparing training on the edit vs. masking it out), and evaluate head-to-head against Best of 4 and untuned baselines.</li>
-  <li class="zh"><strong>主实验（150 部训练 → 60 部未见测试）：</strong>扩展到全部 150 部训练影片，经盲评过滤后在两个模型上做微调（对比是否对改写片段算 loss），并在 60 部未见测试影片上与 Best of 4 及无微调基线正面对照。</li>
-</ol>
+    <li class="en"><strong>Fine-tune both models &amp; ablate edit-span masking:</strong> train Qwen3.5-9B and Inkling-2-Mini comparing <strong>full-trace SFT</strong> vs. <strong>edit-masked SFT</strong> (masking out the editor's inserted words so the student learns strictly from its own post-edit continuation).</li>
+    <li class="zh"><strong>双模型微调与改写片段屏蔽对照：</strong>在 Qwen3.5-9B 与 Inkling-2-Mini 上直接对比<strong>全轨迹 SFT</strong> 与<strong>屏蔽改写片段的 SFT</strong>（只对学生自己续写的部分算 loss）。</li>
+
+    <li class="en"><strong>Head-to-head test on 60 unseen films:</strong> evaluate the fine-tuned models against <code>Best of 4</code>, static hints, and untuned baselines to test whether thinking surgery breaks the <code>Best of 4</code> ceiling.</li>
+    <li class="zh"><strong>60 部未见测试影片正面评估：</strong>与 <code>Best of 4</code>、静态提示及无微调基线直接对照，检验思维手术能否真正突破 <code>Best of 4</code> 天花板。</li>
+  </ul>
+</div>
 
 <footer>
   <span class="en">Thinking Surgery for Creative Writing · Updated 2026-12-17 · Full logs: <a href="https://xingjianz.com/artifacts/narrative-trace-tracker/">Experiment Tracker</a> · <a href="https://xingjianz.com/artifacts/narrative-failure-modes/">Failure Modes</a> · <a href="https://xingjianz.com/artifacts/nll-sweet-spot-probe/">Calibration Probe</a></span>
