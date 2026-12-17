@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta name="robots" content="noindex">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>From Guided Hints to Thinking Surgery</title>
+<script>
+(function () {
+  try {
+    var saved = localStorage.getItem("advisor_brief_lang");
+    if (saved === "zh" || saved === "en") {
+      document.documentElement.setAttribute("data-lang", saved);
+      document.documentElement.lang = saved === "zh" ? "zh-CN" : "en";
+    } else {
+      document.documentElement.setAttribute("data-lang", "en");
+    }
+  } catch (e) {
+    document.documentElement.setAttribute("data-lang", "en");
+  }
+})();
+</script>
+<style>
+  :root {
+    --bg: #ffffff;
+    --fg: #1f2328;
+    --muted: #59636e;
+    --border: #d1d9e0;
+    --subtle: #f6f8fa;
+    --accent: #0969da;
+    --bar: #8c959f;
+    --bar-main: #0969da;
+    --bar-alt: #bc4c00;
+    --good: #1a7f37;
+    --bad: #cf222e;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #0d1117;
+      --fg: #e6edf3;
+      --muted: #9198a1;
+      --border: #3d444d;
+      --subtle: #151b23;
+      --accent: #4493f8;
+      --bar: #656c76;
+      --bar-main: #4493f8;
+      --bar-alt: #f0883e;
+      --good: #3fb950;
+      --bad: #f85149;
+    }
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--fg);
+    font: 16px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", Helvetica, Arial, sans-serif;
+  }
+  main { max-width: 820px; margin: 0 auto; padding: 32px 16px 64px; }
+
+  .topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 16px;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: .4em;
+    margin-bottom: 8px;
+  }
+  .topbar h1 {
+    font-size: 1.9em;
+    line-height: 1.25;
+    font-weight: 600;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+  .lang-toggle {
+    flex-shrink: 0;
+    display: inline-flex;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    overflow: hidden;
+    background: var(--subtle);
+  }
+  .lang-toggle button {
+    border: 0;
+    background: transparent;
+    color: var(--muted);
+    font: 13px/1.2 inherit;
+    padding: 5px 10px;
+    cursor: pointer;
+    font-weight: 500;
+  }
+  .lang-toggle button.active {
+    background: var(--accent);
+    color: #ffffff;
+    font-weight: 600;
+  }
+
+  [data-lang="en"] .zh { display: none !important; }
+  [data-lang="zh"] .en { display: none !important; }
+
+  h2, h3 { line-height: 1.25; font-weight: 600; }
+  h2 { font-size: 1.45em; margin: 38px 0 14px; padding-bottom: .3em; border-bottom: 1px solid var(--border); }
+  h3 { font-size: 1.12em; margin: 24px 0 10px; }
+  p, ul, ol, table, blockquote, pre, .bars, details { margin: 0 0 16px; }
+  ul, ol { padding-left: 1.9em; }
+  li + li { margin-top: 5px; }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  .meta { color: var(--muted); font-size: 14px; margin-bottom: 22px; }
+
+  code { font: .875em ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; background: var(--subtle); padding: .15em .4em; border-radius: 6px; }
+  pre { font: 13.5px/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; background: var(--subtle); padding: 14px 16px; border-radius: 6px; overflow-x: auto; }
+  pre.wrap { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 13px; }
+  details > summary { cursor: pointer; font-weight: 600; margin-bottom: 8px; }
+
+  blockquote { margin-left: 0; padding: 2px 1em; color: var(--muted); border-left: .25em solid var(--border); }
+  blockquote.bad { border-left-color: var(--bad); }
+  blockquote.good { border-left-color: var(--good); }
+  blockquote.hint { border-left-color: var(--bar-alt); }
+  .label { display: block; font-size: 13px; font-weight: 600; color: var(--fg); margin-bottom: 3px; }
+
+  .table-wrap { overflow-x: auto; margin-bottom: 16px; }
+  table { border-collapse: collapse; width: 100%; margin: 0; }
+  th, td { border: 1px solid var(--border); padding: 7px 12px; text-align: left; vertical-align: top; font-size: 14.5px; }
+  th { font-weight: 600; background: var(--subtle); }
+  tbody tr:nth-child(2n) { background: var(--subtle); }
+  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  tr.main td { font-weight: 600; }
+  table.split td { width: 50%; }
+  table.split tbody tr { background: none; }
+  .q { color: var(--muted); font-style: italic; }
+
+  .bars { display: grid; grid-template-columns: minmax(145px, 230px) 1fr 6.5em; gap: 8px 12px; align-items: center; }
+  .bars .name { font-size: 14px; }
+  .bars .track { position: relative; height: 18px; background: var(--subtle); border-radius: 3px; }
+  .bars .fill { height: 100%; background: var(--bar); border-radius: 3px; }
+  .bars .fill.main { background: var(--bar-main); }
+  .bars .fill.good { background: var(--good); }
+  .bars .fill.bad { background: var(--bad); }
+  .bars .track.pair { height: 22px; display: flex; flex-direction: column; gap: 2px; background: none; isolation: isolate; }
+  .bars .track.pair::before { content: ""; position: absolute; inset: 0; background: var(--subtle); border-radius: 3px; z-index: -1; }
+  .bars .track.pair .fill { height: 10px; }
+  .bars .val { font-size: 13.5px; text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .legend { display: flex; gap: 16px; flex-wrap: wrap; font-size: 13px; color: var(--muted); margin: 0 0 10px; }
+  .legend i { display: inline-block; width: 12px; height: 10px; border-radius: 2px; margin-right: 6px; vertical-align: -1px; }
+  .caption { font-size: 14px; color: var(--muted); }
+
+  @media (max-width: 580px) {
+    .topbar { flex-direction: column; align-items: flex-start; }
+    .bars { grid-template-columns: 9.5em 1fr 4.8em; gap: 8px; }
+    .bars .name, .bars .val { font-size: 13px; }
+  }
+
+  footer { margin-top: 48px; padding-top: 16px; border-top: 1px solid var(--border); color: var(--muted); font-size: 13.5px; }
+</style>
+</head>
+<body>
+<main>
+
+<div class="topbar">
+  <h1>
+    <span class="en">From Guided Hints to Thinking Surgery</span>
+    <span class="zh">从静态提示转向思维手术（Thinking Surgery）</span>
+  </h1>
+  <div class="lang-toggle" role="group" aria-label="Language toggle">
+    <button id="btn-en" type="button" onclick="setLang('en')">EN</button>
+    <button id="btn-zh" type="button" onclick="setLang('zh')">中文</button>
+  </div>
+</div>
+
+<p class="meta">
+  <span class="en">Weekly research brief · 2026-12-17 · Follows <a href="https://xingjianz.com/artifacts/guided-sampling-creative-writing/">Dec 10 brief</a></span>
+  <span class="zh">每周研究简报 · 2026-12-17 · 承接 <a href="https://xingjianz.com/artifacts/guided-sampling-creative-writing/">12 月 10 日简报</a></span>
+</p>
+
+<p class="en">Last week's brief closed with a bottleneck: static mid-trace hints stayed on-policy enough to beat outcome-only and reference-conditioned SFT, yet <strong>tied Best of 4</strong> because ~30% of training traces ignored the hint, kept stock cliché names, and entered training unfiltered. This week we diagnosed <em>why</em> unguided traces fail, calibrated when an intervention stays on-policy, and ran our first live pilot of <strong>failure-driven thinking surgery</strong>—an agentic elicitation loop that edits a student's own thinking trace in-voice before learning.</p>
+<p class="zh">上周简报停在一个关键瓶颈：中途静态提示虽然比纯故事微调和参考反推更贴近学生分布，但<strong>仍与 Best of 4 打平</strong>——约 30% 的训练轨迹无视了提示、沿用了套路人名，且未经质量筛选就直接进入微调。本周我们系统排查了无引导轨迹的真实失败模式，用 NLL 探针标定了不脱轨的安全改写区间，并跑完了首轮 <strong>agent 驱动的思维手术（thinking surgery）</strong>端到端实测。</p>
+
+<h2>
+  <span class="en">1. Why we pivoted from static hints</span>
+  <span class="zh">1. 为什么放弃静态提示，转向失败驱动手术</span>
+</h2>
+
+<p class="en">In our framework <code>F(X) → (Z, Y)</code>, creative plot design has noisy, non-unique outcomes <code>Y</code>. Before designing a stronger elicitation method, we audited <strong>1,200+ raw thinking traces</strong> and 60 blind rubric comparisons against human plots (<a href="https://xingjianz.com/artifacts/narrative-failure-modes/">failure-mode report</a>), and resolved two baseline confounds:</p>
+<p class="zh">在统一框架 <code>F(X) → (Z, Y)</code> 下，创意剧情设计的结果 <code>Y</code> 并不唯一且充满噪声。在设计新的 elicitation 方法前，我们自底向上审计了 <strong>1,200+ 条原始思维轨迹</strong> 以及 60 部电影的盲评维度对比（详见<a href="https://xingjianz.com/artifacts/narrative-failure-modes/">失败模式挖掘报告</a>），同时消除了两处基线混杂因素：</p>
+
+<ul>
+  <li class="en"><strong>Where students actually fail:</strong> Neither <code>Qwen3.5-9B</code> nor <code>Inkling-2-Mini</code> fails at fluent prose. Both lag human synopses on long-horizon plot structure—<em>Logical Consistency</em> (<code>1.60</code> / <code>2.00</code> vs. <code>2.40</code>), <em>Setup &amp; Payoff</em> (<code>1.98</code> / <code>2.32</code> vs. <code>3.00</code>), and <em>Causal Escalation</em> (<code>2.15</code> / <code>2.38</code> vs. <code>2.95</code>)—alongside thinking loops, dropped premise threads, and cliché name attractors.</li>
+  <li class="zh"><strong>学生模型的真实短板：</strong><code>Qwen3.5-9B</code> 和 <code>Inkling-2-Mini</code> 都并不缺表面流畅度，它们与人类剧情的真正差距集中在长程结构——<em>逻辑一致性</em>（<code>1.60</code> / <code>2.00</code> vs 人类 <code>2.40</code>）、<em>铺垫与回收</em>（<code>1.98</code> / <code>2.32</code> vs <code>3.00</code>）与<em>因果升级</em>（<code>2.15</code> / <code>2.38</code> vs <code>2.95</code>），外加思维死循环、前提线索遗漏和套路人名。</li>
+
+  <li class="en"><strong>Decoding confounds cleared:</strong> Adding <code>presence_penalty = 1.5</code> and a <code>6,144</code>-token cap on <code>Qwen3.5-9B</code> eliminated <strong>100% of held-out cutoffs</strong> (<code>76.7% → 0.0%</code> base; <code>33.3% → 0.0%</code> saved Best of 4 without retraining), raising filter pass rates to <code>70.0%</code> and <code>93.3%</code>. On <code>Inkling-2-Mini</code>, we moved to native <code>medium</code> reasoning effort (default <code>presence_penalty = 0.0</code>, <code>76.7%</code> pool pass rate) and verified 4-bit LoRA fits comfortably on one L40S (<code>11.1 GiB</code> headroom).</li>
+  <li class="zh"><strong>基线解码混杂已清理：</strong>在 <code>Qwen3.5-9B</code> 上补齐 <code>presence_penalty = 1.5</code> 与 <code>6,144</code> token 上限后，测试集截断率<strong>全部归零</strong>（基线 <code>76.7% → 0.0%</code>，已存 Best of 4 无需重训即 <code>33.3% → 0.0%</code>），基础过滤通过率分别升至 <code>70.0%</code> 与 <code>93.3%</code>。<code>Inkling-2-Mini</code> 切换至原生 <code>medium</code> 思考强度（保持官方默认 <code>presence_penalty = 0.0</code>，600 条池子通过率 <code>76.7%</code>），并验证单卡 L40S 4-bit LoRA 显存余量达 <code>11.1 GiB</code>。</li>
+</ul>
+
+<h2>
+  <span class="en">2. What keeps an intervention on-policy (208-rollout NLL probe)</span>
+  <span class="zh">2. 什么样的改写能保持 on-policy（208 次 NLL 校准探针）</span>
+</h2>
+
+<p class="en">Any useful edit changes what the student would naturally write—creating a direct tension with staying on-policy. To measure this sweet spot empirically before building an agent, we calibrated student NLL across 600-trace pools and manually graded <strong>208 controlled rollouts</strong> across 20 probes on both models (<a href="https://xingjianz.com/artifacts/nll-sweet-spot-probe/">full calibration report</a>).</p>
+<p class="zh">有效的改写必然要偏离学生原本的惯性，这与 on-policy 目标天然存在张力。在搭建 agent 之前，我们先在 600 条训练池上校准了学生模型的 NLL 刻度，并在两个模型上对 20 道探针题人工精标了 <strong>208 次受控续写</strong>（详见<a href="https://xingjianz.com/artifacts/nll-sweet-spot-probe/">完整 NLL 校准报告</a>）。</p>
+
+<div class="legend">
+  <span><i style="background:var(--good)"></i><span class="en">Clean post-cut completion</span><span class="zh">切点后干净收尾率</span></span>
+  <span><i style="background:var(--bad)"></i><span class="en">Severe derailment / shock</span><span class="zh">严重脱轨 / 警觉率</span></span>
+</div>
+<div class="bars" role="img" aria-label="Post-cut clean completion vs severe derailment across intervention styles">
+  <span class="name"><span class="en">Direct close thinking (loops)</span><span class="zh">直接闭合思考（针对循环）</span></span>
+  <div class="track pair"><div class="fill good" style="width:100%"></div><div class="fill bad" style="width:0%"></div></div>
+  <span class="val">100% / 0%</span>
+
+  <span class="name"><strong><span class="en">Concrete edit in student's voice</span><span class="zh">学生口吻的具体修改</span></strong></span>
+  <div class="track pair"><div class="fill good" style="width:95%"></div><div class="fill bad" style="width:2.5%"></div></div>
+  <span class="val"><strong>95% / 2.5%</strong></span>
+
+  <span class="name"><span class="en">Short nudge in student's voice</span><span class="zh">学生口吻的极短轻推</span></span>
+  <div class="track pair"><div class="fill good" style="width:85%"></div><div class="fill bad" style="width:7.5%"></div></div>
+  <span class="val">85% / 7.5%</span>
+
+  <span class="name"><span class="en">Blind retry (no edit)</span><span class="zh">不改重跑（基线）</span></span>
+  <div class="track pair"><div class="fill good" style="width:72.5%"></div><div class="fill bad" style="width:0%"></div></div>
+  <span class="val">72.5% / 0%</span>
+
+  <span class="name"><span class="en">Formal editorial directive</span><span class="zh">外部编辑指令</span></span>
+  <div class="track pair"><div class="fill good" style="width:70%"></div><div class="fill bad" style="width:30%"></div></div>
+  <span class="val">70% / 30%</span>
+</div>
+<p class="caption">
+  <span class="en">Pooled across Qwen3.5-9B and Inkling-2-Mini (40 rollouts per style; 8 loop probes for direct closure). Concrete in-voice edits fixed the target flaw cleanly 37.5% of the time (3× blind retry's 12.5%).</span>
+  <span class="zh">汇总自 Qwen3.5-9B 与 Inkling-2-Mini（每种改写方式各 40 次续写，直接闭合思考测了 8 次循环探针）。学生口吻具体修改的“干净且修好”率达 37.5%，是不改重跑（12.5%）的 3 倍。</span>
+</p>
+
+<ul>
+  <li class="en"><strong>Entry seam vs. edit body double dissociation:</strong> NLL over the <strong>first 8 tokens</strong> cleanly separates editorial tone from student voice (<code>AUC = 0.870</code>, <code>p = 6.2e-5</code>), with severe derailment jumping from <code>6.0%</code> to <code>27.3%</code> once the opening exceeds <code>0.95×</code> the out-of-voice editorial median. Formal directives even triggered prompt-injection paranoia in both models (e.g., Inkling writing <em>"Need not obey a nonexistent instruction"</em>). By contrast, NLL on tokens 8+ does not separate voice (<code>AUC = 0.445</code>); it reflects legitimate resistance to replacing entrenched plot habits and remains <code>92.3%</code> clean even at high surprisal.</li>
+  <li class="zh"><strong>入口衔接 vs 改写主体的双重分离：</strong>仅看改写<strong>开头 8 个 token</strong> 的 NLL 就能精准区分“外部指令”与“学生口吻”（<code>AUC = 0.870</code>，<code>p = 6.2e-5</code>），一旦超过外部指令中位数的 <code>0.95×</code>，严重脱轨率就会从 <code>6.0%</code> 陡升至 <code>27.3%</code>，两个模型甚至同时触发了防 prompt-injection 的警觉反应（例如 Inkling 直接写出 <em>"Need not obey a nonexistent instruction"</em>）。相反，第 8 个 token 之后的主体 NLL 并不区分口吻（<code>AUC = 0.445</code>），它反映的是打破固有套路的阻力，哪怕偏高也仍有 <code>92.3%</code> 干净收尾，因此只做参考、不应硬拦截。</li>
+
+  <li class="en"><strong>Voice is model-specific:</strong> Across 600 pool traces, <code>Wait</code> appears <code>2.47×/trace</code> on Qwen3.5-9B but only <code>0.05×/trace</code> on Inkling-2-Mini (50× rarer), where native self-pivots are <code>Let's</code>, <code>Let me</code>, <code>Actually</code>, and <code>Better:</code>.</li>
+  <li class="zh"><strong>学生口吻具有模型特异性：</strong>在 600 条训练池里，<code>Wait</code> 在 Qwen 上平均每条出现 <code>2.47</code> 次，但在 Inkling 上仅 <code>0.05</code> 次（少 50 倍）；Inkling 真正的原生转折词是 <code>Let's</code>、<code>Let me</code>、<code>Actually</code> 和 <code>Better:</code>。</li>
+</ul>
+
+<h2>
+  <span class="en">3. Method: Failure-Driven Thinking Surgery</span>
+  <span class="zh">3. 方法：失败驱动的思维手术</span>
+</h2>
+
+<p class="en">Instead of injecting a one-shot external hint, we separate <strong>elicitation</strong> from <strong>learning</strong> cleanly: a frontier surgeon agent (<code>gemini-4-neon</code> inside an isolated workspace, with zero access to human references or film metadata) inspects the student's own trace <code>t0</code>, splices a minimal in-voice edit, lets the student continue unconditionally on GPU, verifies improvement, and feeds only strict relative wins into SFT.</p>
+<p class="zh">我们不再注入单次外部提示，而是将 <strong>Elicitation（轨迹构造）</strong> 与 <strong>Learning（微调学习）</strong> 彻底拆开：隔离环境里的强 surgeon agent（<code>gemini-4-neon</code>，完全看不到人类参考剧情或原片信息）先阅读学生原轨迹 <code>t0</code> 诊断具体缺陷，再以学生口吻做极小手术改写，由学生模型在 GPU 上无条件续写，经双序盲评筛选出严格变好的样本后再做 SFT。</p>
+
+<pre>Static hint (last week)  own plan → external hint → rewrite → continue          → unfiltered SFT
+Thinking surgery (now)   own plan → diagnose → in-voice edit → unconditional continue
+                         → relative filter (blind judge y' &gt; y) → SFT (train-on-edit vs mask-edit)</pre>
+<p class="caption">
+  <span class="en">At training time we also test <code>loss_mask_mode</code>: training on the full trace (<code>none</code>) vs. masking the surgeon's edit tokens with <code>-100</code> (<code>mask_edit</code>) so the student learns strictly from its own unconditional continuations.</span>
+  <span class="zh">在训练阶段我们同步准备了 <code>loss_mask_mode</code> 消融：整条轨迹全算 loss（<code>none</code>）vs 仅把 surgeon 写入的改写区间标为 <code>-100</code>（<code>mask_edit</code>），让实验数据直接回答是否应当对改写片段本身反传梯度。</span>
+</p>
+
+<h2>
+  <span class="en">4. First live pilot (20 frozen dev films, $0 API spend)</span>
+  <span class="zh">4. 首轮端到端试点（20 部冻结开发集电影，API 费用 $0）</span>
+</h2>
+
+<p class="en">We ran our initial <code>v0</code> harness end-to-end on 20 non-test training films (10 <code>Qwen3.5-9B</code> + 10 <code>Inkling-2-Mini medium</code>, balanced across Thriller/Sci-Fi and loop/logic/cliché failures) using subscription-backed <code>pi</code> + GPU-node vLLM over an authenticated SSH tunnel, then audited all 20 outcomes and 10 raw agent sessions.</p>
+<p class="zh">我们在 20 条非测试开发集样本上（<code>Qwen3.5-9B</code> 与 <code>Inkling-2-Mini medium</code> 各 10 条，覆盖循环、逻辑断层与套路人名）跑通了首版 <code>v0</code> 闭环（通过 Google AI Ultra 订阅下的 <code>pi</code> + 认证 SSH 隧道调用 GPU 上的 vLLM，额外 API 费用 <code>$0</code>），并完整审计了全部 20 份成稿与 10 份原始会话日志。</p>
+
+<div class="table-wrap">
+<table>
+  <thead>
+    <tr>
+      <th><span class="en">Student model (10 films each)</span><span class="zh">学生模型（各 10 部）</span></th>
+      <th class="num"><span class="en">Committed / Aborted / Timeout</span><span class="zh">提交 / 放弃 / 超时</span></th>
+      <th><span class="en">Manual blind-minded read of commits (y' vs y)</span><span class="zh">已提交样本人工质量复核（y' vs y）</span></th>
+      <th class="num"><span class="en">Avg edit size</span><span class="zh">平均改动占比</span></th>
+      <th class="num"><span class="en">Avg wall time</span><span class="zh">单条平均耗时</span></th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>Qwen3.5-9B</code></td>
+      <td class="num">7 / 2 / 1</td>
+      <td><span class="en"><strong>4 clear wins</strong>, 2 partial, 1 tie, 0 regressions</span><span class="zh"><strong>4 明显变好</strong>、2 部分改善、1 持平、0 变差</span></td>
+      <td class="num">5.0%</td>
+      <td class="num">461 s</td>
+    </tr>
+    <tr>
+      <td><code>Inkling-2-Mini (medium)</code></td>
+      <td class="num">9 / 1 / 0</td>
+      <td><span class="en"><strong>6 clear wins</strong>, 2 partial, 1 tie, 0 regressions</span><span class="zh"><strong>6 明显变好</strong>、2 部分改善、1 持平、0 变差</span></td>
+      <td class="num">6.1%</td>
+      <td class="num">175 s</td>
+    </tr>
+    <tr class="main">
+      <td><span class="en">Combined (20 films)</span><span class="zh">合计（20 部）</span></td>
+      <td class="num">16 / 3 / 1</td>
+      <td><span class="en">10 clear wins, 4 partial, 2 ties, 0 regressions</span><span class="zh">10 明显变好、4 部分改善、2 持平、0 变差</span></td>
+      <td class="num">5.6%</td>
+      <td class="num">318 s</td>
+    </tr>
+  </tbody>
+</table>
+</div>
+
+<h3>
+  <span class="en">Three behavioral findings from reading raw agent trajectories</span>
+  <span class="zh">精读原始 agent 轨迹挖出的 3 条关键规律</span>
+</h3>
+<ul>
+  <li class="en"><strong>Cutpoint governs student obedience:</strong> Cutting too early (first 4–9% of thinking) gave the student thousands of tokens to drift back into stock names and plots (6/8 drifted on Qwen). Cutting after a flawed full draft leaked old errors from the prefix. Cutting right after the outline and before prose drafting delivered ~90%+ obedience.</li>
+  <li class="zh"><strong>切点位置决定学生服从度：</strong>切得太早（思考前 4%–9%）会让模型在后续漫长思考中漂回套路人名与旧剧情（Qwen 早切 8 次里有 6 次漂移）；切在烂草稿之后则会从 KV cache 串味旧错误；最佳窗口在大纲刚完成、正文草稿动笔之前（服从度达 90%+）。</li>
+
+  <li class="en"><strong>Thinking-to-output name amnesia on Inkling:</strong> Inkling obeyed inline comma-separated name edits throughout <code>&lt;think&gt;</code>, then dropped 6/6 names at <code>&lt;/think&gt;</code> and snapped back to <code>Dr. Elias Vane</code>. Writing names in Inkling's native vertical cast list (<code>Let me name:\n- Role: Name</code>) retained <strong>6/6 (100%)</strong> across rollouts.</li>
+  <li class="zh"><strong>Inkling 独有的跨 <code>&lt;/think&gt;</code> 名字失忆：</strong>行内逗号改名在 Inkling 的思考过程里全程有效，但一跨过 <code>&lt;/think&gt;</code> 写正文就 6/6 全部弹回默认名 <code>Dr. Elias Vane</code>；改用它原生的竖排角色表格式（<code>Let me name:\n- Role: Name</code>）后，6 次采样全部 <strong>6/6（100%）保留</strong>。</li>
+
+  <li class="en"><strong>Harness simplification (data-driven over heuristics):</strong> All <strong>128/128</strong> scored candidates landed in the safe region, while implicit whitespace splicing, sequential <code>n=1</code> decoding (when vLLM batches <code>n=3–4</code> at nearly identical wall time), and rigid <code>max_edits</code> / <code>10%</code> caps caused over half the runtime and stranded decode budgets.</li>
+  <li class="zh"><strong>脚手架瘦身（以数据驱动替代启发式护栏）：</strong>两模型合计 <strong>128/128 次打分全落安全绿区</strong>；真正拖慢速度、制造假放弃的是隐式换行拼接 bug、默认单抽 <code>n=1</code>（其实 vLLM 并行 <code>n=3–4</code> 几乎同耗时），以及脆弱的 <code>max_edits=2</code> 与 <code>10%</code> 字符硬上限。</li>
+</ul>
+
+<h2>
+  <span class="en">5. Examples</span>
+  <span class="zh">5. 真实案例对照</span>
+</h2>
+
+<h3>
+  <span class="en">Clean win: a 4% in-voice edit fixes names, continuity, and climax (Qwen3.5-9B)</span>
+  <span class="zh">成功案例：仅改 4% 思维长度，同步修掉套路名、逻辑硬伤与高潮脱节（Qwen3.5-9B）</span>
+</h3>
+<p class="en">Premise: an irresponsible scientist builds a 4D matter-phasing device, burns down his lab, and turns to his younger brother (whose boss stole his super-dense alloy) while sparking tension with his brother's girlfriend.</p>
+<p class="zh">开篇前提：一名不负责任的天才科学家造出四维穿墙装置却烧毁实验室，被迫向弟弟求助（弟弟的超密度合金成果正被上司窃取），同时与弟弟女友产生微妙张力。</p>
+
+<blockquote class="bad">
+  <span class="label"><span class="en">Before surgery (t0) — stock names, unused 4D device, "three siblings" contradiction</span><span class="zh">手术前（t0）——套路人名、4D 装置未用上、结尾把女友写成“三兄妹”</span></span>
+  “Dr. Elias Thorne stood amidst the charred skeleton of his former laboratory… Marcus Sterling… Helix-X alloy… In the quiet aftermath, <strong>the three siblings</strong> sat in the wreckage of the warehouse…”
+</blockquote>
+<blockquote class="hint">
+  <span class="label"><span class="en">Minimal in-voice surgical edit (4.0% of thinking, inserted right before drafting)</span><span class="zh">学生口吻极小手术改写（仅占思维长度 4.0%，切入于正文起草前）</span></span>
+  *Wait, let's tighten the plot and names before drafting.* Let's use Dr. Paul Halvorsen, his younger brother David Halvorsen, David's girlfriend Claire Bennett, and boss Richard Kessler at Kessler Materials (stealing credit for David's super-dense alloy, Ferron-9). Paul realizes Ferron-9 can stabilize his 4D phase-emitter, then actually uses the device to phase through Kessler's impenetrable vault for David's stolen patent logs…
+</blockquote>
+<blockquote class="good">
+  <span class="label"><span class="en">After unconditional continuation (t4) — all 5 names replaced, 4D phasing drives the rescue</span><span class="zh">学生无条件续写后（t4）——5 个套路名全换、四维穿墙直接成为高潮破局机制</span></span>
+  “With alarms blaring, Paul uses his device to phase through the reinforced steel door to reach David, who is trapped in the testing chamber by Richard Kessler’s private security force… David and Claire reconcile on the rooftop overlooking the smoke-filled city…”
+</blockquote>
+
+<h3>
+  <span class="en">Honest lesson: format matters across <code>&lt;/think&gt;</code> (Inkling-2-Mini)</span>
+  <span class="zh">真实教训：思考结构格式直接影响 Inkling 跨 <code>&lt;/think&gt;</code> 记忆</span>
+</h3>
+<div class="table-wrap">
+<table class="split">
+  <thead>
+    <tr>
+      <th><span class="en">Inline cast list → 0/6 names kept in output</span><span class="zh">行内逗号人名 → 正文 0/6 保留</span></th>
+      <th><span class="en">Native vertical cast list → 6/6 names kept</span><span class="zh">原生竖排角色表 → 6/6 全部保留</span></th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td class="q">Edit: “Dr. Martin Keller, wife Hannah, daughter Penny, widower Paul…”<br><br>Output: “<strong>Dr. Elias Vane</strong>, a respected child psychologist… treats his six-year-old daughter, <strong>June</strong>…”</td>
+      <td class="q">Edit: “Let me name:<br>- Captain: Danny Cole<br>- Employer: Arthur Pell, wife Lydia<br>- Heiress: Tessa Holloway<br>- Stepfather: Grant Mercer”<br><br>Output: “<strong>Tessa Holloway</strong> returns to Calder Point… consumed by her stepfather <strong>Grant Mercer</strong>'s alcoholism…”</td>
+    </tr>
+  </tbody>
+</table>
+</div>
+
+<h2>
+  <span class="en">6. Takeaways &amp; next steps</span>
+  <span class="zh">6. 小结与下一步计划</span>
+</h2>
+
+<ol>
+  <li class="en"><strong>On-policy voice is measurable at the entry seam:</strong> the first 8 tokens govern whether the student accepts an edit smoothly (95% clean) or rejects it as an alien directive (30% derailment).</li>
+  <li class="zh"><strong>能否保持 on-policy 在入口 8 个 token 即可测出：</strong>学生口吻修改达 95% 干净收尾，而外部编辑指令会引发 30% 脱轨。</li>
+
+  <li class="en"><strong>Small targeted edits produce clear plot upgrades before any fine-tuning:</strong> 10/16 committed traces in the raw <code>v0</code> pilot were clear qualitative wins with zero regressions, using only ~5–6% edited thinking.</li>
+  <li class="zh"><strong>微调之前，小幅定向手术已展现出清晰的成稿质变：</strong>首版 <code>v0</code> 仅改动 ~5–6% 思考长度，在 16 条提交中就有 10 条肉眼明显变好、0 条变差。</li>
+
+  <li class="en"><strong>Simplifying to one unified primitive (<code>v1</code>, in progress):</strong> unifying thinking, <code>&lt;/think&gt;</code>, and output into a single editable stream with multi-span <code>edit_spans</code> (keeping <code>mask_edit</code> exact), replacing heuristic caps with one compute-fair <code>max_decodes</code> budget (<code>n=4</code> batched decoding), and switching <code>voice_profile</code> to neutral per-item many-shot excerpts to prevent anti-diversification.</li>
+  <li class="zh"><strong>正在收口为单一统一原语（<code>v1</code> 开发中）：</strong>把思考、<code>&lt;/think&gt;</code> 与正文统一成连续可编辑流，用多区间 <code>edit_spans</code> 保证 <code>mask_edit</code> 精确；删掉启发式硬上限，只留单一算力公平的 <code>max_decodes</code> 预算与并行 <code>n=4</code> 采样；并将风格档案改为按题重抽的中性 many-shot 片段以避免去多样化。</li>
+
+  <li class="en"><strong>Immediate next experiment (Week of Dec 17):</strong> run a controlled 20-film <code>v1</code> ablation (with vs. without dry-run <code>score()</code>, keeping <code>intervene()</code> identical, <code>$0</code> API), then measure blind pairwise <code>y' &gt; y</code> win rates using Claude Sonnet 5.5 and GPT-6.1-sol (~<code>$1</code>).</li>
+  <li class="zh"><strong>紧接着的对照实验：</strong>在 20 条开发集上跑受控 <code>v1</code> 消融（控制 <code>intervene()</code> 完全一致，仅开关 <code>score()</code> 工具，<code>$0</code> API），随后用 Claude Sonnet 5.5 + GPT-6.1-sol 跑双序盲评验证 <code>y' &gt; y</code> 胜率（约 <code>$1</code>）。</li>
+
+  <li class="en"><strong>Full training test (150 films, both models):</strong> scale elicitation to all 150 training films, apply the blinded relative quality filter, and compare LoRA SFT (<code>none</code> vs. <code>mask_edit</code>) head-to-head against <code>Best of 4</code> and untuned baselines on the 60 unseen test films.</li>
+  <li class="zh"><strong>全量训练验证（150 部电影，双模型）：</strong>扩展到全部 150 部训练影片，经双序盲评相对过滤后，在 60 部未见测试影片上将思维手术 SFT（对比 <code>none</code> vs <code>mask_edit</code>）与 <code>Best of 4</code> 及无微调基线做端到端盲评对照。</li>
+</ol>
+
+<footer>
+  <span class="en">Thinking Surgery for Creative Writing · Updated 2026-12-17 · Deep links: <a href="https://xingjianz.com/artifacts/narrative-trace-tracker/">Experiment Tracker</a> · <a href="https://xingjianz.com/artifacts/narrative-failure-modes/">Failure Modes</a> · <a href="https://xingjianz.com/artifacts/nll-sweet-spot-probe/">NLL Probe</a></span>
+  <span class="zh">创意写作思维手术 · 更新于 2026-12-17 · 详版资料：<a href="https://xingjianz.com/artifacts/narrative-trace-tracker/">实验追踪看板</a> · <a href="https://xingjianz.com/artifacts/narrative-failure-modes/">失败模式报告</a> · <a href="https://xingjianz.com/artifacts/nll-sweet-spot-probe/">NLL 校准报告</a></span>
+</footer>
+
+</main>
+
+<script>
+function setLang(lang) {
+  var chosen = (lang === "zh") ? "zh" : "en";
+  document.documentElement.setAttribute("data-lang", chosen);
+  document.documentElement.lang = chosen === "zh" ? "zh-CN" : "en";
+  document.title = chosen === "zh" ? "从静态提示转向思维手术" : "From Guided Hints to Thinking Surgery";
+  try { localStorage.setItem("advisor_brief_lang", chosen); } catch (e) {}
+  var enBtn = document.getElementById("btn-en");
+  var zhBtn = document.getElementById("btn-zh");
+  if (enBtn && zhBtn) {
+    enBtn.classList.toggle("active", chosen === "en");
+    zhBtn.classList.toggle("active", chosen === "zh");
+  }
+}
+(function () {
+  var cur = document.documentElement.getAttribute("data-lang") || "en";
+  setLang(cur);
+})();
+</script>
+</body>
+</html>
