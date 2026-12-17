@@ -58,11 +58,11 @@
     "nll-sweet-spot-probe": {
       "title": "NLL Sweet-Spot Calibration & Thinking Surgery Probe",
       "source_file": "index.html",
-      "source_sha256": "5f21a2cbc0531e09959ae355aaccff34e6d7876539a049ead937ba5fd24513b7",
-      "published_sha256": "e74403bb3abd47360ed6c1f39970fb31e0373df2365fb50153e592fb030d94b1",
+      "source_sha256": "860d0c31eaca5cb2a4d9d217d2ae7cb3efeae50fe34b25941c77f7f869c8ba56",
+      "published_sha256": "d9104ccfd1019b1b51ac2f911a8b6fa17a89aff303fb248e62ecd8fe39919d7b",
       "indexed": false,
       "created": "2026-12-16",
-      "updated": "2026-12-16"
+      "updated": "2026-12-17"
     },
     "personal-artifact-cheatsheet": {
       "title": "personal-artifact cheatsheet",
