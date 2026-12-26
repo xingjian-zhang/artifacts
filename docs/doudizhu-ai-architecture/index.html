@@ -15,6 +15,20 @@
   } catch (e) {}
 })();
 </script>
+<script>
+(function () {
+  try {
+    var lang = localStorage.getItem("ddz_report_lang");
+    if (lang === "en" || lang === "zh") {
+      document.documentElement.setAttribute("data-lang", lang);
+    } else {
+      document.documentElement.setAttribute("data-lang", "zh");
+    }
+  } catch (e) {
+    document.documentElement.setAttribute("data-lang", "zh");
+  }
+})();
+</script>
 <style>
   :root {
     --bg: #ffffff;
@@ -464,24 +478,41 @@
     .grid-2, .guard-grid, .sim-controls { grid-template-columns: 1fr; }
     .topbar h1 { font-size: 1.48rem; }
   }
+
+  /* Bilingual toggle */
+  :root[data-lang="en"] .lang-zh { display: none !important; }
+  :root:not([data-lang="en"]) .lang-en { display: none !important; }
+  .top-actions { display: flex; gap: 8px; flex-shrink: 0; align-items: center; }
+  .lang-btn {
+    border: 1px solid var(--border);
+    background: var(--subtle);
+    color: var(--fg);
+    border-radius: 7px;
+    padding: 6px 11px;
+    font: 600 0.82rem/1.2 inherit;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .lang-btn:hover { border-color: var(--accent); color: var(--accent); }
+
 </style>
 </head>
 <body>
 <main>
   <header class="topbar">
     <div>
-      <h1>doudizhu-ai 算法与系统技术报告</h1>
-      <p class="subtitle">如何把开源斗地主直觉网络，改造成纯 CPU 可跑的「猜牌 + 批处理推演 + 残局算死」测试时搜索（Test-Time Search）引擎</p>
+      <h1><span class="lang-zh">doudizhu-ai 算法与系统技术报告</span><span class="lang-en">doudizhu-ai Architecture &amp; Auto-Research Report</span></h1>
+      <p class="subtitle"><span class="lang-zh">如何把开源斗地主直觉网络，改造成纯 CPU 可跑的「猜牌 + 批处理推演 + 残局算死」测试时搜索（Test-Time Search）引擎</span><span class="lang-en">Turning an open-source Dou Dizhu intuition network into a CPU-native Test-Time Search engine — and continuously improving it via versioned Auto-Research</span></p>
       <div class="meta-row">
-        <span>仓库：<a href="https://github.com/xingjian-zhang/doudizhu-ai-cli" target="_blank" rel="noopener">xingjian-zhang/doudizhu-ai-cli</a></span>
-        <span>适用规则：经典斗地主（叫/抢 + 叫分 + 炸弹 + 春天 + 1x/2x/4x 加倍）</span>
-        <span>运行环境：macOS (Apple Silicon / Intel) &amp; Linux 纯 CPU</span>
+        <span><span class="lang-zh">仓库：</span><span class="lang-en">Repo: </span><a href="https://github.com/xingjian-zhang/doudizhu-ai-cli" target="_blank" rel="noopener">xingjian-zhang/doudizhu-ai-cli</a></span>
+        <span><span class="lang-zh">适用规则：经典斗地主（叫/抢 + 叫分 + 炸弹 + 春天 + 1x/2x/4x 加倍）</span><span class="lang-en">Rules: Classic Dou Dizhu (Call/Rob + Score + Bombs + Spring + 1x/2x/4x Doubling)</span></span>
+        <span><span class="lang-zh">运行环境：macOS (Apple Silicon / Intel) &amp; Linux 纯 CPU</span><span class="lang-en">Runtime: Pure CPU on macOS (Apple Silicon / Intel) &amp; Linux</span></span>
       </div>
     </div>
-    <button class="theme-btn" id="themeBtn" type="button" aria-label="切换明暗主题">切换明暗</button>
+    <div class="top-actions"><button class="lang-btn" id="langBtn" type="button" aria-label="Switch language">EN | 中文</button><button class="theme-btn" id="themeBtn" type="button" aria-label="Toggle theme">切换明暗</button></div>
   </header>
 
-  <nav class="toc" aria-label="目录">
+  <nav class="toc lang-zh" aria-label="目录">
     <a href="#pipeline">1. 整体决策流水线</a>
     <a href="#models">2. 三个神经网络的分工</a>
     <a href="#belief">3. 猜牌机制（Belief）</a>
@@ -490,8 +521,15 @@
     <a href="#endgame">6. C++17 残局算死</a>
     <a href="#system">7. 叫加倍与双窗口工程架构</a>
     <a href="#training">8. 可继续训练的神经网络</a>
+    <a href="#autoresearch" style="border-color:var(--good);color:var(--good);font-weight:600;">9. Auto-Research 演进曲线</a>
+  </nav>
+  <nav class="toc lang-en" aria-label="Table of Contents">
+    <a href="#en-overview">1–7. Architecture Overview</a>
+    <a href="#en-roadmap">8. Trainable Neural Nets</a>
+    <a href="#autoresearch" style="border-color:var(--good);color:var(--good);font-weight:600;">9. Auto-Research Evolution Curve</a>
   </nav>
 
+  <div class="lang-zh">
   <section class="tldr">
     <p><strong>一句话核心思路：</strong>市面上最强的开源斗地主模型（<code>DouZero_ResNet</code>）只有<strong>“5 毫秒的直觉”</strong>，给它 10 秒也不会变强。<code>doudizhu-ai</code> 不重新烧卡训练，而是把 <strong>ResNet 直觉</strong>、<strong>约束概率猜牌</strong>、<strong>多核锁步批处理模拟（PIMC）</strong> 和 <strong>C++17 精确 Alpha-Beta 残局求解器</strong> 串成一条流水线——把 1～10 秒思考时间实打实转化成胜率提升。</p>
   </section>
@@ -1151,8 +1189,249 @@
     <div class="figcaption">图 7：Belief Network 训练闭环。因为只需要监督学习而非强化学习，且自博弈天然提供上帝视角真值，是单卡即可落地、收益最高的一步升级。</div>
   </div>
 
+  </div>
+
+  <section class="tldr lang-en">
+    <p><strong>Core Thesis:</strong> The strongest open-source Dou Dizhu neural model (<code>DouZero_ResNet</code>) only has a <strong>5 ms intuition</strong> — giving it 10 seconds does not make it stronger. <code>doudizhu-ai</code> chains <strong>ResNet prior</strong>, <strong>constraint-filtered belief sampling</strong>, <strong>multi-core lockstep batched PIMC rollouts</strong>, and a <strong>C++17 exact Alpha-Beta endgame solver</strong> into one CPU-native test-time search pipeline that turns 1–10s of thinking time into real win-rate gains.</p>
+  </section>
+
+  <section class="kpi-grid lang-en" aria-label="Architecture Highlights">
+    <div class="kpi good">
+      <div class="val">+0.175</div>
+      <div class="lbl">Original 20-Deal Gain</div>
+      <div class="sub">Initial v0.0 1s search vs Raw ResNet (40 symmetric games, 0 deal losses)</div>
+    </div>
+    <div class="kpi">
+      <div class="val">7–12×</div>
+      <div class="lbl">Batched Rollout Speedup</div>
+      <div class="sub">Lockstep inference + C++ batch move generation (265–478 worlds/s on 4 workers)</div>
+    </div>
+    <div class="kpi purple">
+      <div class="val">≤ 22 cards</div>
+      <div class="lbl">C++ Exact Endgame Line</div>
+      <div class="sub">Triggers Alpha-Beta exact solve when total ≤ 22 or any player ≤ 5 &amp; total ≤ 28</div>
+    </div>
+    <div class="kpi warn">
+      <div class="val">67 MB</div>
+      <div class="lbl">Self-Contained Weights</div>
+      <div class="sub">Bundled ResNet + ADP + SL weights, pure CPU portable across Linux &amp; macOS</div>
+    </div>
+  </section>
+
+  <div class="lang-en">
+    <h2 id="en-overview">1–7. System Architecture Overview</h2>
+    <p>The baseline engine (<code>v0.0-baseline</code>, commit <code>63b12a6</code>) routes every move through four channels: <strong>(1)</strong> instant <code>forced_single_legal</code> (&lt;0.2 ms), <strong>(2)</strong> <code>base_resnet</code> (~5 ms) when budget ≤ 0.05s or top-1 leads top-2 by &gt; 0.075, <strong>(3)</strong> multi-threaded C++17 <code>endgame_exact</code> Alpha-Beta with 2-way Zobrist transposition table when ≤ 22 cards remain, and <strong>(4)</strong> midgame <code>pimc_rollout</code> using lockstep-batched hybrid ResNet+ADP playouts with Common Random Numbers (CRN) and 4 statistical anti-regression guards (<code>M ≥ 24</code>, <code>ADP_i &gt; ADP_0</code>, <code>WP_i ≥ WP_0</code>, Bayesian shrunk <code>LCB &gt; 0</code> with <code>prior_n = 18</code>).</p>
+
+    <div class="grid-2">
+      <div class="card">
+        <h3>Three Pretrained Networks</h3>
+        <ul>
+          <li><code>DouZero_ResNet</code> (~5 ms, GEMM-fused): Top-K pruning, win-rate prior, and opening plies of hybrid rollouts.</li>
+          <li><code>DouZero-ADP</code> (&lt;1 ms, state-reused): Fast LSTM+MLP policy finishing batched midgame rollouts.</li>
+          <li><code>SLModel (Net2)</code> (&lt;1 ms): 17-card bidding prior and opponent model for Classic/Score bidding.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>Belief Sampling &amp; Endgame</h3>
+        <ul>
+          <li><strong>Hard constraints:</strong> Exact 54-card deck subtraction + 100% locked unplayed Landlord bottom cards.</li>
+          <li><strong>Soft likelihood + SIR:</strong> Opponent pass &amp; bid-strength log-weights with deadlock-free Systematic Importance Resampling.</li>
+          <li><strong>C++17 Exact Solver:</strong> GIL-free per-thread Alpha-Beta with exact bomb &amp; spring scoring and automatic PIMC fallback on timeouts.</li>
+        </ul>
+      </div>
+    </div>
+
+    <h3 id="en-roadmap">8. Roadmap: Four Trainable Neural Upgrades (Self-Play Only)</h3>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>Priority</th><th>Module</th><th>Training Paradigm</th><th>Core Gain</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><span class="pill good">1 · Top</span></td><td><strong>Belief Network</strong></td><td>Supervised Cross-Entropy on God-view self-play</td><td>Learns nuanced hand distributions from full play/pass history, boosting both PIMC and C++ Endgame</td></tr>
+          <tr><td><span class="pill accent">2 · High ROI</span></td><td><strong>Classic Bid/Double Net</strong></td><td>Supervised regression on Classic terminal ADP</td><td>Captures call/rob, bombs, spring, and 1x/2x/4x doubling missed by legacy SLModel</td></tr>
+          <tr><td><span class="pill accent">3 · Practical</span></td><td><strong>Distilled Rollout Student</strong></td><td>Knowledge distillation from ResNet teacher</td><td>Near-ResNet rollout quality at &lt;1 ms batched speed, replacing weak DouZero-ADP</td></tr>
+          <tr><td><span class="pill warn">4 · Highest Ceiling</span></td><td><strong>Search-Distilled ResNet</strong></td><td>SFT / RL from stronger search trajectories</td><td>Raises the neural prior ceiling and aligns play with Classic bomb/spring scoring</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p style="color:var(--muted);font-size:0.88rem;">Tip: Switch to <strong>中文</strong> in the top bar to view the full original Chinese deep-dive diagrams and interactive router simulator for Sections 1–8.</p>
+  </div>
+
+
+  <!-- SECTION 9: AUTO-RESEARCH EVOLUTION -->
+  <h2 id="autoresearch">
+    <span class="lang-zh">9. Auto-Research 自动研究与版本演进曲线</span>
+    <span class="lang-en">9. Auto-Research Evolution &amp; Improvement Curve</span>
+  </h2>
+
+  <div class="callout good">
+    <span class="lang-zh">
+      <b>版本控制与零退化评测纪律：</b>原始算法（commit <code>63b12a6</code>）完整冻结在 <code>v0.0-baseline</code> 标签与代码包 <code>doudizhu_ai/v0_baseline/</code> 中，永不改动。所有自动研究版本在独立分支 <code>auto-research</code> 上按版本打 tag，并在锁定的 <b>dev100（100 副牌 200 局对称）</b>、<b>endgame100（100 题残局 200 局）</b> 和留出验证集 <b>test200（200 副牌 400 局）</b> 上同时对战原版 <code>DouZero_ResNet</code> 与冻结版 <code>v0.0</code>。最近更新：2026-12-26 03:40 EST。
+    </span>
+    <span class="lang-en">
+      <b>Version Control &amp; Zero-Regression Discipline:</b> The original algorithm (commit <code>63b12a6</code>) is permanently frozen under git tag <code>v0.0-baseline</code> and package <code>doudizhu_ai/v0_baseline/</code>. Every auto-research iteration is version-tagged on branch <code>auto-research</code> and evaluated on locked symmetric suites — <b>dev100 (200 games)</b>, <b>endgame100 (200 endgame continuations)</b>, and held-out <b>test200 (400 games)</b> — against both raw <code>DouZero_ResNet</code> and frozen <code>v0.0</code>. Last updated: 2026-12-26 03:40 EST.
+    </span>
+  </div>
+
+  <section class="kpi-grid" aria-label="Auto-Research KPIs">
+    <div class="kpi good">
+      <div class="val">+0.035</div>
+      <div class="lbl"><span class="lang-zh">当前版本 (v0.0) Unit ADP</span><span class="lang-en">Current (v0.0) Unit ADP</span></div>
+      <div class="sub"><span class="lang-zh">dev100 vs 原版 ResNet（较 v0.0 +0.000）</span><span class="lang-en">dev100 vs Raw ResNet (+0.000 vs v0.0)</span></div>
+    </div>
+    <div class="kpi">
+      <div class="val">+0.000</div>
+      <div class="lbl"><span class="lang-zh">直面 v0.0 净胜分</span><span class="lang-en">Direct H2H vs v0.0</span></div>
+      <div class="sub"><span class="lang-zh">同预算 1.0s 对称互换副牌</span><span class="lang-en">Matched 1.0s symmetric deals</span></div>
+    </div>
+    <div class="kpi purple">
+      <div class="val">+0.015</div>
+      <div class="lbl"><span class="lang-zh">残局 100 题 Unit ADP</span><span class="lang-en">Endgame-100 Unit ADP</span></div>
+      <div class="sub"><span class="lang-zh">0.5s 残局算杀 vs 原版 ResNet</span><span class="lang-en">0.5s exact endgame vs Raw ResNet</span></div>
+    </div>
+    <div class="kpi warn">
+      <div class="val">1 / 1</div>
+      <div class="lbl"><span class="lang-zh">采纳版本 / 总实验数</span><span class="lang-en">Accepted / Total Runs</span></div>
+      <div class="sub"><span class="lang-zh">所有探索均留档，仅统计显著增益合入主线</span><span class="lang-en">Every trial logged; only verified gains promoted</span></div>
+    </div>
+  </section>
+
+  <div class="figure">
+    <div class="lang-zh"><svg viewBox="0 0 840 360" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Auto-Research 迭代改进曲线（Unit ADP，含 ±1 SE 误差棒）">
+<text x="64" y="22" fill="var(--fg)" font-size="13.5" font-weight="700">Auto-Research 迭代改进曲线（Unit ADP，含 ±1 SE 误差棒）</text>
+<circle cx="69" cy="328" r="4.5" fill="var(--good)"/>
+<text x="79" y="332" fill="var(--muted)" font-size="10.8">实心绿点/线：采纳版本 vs 原版 ResNet (dev100)</text>
+<circle cx="449" cy="328" r="4.2" fill="var(--accent)"/>
+<text x="459" y="332" fill="var(--muted)" font-size="10.8">实心蓝点/虚线：直面胜分 vs 冻结版 v0.0 (dev100)</text>
+<polygon points="69,341 74,346 69,351 64,346" fill="var(--purple)"/>
+<text x="79" y="350" fill="var(--muted)" font-size="10.8">紫色菱形：留出测试集验证 (test200)</text>
+<circle cx="449" cy="346" r="4.2" fill="var(--card)" stroke="var(--muted)" stroke-width="1.6"/>
+<text x="459" y="350" fill="var(--muted)" font-size="10.8">空心灰点：未采纳探索（留档对照）</text>
+<line x1="64" y1="276.0" x2="812" y2="276.0" stroke="var(--border)" stroke-width="1" opacity="0.7" stroke-dasharray="3,3"/>
+<text x="56" y="280.0" text-anchor="end" fill="var(--muted)" font-size="10.5" font-family="monospace">-0.20</text>
+<line x1="64" y1="217.5" x2="812" y2="217.5" stroke="var(--border)" stroke-width="1" opacity="0.7" stroke-dasharray="3,3"/>
+<text x="56" y="221.5" text-anchor="end" fill="var(--muted)" font-size="10.5" font-family="monospace">-0.10</text>
+<line x1="64" y1="159.0" x2="812" y2="159.0" stroke="var(--fg)" stroke-width="1.2" opacity="0.5"/>
+<text x="56" y="163.0" text-anchor="end" fill="var(--muted)" font-size="10.5" font-family="monospace">+0.00</text>
+<line x1="64" y1="100.5" x2="812" y2="100.5" stroke="var(--border)" stroke-width="1" opacity="0.7" stroke-dasharray="3,3"/>
+<text x="56" y="104.5" text-anchor="end" fill="var(--muted)" font-size="10.5" font-family="monospace">+0.10</text>
+<line x1="64" y1="42.0" x2="812" y2="42.0" stroke="var(--border)" stroke-width="1" opacity="0.7" stroke-dasharray="3,3"/>
+<text x="56" y="46.0" text-anchor="end" fill="var(--muted)" font-size="10.5" font-family="monospace">+0.20</text>
+<line x1="438.0" y1="106.5" x2="438.0" y2="170.5" stroke="var(--good)" stroke-width="1.3" opacity="0.65"/>
+<circle cx="438.0" cy="138.5" r="5.5" fill="var(--good)" stroke="var(--card)" stroke-width="1.8"><title>v0.0: +0.035 ± 0.055 vs ResNet</title></circle>
+<text x="438.0" y="128.5" text-anchor="middle" fill="var(--good)" font-size="10.5" font-weight="700" font-family="monospace">+0.035</text>
+<circle cx="438.0" cy="159.0" r="4.0" fill="var(--accent)" stroke="var(--card)" stroke-width="1.4"/>
+<polygon points="438.0,155.9 444.0,161.9 438.0,167.9 432.0,161.9" fill="var(--purple)" stroke="var(--card)" stroke-width="1.3"><title>v0.0 test200: -0.005</title></polygon>
+<text x="438.0" y="294.0" text-anchor="middle" fill="var(--fg)" font-size="10.5" font-weight="700" font-family="monospace">v0.0</text>
+</svg></div>
+    <div class="lang-en"><svg viewBox="0 0 840 360" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Auto-Research Improvement Curve (Unit ADP with ±1 SE error bars)">
+<text x="64" y="22" fill="var(--fg)" font-size="13.5" font-weight="700">Auto-Research Improvement Curve (Unit ADP with ±1 SE error bars)</text>
+<circle cx="69" cy="328" r="4.5" fill="var(--good)"/>
+<text x="79" y="332" fill="var(--muted)" font-size="10.8">Green dot/line: Accepted vs Raw ResNet (dev100)</text>
+<circle cx="449" cy="328" r="4.2" fill="var(--accent)"/>
+<text x="459" y="332" fill="var(--muted)" font-size="10.8">Blue dot/dashed: Direct H2H vs frozen v0.0 (dev100)</text>
+<polygon points="69,341 74,346 69,351 64,346" fill="var(--purple)"/>
+<text x="79" y="350" fill="var(--muted)" font-size="10.8">Purple diamond: Held-out test200 check</text>
+<circle cx="449" cy="346" r="4.2" fill="var(--card)" stroke="var(--muted)" stroke-width="1.6"/>
+<text x="459" y="350" fill="var(--muted)" font-size="10.8">Hollow gray: Rejected exploration (logged)</text>
+<line x1="64" y1="276.0" x2="812" y2="276.0" stroke="var(--border)" stroke-width="1" opacity="0.7" stroke-dasharray="3,3"/>
+<text x="56" y="280.0" text-anchor="end" fill="var(--muted)" font-size="10.5" font-family="monospace">-0.20</text>
+<line x1="64" y1="217.5" x2="812" y2="217.5" stroke="var(--border)" stroke-width="1" opacity="0.7" stroke-dasharray="3,3"/>
+<text x="56" y="221.5" text-anchor="end" fill="var(--muted)" font-size="10.5" font-family="monospace">-0.10</text>
+<line x1="64" y1="159.0" x2="812" y2="159.0" stroke="var(--fg)" stroke-width="1.2" opacity="0.5"/>
+<text x="56" y="163.0" text-anchor="end" fill="var(--muted)" font-size="10.5" font-family="monospace">+0.00</text>
+<line x1="64" y1="100.5" x2="812" y2="100.5" stroke="var(--border)" stroke-width="1" opacity="0.7" stroke-dasharray="3,3"/>
+<text x="56" y="104.5" text-anchor="end" fill="var(--muted)" font-size="10.5" font-family="monospace">+0.10</text>
+<line x1="64" y1="42.0" x2="812" y2="42.0" stroke="var(--border)" stroke-width="1" opacity="0.7" stroke-dasharray="3,3"/>
+<text x="56" y="46.0" text-anchor="end" fill="var(--muted)" font-size="10.5" font-family="monospace">+0.20</text>
+<line x1="438.0" y1="106.5" x2="438.0" y2="170.5" stroke="var(--good)" stroke-width="1.3" opacity="0.65"/>
+<circle cx="438.0" cy="138.5" r="5.5" fill="var(--good)" stroke="var(--card)" stroke-width="1.8"><title>v0.0: +0.035 ± 0.055 vs ResNet</title></circle>
+<text x="438.0" y="128.5" text-anchor="middle" fill="var(--good)" font-size="10.5" font-weight="700" font-family="monospace">+0.035</text>
+<circle cx="438.0" cy="159.0" r="4.0" fill="var(--accent)" stroke="var(--card)" stroke-width="1.4"/>
+<polygon points="438.0,155.9 444.0,161.9 438.0,167.9 432.0,161.9" fill="var(--purple)" stroke="var(--card)" stroke-width="1.3"><title>v0.0 test200: -0.005</title></polygon>
+<text x="438.0" y="294.0" text-anchor="middle" fill="var(--fg)" font-size="10.5" font-weight="700" font-family="monospace">v0.0</text>
+</svg></div>
+    <div class="figcaption">
+      <span class="lang-zh">图 8：自动研究演进曲线。单核固定 1.0s 思考预算下的 200 局对称评测（Unit ADP，正值代表击败原版 ResNet 或击败冻结版 v0.0），紫色菱形为未参与调参的 400 局留出测试集结果。</span>
+      <span class="lang-en">Figure 8: Auto-research progression curve at fixed single-core 1.0s/move budget on 200 symmetric games (Unit ADP; positive beats Raw ResNet or frozen v0.0). Purple diamonds mark untouched 400-game held-out test200 checkpoints.</span>
+    </div>
+  </div>
+
+  <h3>
+    <span class="lang-zh">版本迭代记录（含未采纳探索）</span>
+    <span class="lang-en">Version Ledger (Including Rejected Explorations)</span>
+  </h3>
+  <div class="table-wrap">
+    <table class="lang-zh">
+      <thead>
+        <tr>
+          <th>版本 / Tag</th>
+          <th>状态</th>
+          <th>核心改动与结论</th>
+          <th>dev100 vs ResNet</th>
+          <th>直面 v0.0</th>
+          <th>残局 100 题</th>
+          <th>留出 test200</th>
+        </tr>
+      </thead>
+      <tbody><tr><td><code>v0.0</code><br><small style='color:var(--muted)'>v0.0-baseline</small></td><td><span class="pill accent">基线</span></td><td><strong>冻结基线（v0.0）：原版混合 PIMC + C++17 残局求解</strong><br><span style='color:var(--muted);font-size:0.84rem'>原始算法（commit 63b12a6）的大样本对称基线。单核 1.0s 预算下，dev100 对战原版 ResNet 为 +0.035 ± 0.055 Unit ADP（胜率 49.0%，2W/94D/4L），留出集 test200 为 -0.005 ± 0.034，残局 100 题为 +0.015 ± 0.076。大样本测试暴露出中盘推翻率偏低（4.8%）以及残局求解达到 24 个世界上限即提前停止（平均仅用 118ms）的瓶颈，成为后续迭代的零退化基准。</span></td><td class='num'><strong>+0.035</strong> (49.0%, t=+0.64)</td><td class='num'>0.000 (ref)</td><td class='num'>+0.015 (49.0%)</td><td class='num'><strong>-0.005</strong> (49.5%)</td></tr></tbody>
+    </table>
+    <table class="lang-en">
+      <thead>
+        <tr>
+          <th>Version / Tag</th>
+          <th>Status</th>
+          <th>Core Change &amp; Takeaway</th>
+          <th>dev100 vs ResNet</th>
+          <th>H2H vs v0.0</th>
+          <th>Endgame-100</th>
+          <th>Held-Out test200</th>
+        </tr>
+      </thead>
+      <tbody><tr><td><code>v0.0</code><br><small style='color:var(--muted)'>v0.0-baseline</small></td><td><span class="pill accent">Baseline</span></td><td><strong>Frozen Baseline (v0.0): Hybrid PIMC + C++17 Exact Endgame</strong><br><span style='color:var(--muted);font-size:0.84rem'>Large-sample symmetric baseline of the frozen original algorithm (commit 63b12a6). At 1.0s/move single-core, dev100 vs Raw ResNet scores +0.035 ± 0.055 Unit ADP (49.0% WP, 2W/94D/4L), held-out test200 scores -0.005 ± 0.034, and Endgame-100 scores +0.015 ± 0.076. Large-sample evaluation exposes a low 4.8% override rate in PIMC and an early 24-world cap in endgame solving (118ms mean out of 500ms budget), establishing the zero-regression baseline.</span></td><td class='num'><strong>+0.035</strong> (49.0%, t=+0.64)</td><td class='num'>0.000 (ref)</td><td class='num'>+0.015 (49.0%)</td><td class='num'><strong>-0.005</strong> (49.5%)</td></tr></tbody>
+    </table>
+  </div>
+
+  <details style="margin: 14px 0 24px; border: 1px solid var(--border); border-radius: 10px; padding: 10px 14px; background: var(--subtle);">
+    <summary style="cursor:pointer; font-weight:600; font-size:0.92rem;">
+      <span class="lang-zh">展开详细搜索遥测（PIMC 世界数、耗时、推翻直觉率、副牌战绩）</span>
+      <span class="lang-en">Show Detailed Search Telemetry (PIMC Worlds, Latency, Override Rate, Deal Pairs)</span>
+    </summary>
+    <div class="table-wrap" style="margin:12px 0 4px;">
+      <table class="lang-zh">
+        <thead>
+          <tr>
+            <th>版本</th>
+            <th>平均 PIMC 世界数</th>
+            <th>PIMC 平均耗时</th>
+            <th>推翻直觉率</th>
+            <th>残局精确步数</th>
+            <th>平均残局世界数</th>
+            <th>副牌战绩 (2-0/1-1/0-2)</th>
+          </tr>
+        </thead>
+        <tbody><tr><td><code>v0.0</code></td><td class='num'>41.4</td><td class='num'>984.0 ms</td><td class='num'>4.8%</td><td class='num'>364</td><td class='num'>23.5</td><td class='num'>2W / 94D / 4L</td></tr></tbody>
+      </table>
+      <table class="lang-en">
+        <thead>
+          <tr>
+            <th>Version</th>
+            <th>Avg PIMC Worlds</th>
+            <th>Mean PIMC ms</th>
+            <th>Override Rate</th>
+            <th>Endgame Turns</th>
+            <th>Avg EG Worlds</th>
+            <th>Deal Pairs (2-0/1-1/0-2)</th>
+          </tr>
+        </thead>
+        <tbody><tr><td><code>v0.0</code></td><td class='num'>41.4</td><td class='num'>984.0 ms</td><td class='num'>4.8%</td><td class='num'>364</td><td class='num'>23.5</td><td class='num'>2W / 94D / 4L</td></tr></tbody>
+      </table>
+    </div>
+  </details>
+
   <footer>
-    <span>doudizhu-ai 技术报告 · 基于主分支 commit <code>63b12a6</code></span>
+    <span><span class="lang-zh">doudizhu-ai 技术报告 &amp; Auto-Research · 基线 <code>63b12a6</code> → 当前 <code>v0.0-baseline</code></span><span class="lang-en">doudizhu-ai Report &amp; Auto-Research · Baseline <code>63b12a6</code> → Current <code>v0.0-baseline</code></span></span>
     <span><a href="https://github.com/xingjian-zhang/doudizhu-ai-cli" target="_blank" rel="noopener">GitHub: xingjian-zhang/doudizhu-ai-cli</a></span>
   </footer>
 </main>
@@ -1166,9 +1445,17 @@
     if (attr === "dark" || attr === "light") return attr;
     return window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
   }
+  function currentLang() {
+    return document.documentElement.getAttribute("data-lang") === "en" ? "en" : "zh";
+  }
   function updateBtn() {
     var t = currentTheme();
-    btn.textContent = t === "dark" ? "切到浅色" : "切到深色";
+    var l = currentLang();
+    if (l === "en") {
+      btn.textContent = t === "dark" ? "Light" : "Dark";
+    } else {
+      btn.textContent = t === "dark" ? "切到浅色" : "切到深色";
+    }
   }
   btn.addEventListener("click", function () {
     var next = currentTheme() === "dark" ? "light" : "dark";
@@ -1177,6 +1464,22 @@
     updateBtn();
   });
   updateBtn();
+
+  // Language toggle (EN | 中文)
+  var langBtn = document.getElementById("langBtn");
+  function updateLangBtn() {
+    var l = currentLang();
+    langBtn.textContent = l === "en" ? "中文" : "EN";
+    document.documentElement.lang = l === "en" ? "en" : "zh-CN";
+    updateBtn();
+  }
+  langBtn.addEventListener("click", function () {
+    var next = currentLang() === "en" ? "zh" : "en";
+    document.documentElement.setAttribute("data-lang", next);
+    try { localStorage.setItem("ddz_report_lang", next); } catch (e) {}
+    updateLangBtn();
+  });
+  updateLangBtn();
 
   // Interactive decision router simulator
   var slTotal = document.getElementById("slTotal");
