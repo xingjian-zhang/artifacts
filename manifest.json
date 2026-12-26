@@ -21,9 +21,9 @@
     },
     "doudizhu-ai-architecture": {
       "title": "doudizhu-ai 算法与系统技术报告",
-      "source_file": "doudizhu-ai-architecture-final.html",
-      "source_sha256": "38bffaed33cc5481e28f7431cde19436e7be4c80bcc0594c5cbc083966ba48b0",
-      "published_sha256": "38bffaed33cc5481e28f7431cde19436e7be4c80bcc0594c5cbc083966ba48b0",
+      "source_file": "doudizhu_ai_sota_report.html",
+      "source_sha256": "6d25f223c8b1ee4f25deaf938560e90f12acd685ebb7fbc33530f50297c4a5a3",
+      "published_sha256": "6d25f223c8b1ee4f25deaf938560e90f12acd685ebb7fbc33530f50297c4a5a3",
       "indexed": false,
       "created": "2026-12-26",
       "updated": "2026-12-26"
