@@ -495,6 +495,126 @@
   }
   .lang-btn:hover { border-color: var(--accent); color: var(--accent); }
 
+  /* Section 9 Before-vs-After comparison cards */
+  .compare-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+    margin: 18px 0 26px;
+  }
+  .compare-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-top: 3px solid var(--accent);
+    border-radius: 10px;
+    padding: 15px 17px;
+    box-shadow: var(--shadow);
+  }
+  .compare-card.good { border-top-color: var(--good); }
+  .compare-card.purple { border-top-color: var(--purple); }
+  .compare-card.warn { border-top-color: var(--warn); }
+  .compare-lbl {
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--muted);
+    margin-bottom: 8px;
+  }
+  .compare-vals {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 8px;
+    font-variant-numeric: tabular-nums;
+  }
+  .compare-vals .old-val {
+    font-size: 1.05rem;
+    font-weight: 600;
+    color: var(--muted);
+    text-decoration: line-through;
+    opacity: 0.85;
+  }
+  .compare-vals .arrow {
+    font-size: 1rem;
+    color: var(--muted);
+  }
+  .compare-vals .new-val {
+    font-size: 1.55rem;
+    font-weight: 700;
+    color: var(--accent);
+    line-height: 1.15;
+  }
+  .compare-card.good .new-val { color: var(--good); }
+  .compare-card.purple .new-val { color: var(--purple); }
+  .compare-card.warn .new-val { color: var(--warn); }
+  .compare-vals .unit {
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--muted);
+  }
+  .compare-sub {
+    margin-top: 7px;
+    font-size: 0.84rem;
+    color: var(--muted);
+    line-height: 1.45;
+  }
+  .compare-sub strong { color: var(--fg); }
+
+  /* Breakthrough cards */
+  .breakthrough-card h3 {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .breakthrough-card p {
+    font-size: 0.9rem;
+    line-height: 1.62;
+    margin: 0;
+  }
+  .bt-badge {
+    display: inline-grid;
+    place-items: center;
+    width: 24px;
+    height: 24px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: #ffffff;
+    background: var(--accent);
+  }
+  .bt-badge.good { background: var(--good); }
+  .bt-badge.purple { background: var(--purple); }
+  .bt-badge.warn { background: var(--warn); }
+
+  /* Collapsible appendix */
+  .appendix-box {
+    margin: 18px 0 28px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--subtle);
+    padding: 12px 16px;
+  }
+  .appendix-box summary {
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 0.94rem;
+    color: var(--fg);
+  }
+  .appendix-body {
+    margin-top: 14px;
+    padding-top: 12px;
+    border-top: 1px solid var(--border);
+  }
+  .appendix-body h4 {
+    margin: 12px 0 6px;
+    font-size: 0.94rem;
+    color: var(--fg);
+  }
+  @media (max-width: 720px) {
+    .compare-grid { grid-template-columns: 1fr; }
+  }
+
 </style>
 </head>
 <body>
@@ -502,7 +622,7 @@
   <header class="topbar">
     <div>
       <h1><span class="lang-zh">doudizhu-ai 算法与系统技术报告</span><span class="lang-en">doudizhu-ai Architecture &amp; Auto-Research Report</span></h1>
-      <p class="subtitle"><span class="lang-zh">如何把开源斗地主直觉网络，改造成纯 CPU 可跑的「猜牌 + 批处理推演 + 残局算死」测试时搜索（Test-Time Search）引擎</span><span class="lang-en">Turning an open-source Dou Dizhu intuition network into a CPU-native Test-Time Search engine — and continuously improving it via versioned Auto-Research</span></p>
+      <p class="subtitle"><span class="lang-zh">如何把开源斗地主直觉网络，改造成纯 CPU 可跑的「猜牌 + 批处理推演 + 残局算死」测试时搜索（Test-Time Search）引擎</span><span class="lang-en">Turning an open-source Dou Dizhu intuition network into a CPU-native Test-Time Search engine — and continuously improving it via Auto-Research</span></p>
       <div class="meta-row">
         <span><span class="lang-zh">仓库：</span><span class="lang-en">Repo: </span><a href="https://github.com/xingjian-zhang/doudizhu-ai-cli" target="_blank" rel="noopener">xingjian-zhang/doudizhu-ai-cli</a></span>
         <span><span class="lang-zh">适用规则：经典斗地主（叫/抢 + 叫分 + 炸弹 + 春天 + 1x/2x/4x 加倍）</span><span class="lang-en">Rules: Classic Dou Dizhu (Call/Rob + Score + Bombs + Spring + 1x/2x/4x Doubling)</span></span>
@@ -520,25 +640,34 @@
     <a href="#batching">5. 7–12× 锁步批处理加速</a>
     <a href="#endgame">6. C++17 残局算死</a>
     <a href="#system">7. 叫加倍与双窗口工程架构</a>
-    <a href="#training">8. 可继续训练的神经网络</a>
-    <a href="#autoresearch" style="border-color:var(--good);color:var(--good);font-weight:600;">9. Auto-Research 演进曲线</a>
+    <a href="#training">8. 可训练的神经网络方向</a>
+    <a href="#autoresearch" style="border-color:var(--good);color:var(--good);font-weight:600;">9. 自动研究演进（最新最强版）</a>
   </nav>
   <nav class="toc lang-en" aria-label="Table of Contents">
-    <a href="#en-overview">1–7. Architecture Overview</a>
-    <a href="#en-roadmap">8. Trainable Neural Nets</a>
-    <a href="#autoresearch" style="border-color:var(--good);color:var(--good);font-weight:600;">9. Auto-Research Evolution Curve</a>
+    <a href="#en-pipeline">1. Decision Pipeline</a>
+    <a href="#en-models">2. Pretrained Models</a>
+    <a href="#en-belief">3. Belief Sampling</a>
+    <a href="#en-pimc">4. Midgame PIMC &amp; Guards</a>
+    <a href="#en-batching">5. Batched Speedup</a>
+    <a href="#en-endgame">6. C++17 Endgame</a>
+    <a href="#en-system">7. Bidding &amp; HUD</a>
+    <a href="#en-training">8. Neural Upgrades</a>
+    <a href="#autoresearch" style="border-color:var(--good);color:var(--good);font-weight:600;">9. Auto-Research Evolution</a>
   </nav>
 
   <div class="lang-zh">
   <section class="tldr">
     <p><strong>一句话核心思路：</strong>市面上最强的开源斗地主模型（<code>DouZero_ResNet</code>）只有<strong>“5 毫秒的直觉”</strong>，给它 10 秒也不会变强。<code>doudizhu-ai</code> 不重新烧卡训练，而是把 <strong>ResNet 直觉</strong>、<strong>约束概率猜牌</strong>、<strong>多核锁步批处理模拟（PIMC）</strong> 和 <strong>C++17 精确 Alpha-Beta 残局求解器</strong> 串成一条流水线——把 1～10 秒思考时间实打实转化成胜率提升。</p>
   </section>
+  <div class="callout good" style="margin-top:-8px;">
+    <b>最新进展（已迭代至 <code>v2.10</code>）：</b>第 1–8 节介绍初版搜索引擎（<code>v0.0</code>）的原理；经过后续自动研究升级，当前最强版本在 <strong>400 局独立留出测试</strong>中已达到 <strong>+0.191 Unit ADP</strong>（胜率 <strong>54.9%</strong>），每秒推演速度达到初版的 <strong>2.6×</strong>。<a href="#autoresearch" style="color:var(--good);font-weight:600;">直接跳到第 9 节看核心突破与演进 ↓</a>
+  </div>
 
   <section class="kpi-grid" aria-label="核心指标">
     <div class="kpi good">
       <div class="val">+0.175</div>
-      <div class="lbl">Unit ADP 净提升</div>
-      <div class="sub">1s 搜索 vs 原版 ResNet（20 副牌 40 局对称测试，0 副败局，t = +2.33）</div>
+      <div class="lbl">初版 20 副牌试点净胜分</div>
+      <div class="sub">初版 v0.0 小样本验证（40 局）；400 局大样本与后续突破见第 9 节</div>
     </div>
     <div class="kpi">
       <div class="val">7–12×</div>
@@ -785,7 +914,7 @@
   </div>
 
   <div class="callout">
-    <b>边界与未来升级空间：</b>目前的软约束是确定性规则 + 贝叶斯重采样，几乎零开销，抓“底牌 / 大牌不要 / 残局炸弹 / 叫牌强弱”非常准；但还没有专门训练神经网络暗牌预测器（Belief Net），因此对“对手开局出单 4 不打顺子所以大概率缺 7”这类隐晦细节还不会做后验更新。
+    <b>初版边界（已在第 9 节升级）：</b>初版的软约束是确定性规则 + 贝叶斯重采样，几乎零开销，抓“底牌 / 大牌不要 / 残局炸弹 / 叫牌强弱”非常准；但还没有专门训练神经网络暗牌预测器（Belief Net），因此对“对手开局出单 4 不打顺子所以大概率缺 7”这类隐晦细节还不会做后验更新。
   </div>
 
   <!-- SECTION 4 -->
@@ -1101,7 +1230,7 @@
   <!-- SECTION 8 -->
   <h2 id="training">8. 哪些神经网络还可以继续训练？（含 Belief Network 路线图）</h2>
   <p>
-    当前版本的棋力完全建立在现成开源权重 + 测试时搜索之上。如果想进一步拔高上限，引擎里有 <strong>4 块神经网络可以继续训练或替换</strong>，且<strong>全部不需要外部人类牌谱</strong>——直接用当前引擎（配合 PR #2 的锁步批处理）自博弈即可产出训练数据。按<strong>性价比（投入产出比）</strong>从高到低排列：
+    初版（<code>v0.0</code>）的棋力建立在现成开源权重与测试时搜索之上（以下 4 个方向的神经网络升级现已在第 9 节自动研究中全部落地验证）。如果想进一步拔高上限，引擎里有 <strong>4 块神经网络可以继续训练或替换</strong>，且<strong>全部不需要外部人类牌谱</strong>——直接用当前引擎（配合 PR #2 的锁步批处理）自博弈即可产出训练数据。按<strong>性价比（投入产出比）</strong>从高到低排列：
   </p>
 
   <div class="table-wrap">
@@ -1192,487 +1321,834 @@
   </div>
 
   <section class="tldr lang-en">
-    <p><strong>Core Thesis:</strong> The strongest open-source Dou Dizhu neural model (<code>DouZero_ResNet</code>) only has a <strong>5 ms intuition</strong> — giving it 10 seconds does not make it stronger. <code>doudizhu-ai</code> chains <strong>ResNet prior</strong>, <strong>constraint-filtered belief sampling</strong>, <strong>multi-core lockstep batched PIMC rollouts</strong>, and a <strong>C++17 exact Alpha-Beta endgame solver</strong> into one CPU-native test-time search pipeline that turns 1–10s of thinking time into real win-rate gains.</p>
+    <p><strong>Core Idea in One Sentence:</strong> The strongest open-source Dou Dizhu neural network (<code>DouZero_ResNet</code>) only has a <strong>5 ms intuition</strong> — giving it 10 seconds to think does not make it play better. <code>doudizhu-ai</code> chains <strong>ResNet intuition</strong>, <strong>constraint-preserving card reading</strong>, <strong>lockstep batched PIMC rollouts</strong>, and a <strong>C++17 exact Alpha-Beta endgame solver</strong> into a pure-CPU <code>Test-Time Search</code> engine that turns 1–10 seconds of thinking time into real score gains.</p>
   </section>
 
-  <section class="kpi-grid lang-en" aria-label="Architecture Highlights">
+  <div class="callout good lang-en" style="margin-top:-8px;">
+    <b>Latest Progress (Updated to <code>v2.10</code>):</b> Sections 1–8 explain the foundational architecture of the initial engine (<code>v0.0</code>). Through subsequent Auto-Research iterations, our strongest engine now reaches <strong>+0.191 Unit ADP</strong> (<strong>54.9%</strong> win rate) on 400 unseen games with <strong>2.6×</strong> rollout speed. <a href="#autoresearch" style="color:var(--good);font-weight:600;">Jump straight to Section 9: Auto-Research Evolution ↓</a>
+  </div>
+
+  <section class="kpi-grid lang-en" aria-label="Initial Architecture Highlights">
     <div class="kpi good">
       <div class="val">+0.175</div>
-      <div class="lbl">Original 20-Deal Gain</div>
-      <div class="sub">Initial v0.0 1s search vs Raw ResNet (40 symmetric games, 0 deal losses)</div>
+      <div class="lbl">Initial 20-Deal Pilot</div>
+      <div class="sub">First v0.0 1s search check vs Raw ResNet (40 games); see Section 9 for 400-game scale</div>
     </div>
     <div class="kpi">
       <div class="val">7–12×</div>
       <div class="lbl">Batched Rollout Speedup</div>
-      <div class="sub">Lockstep inference + C++ batch move generation (265–478 worlds/s on 4 workers)</div>
+      <div class="sub">Lockstep inference + C++ batch move generation (265–478 worlds/s on 4 cores)</div>
     </div>
     <div class="kpi purple">
       <div class="val">≤ 22 cards</div>
-      <div class="lbl">C++ Exact Endgame Line</div>
-      <div class="sub">Triggers Alpha-Beta exact solve when total ≤ 22 or any player ≤ 5 &amp; total ≤ 28</div>
+      <div class="lbl">Exact Endgame Line</div>
+      <div class="sub">Triggers C++17 Alpha-Beta solve when ≤ 22 cards remain (or any player ≤ 5 &amp; total ≤ 28)</div>
     </div>
     <div class="kpi warn">
-      <div class="val">67 MB</div>
-      <div class="lbl">Self-Contained Weights</div>
-      <div class="sub">Bundled ResNet + ADP + SL weights, pure CPU portable across Linux &amp; macOS</div>
+      <div class="val">Pure CPU</div>
+      <div class="lbl">Self-Contained Engine</div>
+      <div class="sub">Runs natively on macOS (Apple Silicon / Intel) and Linux with zero GPU required</div>
     </div>
   </section>
 
   <div class="lang-en">
-    <h2 id="en-overview">1–7. System Architecture Overview</h2>
-    <p>The baseline engine (<code>v0.0-baseline</code>, commit <code>63b12a6</code>) routes every move through four channels: <strong>(1)</strong> instant <code>forced_single_legal</code> (&lt;0.2 ms), <strong>(2)</strong> <code>base_resnet</code> (~5 ms) when budget ≤ 0.05s or top-1 leads top-2 by &gt; 0.075, <strong>(3)</strong> multi-threaded C++17 <code>endgame_exact</code> Alpha-Beta with 2-way Zobrist transposition table when ≤ 22 cards remain, and <strong>(4)</strong> midgame <code>pimc_rollout</code> using lockstep-batched hybrid ResNet+ADP playouts with Common Random Numbers (CRN) and 4 statistical anti-regression guards (<code>M ≥ 24</code>, <code>ADP_i &gt; ADP_0</code>, <code>WP_i ≥ WP_0</code>, Bayesian shrunk <code>LCB &gt; 0</code> with <code>prior_n = 18</code>).</p>
+    <h2 id="en-pipeline">1. End-to-End Decision Pipeline: How Each Move Is Computed</h2>
+    <p>
+      Not every turn in Dou Dizhu deserves the same compute: sometimes only one legal move exists (forced pass); sometimes the top move is miles ahead; midgame turns benefit from simulating future exchanges; and late endgames demand exact tactical calculation where one tempo slip flips a win into a loss. Every move therefore routes dynamically through <strong>four channels</strong>:
+    </p>
 
     <div class="grid-2">
       <div class="card">
-        <h3>Three Pretrained Networks</h3>
-        <ul>
-          <li><code>DouZero_ResNet</code> (~5 ms, GEMM-fused): Top-K pruning, win-rate prior, and opening plies of hybrid rollouts.</li>
-          <li><code>DouZero-ADP</code> (&lt;1 ms, state-reused): Fast LSTM+MLP policy finishing batched midgame rollouts.</li>
-          <li><code>SLModel (Net2)</code> (&lt;1 ms): 17-card bidding prior and opponent model for Classic/Score bidding.</li>
-        </ul>
+        <h3>Channel 1 · Instant Forced Move (&lt;0.2 ms)</h3>
+        <p>When only a single legal play exists (typically a forced pass), the engine returns immediately without invoking any neural network.</p>
       </div>
       <div class="card">
-        <h3>Belief Sampling &amp; Endgame</h3>
-        <ul>
-          <li><strong>Hard constraints:</strong> Exact 54-card deck subtraction + 100% locked unplayed Landlord bottom cards.</li>
-          <li><strong>Soft likelihood + SIR:</strong> Opponent pass &amp; bid-strength log-weights with deadlock-free Systematic Importance Resampling.</li>
-          <li><strong>C++17 Exact Solver:</strong> GIL-free per-thread Alpha-Beta with exact bomb &amp; spring scoring and automatic PIMC fallback on timeouts.</li>
-        </ul>
+        <h3>Channel 2 · Confident Intuition (~5 ms)</h3>
+        <p><code>DouZero_ResNet</code> scores every legal move in ~5 ms. If the time budget is ≤ 0.05s or the #1 move leads #2 by more than 0.075, the engine plays it immediately.</p>
+      </div>
+      <div class="card">
+        <h3>Channel 3 · C++17 Exact Endgame Solver</h3>
+        <p>Once ≤ 22 total cards remain (or any seat holds ≤ 5 cards with ≤ 28 total), the engine samples plausible hidden hands and runs multi-threaded C++17 <code>Alpha-Beta</code> to solve exact bomb and spring outcomes.</p>
+      </div>
+      <div class="card">
+        <h3>Channel 4 · Midgame Batched PIMC Search</h3>
+        <p>On competitive midgame decisions, the engine simulates Top-K candidate moves across shared parallel worlds using lockstep batching, then applies 4 statistical safety guards before overriding the neural intuition.</p>
       </div>
     </div>
 
-    <h3 id="en-roadmap">8. Roadmap: Four Trainable Neural Upgrades (Self-Play Only)</h3>
+    <!-- Interactive Router Simulator (English) -->
+    <div class="sim-box">
+      <div class="sim-title">
+        <span>Interactive Demo: Drag the game state sliders to see which channel triggers</span>
+        <span class="pill accent" id="simTagEn">Midgame PIMC</span>
+      </div>
+      <div class="sim-controls">
+        <div class="sim-ctrl">
+          <label for="slTotalEn">Total Cards Left <b id="valTotalEn">36 cards</b></label>
+          <input id="slTotalEn" type="range" min="6" max="54" value="36">
+        </div>
+        <div class="sim-ctrl">
+          <label for="slBudgetEn">Thinking Budget <b id="valBudgetEn">1.0 s</b></label>
+          <input id="slBudgetEn" type="range" min="0" max="10" step="0.5" value="1.0">
+        </div>
+        <div class="sim-ctrl">
+          <label for="slGapEn">ResNet #1 vs #2 Gap <b id="valGapEn">0.030</b></label>
+          <input id="slGapEn" type="range" min="0" max="0.15" step="0.005" value="0.030">
+        </div>
+      </div>
+      <div class="sim-result">
+        <div>
+          <div class="sim-path" id="simPathEn">Channel 4: Midgame Batched PIMC Rollout</div>
+          <div class="sim-explain" id="simExplainEn">Top moves are closely contested (gap ≤ 0.075), so the engine spends 1.0s simulating parallel worlds and checks 4 statistical guards before overriding ResNet #1.</div>
+        </div>
+      </div>
+    </div>
+
+    <h2 id="en-models">2. Three Open-Source Neural Networks &amp; Their Roles</h2>
+    <p>
+      Before building the search engine, we benchmarked the major open-source Dou Dizhu models (<code>DouZero</code>, <code>PerfectDou</code>, and <code>AlphaDou</code>) over 400 symmetric games. <code>DouZero_ResNet</code> came out ahead (54.0% win rate / +0.150 ADP over <code>PerfectDou</code>) while remaining pure PyTorch and portable across macOS and Linux.
+    </p>
     <div class="table-wrap">
       <table>
         <thead>
-          <tr><th>Priority</th><th>Module</th><th>Training Paradigm</th><th>Core Gain</th></tr>
+          <tr><th>Network</th><th>Architecture</th><th>Latency</th><th>Role in Initial Engine (v0.0)</th></tr>
         </thead>
         <tbody>
-          <tr><td><span class="pill good">1 · Top</span></td><td><strong>Belief Network</strong></td><td>Supervised Cross-Entropy on God-view self-play</td><td>Learns nuanced hand distributions from full play/pass history, boosting both PIMC and C++ Endgame</td></tr>
-          <tr><td><span class="pill accent">2 · High ROI</span></td><td><strong>Classic Bid/Double Net</strong></td><td>Supervised regression on Classic terminal ADP</td><td>Captures call/rob, bombs, spring, and 1x/2x/4x doubling missed by legacy SLModel</td></tr>
-          <tr><td><span class="pill accent">3 · Practical</span></td><td><strong>Distilled Rollout Student</strong></td><td>Knowledge distillation from ResNet teacher</td><td>Near-ResNet rollout quality at &lt;1 ms batched speed, replacing weak DouZero-ADP</td></tr>
-          <tr><td><span class="pill warn">4 · Highest Ceiling</span></td><td><strong>Search-Distilled ResNet</strong></td><td>SFT / RL from stronger search trajectories</td><td>Raises the neural prior ceiling and aligns play with Classic bomb/spring scoring</td></tr>
+          <tr>
+            <td><code>DouZero_ResNet</code></td>
+            <td>1D Residual Value Network</td>
+            <td class="num">~5 ms</td>
+            <td><strong>Intuition &amp; Opening Plies:</strong> Ranks all legal moves, provides the prior win-rate estimate, and guides the opening moves of hybrid rollouts.</td>
+          </tr>
+          <tr>
+            <td><code>DouZero-ADP</code></td>
+            <td>Compact LSTM + MLP</td>
+            <td class="num">&lt; 1 ms</td>
+            <td><strong>Fast Rollout Finisher:</strong> Finishes batched midgame simulations cheaply under exact Classic scoring. <em>(Later replaced by our faster, stronger Dual-Teacher Student in Section 9.)</em></td>
+          </tr>
+          <tr>
+            <td><code>SLModel</code></td>
+            <td>Supervised 17-Card Network</td>
+            <td class="num">&lt; 1 ms</td>
+            <td><strong>Bidding Prior:</strong> Scores initial 17-card hands and models opponent call/rob choices. <em>(Later upgraded with Classic-mode bidding &amp; doubling nets in Section 9.)</em></td>
+          </tr>
         </tbody>
       </table>
     </div>
-    <p style="color:var(--muted);font-size:0.88rem;">Tip: Switch to <strong>中文</strong> in the top bar to view the full original Chinese deep-dive diagrams and interactive router simulator for Sections 1–8.</p>
+
+    <h2 id="en-belief">3. Reading Hidden Cards (Belief Sampling)</h2>
+    <p>
+      Dou Dizhu is an imperfect-information game: simulating against random shuffles makes the AI hallucinate impossible threats (such as assuming an opponent who passed on a single 2 still holds the Red Joker). The baseline belief module constructs realistic parallel worlds through a <strong>three-stage funnel</strong>:
+    </p>
+    <ol>
+      <li><strong>100% Hard Deck &amp; Bottom-Card Constraints:</strong> Subtracts all seen cards from the 54-card deck, matches exact opponent card counts, and locks every unplayed Landlord bottom card in the Landlord's hand.</li>
+      <li><strong>Soft Likelihood Scoring:</strong> Down-weights improbable hands based on opponent passes (while ignoring Farmer-to-Farmer cooperative passes), endgame urgency, and bidding strength.</li>
+      <li><strong>Deadlock-Free Resampling:</strong> Uses Systematic Importance Resampling instead of hard rejection, so even deceptive slow-plays never cause zero valid samples. <em>(Upgraded to a Dual-Axis Belief Transformer in Section 9.)</em></li>
+    </ol>
+
+    <h2 id="en-pimc">4. Midgame PIMC Search &amp; Four Anti-Regression Guards</h2>
+    <p>
+      Naive imperfect-information search frequently plays <em>worse</em> than raw neural intuition (our earliest prototype dropped to <strong>-0.900 ADP</strong>) due to sampling variance, weaker rollout tails, and high-variance bombs. We eliminated regression by pairing every candidate move on the <strong>exact same sampled worlds</strong> (Common Random Numbers) and requiring four conditions before overriding ResNet #1:
+    </p>
+    <div class="guard-grid">
+      <div class="guard">
+        <span class="guard-num">1</span><h4>Minimum Evidence</h4>
+        <p>At least 24 completed parallel worlds must finish before any override is even considered.</p>
+      </div>
+      <div class="guard">
+        <span class="guard-num">2</span><h4>Higher Average Score</h4>
+        <p>The challenger move must beat ResNet #1 in paired Classic average score across those shared worlds.</p>
+      </div>
+      <div class="guard">
+        <span class="guard-num">3</span><h4>No Win-Rate Drop</h4>
+        <p>The challenger must not sacrifice overall win rate just to chase a rare high-variance bomb payoff.</p>
+      </div>
+      <div class="guard">
+        <span class="guard-num">4</span><h4>Bayesian Lower Confidence Bound &gt; 0</h4>
+        <p>Observed paired gains are shrunk toward the ResNet prior (equivalent to 18 virtual worlds), with an even stricter bar when substituting a bomb for a non-bomb.</p>
+      </div>
+    </div>
+
+    <h2 id="en-batching">5. 7–12× Speedup via Lockstep Batched Rollouts</h2>
+    <p>
+      Because every simulated world starts from the same active seat, every subsequent turn stays naturally synchronized across seats (Landlord → Down → Up). Instead of running hundreds of tiny single-game Python loops, the engine advances all active worlds together in lockstep: one C++ call generates all legal moves at once, and one large batched forward pass scores every active world simultaneously.
+    </p>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>Budget / Concurrency (Apple M5)</th><th>Before Batching</th><th>After Lockstep Batching</th><th>Speedup</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>0.5s · 1 worker</td><td class="num">6–11 worlds</td><td class="num">70–128 worlds</td><td class="num"><strong>~11×</strong></td></tr>
+          <tr><td>1.0s · 1 worker</td><td class="num">14–23 worlds</td><td class="num">152–261 worlds</td><td class="num"><strong>~11×</strong></td></tr>
+          <tr><td>0.5s · 4 workers</td><td class="num">13–26 worlds</td><td class="num">123–226 worlds</td><td class="num"><strong>~9×</strong></td></tr>
+          <tr><td>1.0s · 4 workers</td><td class="num">32–50 worlds</td><td class="num">265–478 worlds</td><td class="num"><strong>~9×</strong></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 id="en-endgame">6. C++17 Exact Alpha-Beta Endgame Solver</h2>
+    <p>
+      When 22 or fewer cards remain, Dou Dizhu becomes an exact tactical puzzle. A dedicated zero-global-state C++17 solver runs one parallel world per CPU thread (releasing Python's GIL via <code>ctypes</code>), packing all 15 card ranks into a 64-bit integer with a Zobrist transposition table and heuristic move ordering. It computes exact bomb and spring scores, and automatically falls back to midgame PIMC if wide branching causes too many worlds to time out (avoiding survivor bias).
+    </p>
+
+    <h2 id="en-system">7. Bidding, Doubling &amp; Dual-Window Engineering</h2>
+    <div class="grid-2">
+      <div class="card">
+        <h3>Bidding &amp; Risk-Aware Doubling</h3>
+        <p>Supports both Classic (call/rob/pass) and Score (0/1/2/3) rules. Evaluates 1x/2x/4x doubling with lower-confidence-bound risk control so borderline hands are not recklessly super-doubled.</p>
+      </div>
+      <div class="card">
+        <h3>Agent CLI + Human Watch HUD</h3>
+        <p>Keeps deterministic card counting inside a stateful session with atomic validation, while exporting snapshots via atomic file replacement so a live Rich terminal dashboard can render win-rate curves and card trackers with zero interference to automated agents.</p>
+      </div>
+    </div>
+
+    <h2 id="en-training">8. Four Trainable Neural Upgrade Directions (Self-Play Only)</h2>
+    <p>
+      Every neural upgrade below requires <strong>zero external human game logs</strong> — all training data comes from self-play using the engine itself. All four directions have now been implemented and verified in <strong>Section 9</strong> below:
+    </p>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>Priority</th><th>Upgrade Module</th><th>Training Paradigm</th><th>Core Payoff</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><span class="pill good">1 · Highest ROI</span></td><td><strong>Neural Belief Model</strong></td><td>Supervised cross-entropy on god-view self-play</td><td>Replaces hand-crafted card reading rules; boosts both midgame search and exact endgame solving</td></tr>
+          <tr><td><span class="pill accent">2 · Fast Win</span></td><td><strong>Classic Bid &amp; Double Nets</strong></td><td>Supervised regression on Classic terminal scores</td><td>Captures call/rob chains, bombs, spring bonuses, and 1x/2x/4x doubling economics</td></tr>
+          <tr><td><span class="pill accent">3 · High Speed</span></td><td><strong>Distilled Rollout Student</strong></td><td>Dual-Teacher knowledge distillation</td><td>Faster and stronger than legacy ADP while staying aligned with Classic bomb multipliers</td></tr>
+          <tr><td><span class="pill warn">4 · Highest Ceiling</span></td><td><strong>Endgame Fine-Tuned Prior</strong></td><td>Exact-endgame supervised fine-tuning</td><td>Sharpens Landlord endgame judgment with zero added inference latency</td></tr>
+        </tbody>
+      </table>
+    </div>
   </div>
 
 
   <!-- SECTION 9: AUTO-RESEARCH EVOLUTION -->
   <h2 id="autoresearch">
-    <span class="lang-zh">9. Auto-Research 自动研究与版本演进曲线</span>
-    <span class="lang-en">9. Auto-Research Evolution &amp; Improvement Curve</span>
+    <span class="lang-zh">9. 自动研究演进：从初版 v0.0 到当前最强版本（v2.10）</span>
+    <span class="lang-en">9. Auto-Research Evolution: From Initial v0.0 to Current Best (v2.10)</span>
   </h2>
 
   <div class="callout good">
     <span class="lang-zh">
-      <b>版本控制与零退化评测纪律：</b>原始算法（commit <code>63b12a6</code>）完整冻结在 <code>v0.0-baseline</code> 标签与代码包 <code>doudizhu_ai/v0_baseline/</code> 中，永不改动。所有自动研究版本在独立分支 <code>auto-research</code> 上按版本打 tag，并在锁定的 <b>dev100（100 副牌 200 局对称）</b>、<b>endgame100（100 题残局 200 局）</b> 和留出验证集 <b>test200（200 副牌 400 局）</b> 上同时对战原版 <code>DouZero_ResNet</code> 与冻结版 <code>v0.0</code>。最近更新：2026-12-26 10:25 EST。
+      <b>一句话总结：</b>初版搜索引擎（<code>v0.0</code>）在 400 局大样本测试里几乎只打平原版直觉模型。经过多轮<strong>自动研究（Auto-Research）</strong>——依次攻克<strong>神经网络猜牌</strong>、<strong>双老师推演学生网络</strong>、<strong>C++ 残局提速</strong>与<strong>经典叫牌/加倍</strong>四个瓶颈——当前最强版本（<code>v2.10</code>）在单核 1 秒思考下已稳定击败原版 <code>DouZero_ResNet</code>，并且每秒推演速度提升到初版的 <strong>2.6×</strong>。
+      <br><small style="color:var(--muted)">指标说明：下文核心指标 <b>Unit ADP</b> 指“每局平均净胜分”（正值代表赢过原版模型，越大越强）。所有对局均采用公平对称赛制——同一副牌双方互换地主和农民各打一局。最近更新：2026-12-26 11:10 EST。</small>
     </span>
     <span class="lang-en">
-      <b>Version Control &amp; Zero-Regression Discipline:</b> The original algorithm (commit <code>63b12a6</code>) is permanently frozen under git tag <code>v0.0-baseline</code> and package <code>doudizhu_ai/v0_baseline/</code>. Every auto-research iteration is version-tagged on branch <code>auto-research</code> and evaluated on locked symmetric suites — <b>dev100 (200 games)</b>, <b>endgame100 (200 endgame continuations)</b>, and held-out <b>test200 (400 games)</b> — against both raw <code>DouZero_ResNet</code> and frozen <code>v0.0</code>. Last updated: 2026-12-26 10:25 EST.
+      <b>In One Sentence:</b> The original search engine (<code>v0.0</code>) essentially broke even against raw <code>DouZero_ResNet</code> in large-sample testing. Through iterative <strong>Auto-Research</strong> — upgrading <strong>neural card reading</strong>, a <strong>Dual-Teacher rollout student</strong>, <strong>11× faster C++ endgame solving</strong>, and <strong>Classic bidding/doubling</strong> — the current strongest engine (<code>v2.10</code>) decisively beats raw <code>DouZero_ResNet</code> at 1 second per move on a single CPU core, while evaluating <strong>2.6× as many worlds per second</strong>.
+      <br><small style="color:var(--muted)">Metric note: <b>Unit ADP</b> is the average net score per game in unit stakes (positive beats the raw neural model). Every deal is played twice with sides swapped for a fair symmetric comparison. Last updated: 2026-12-26 11:10 EST.</small>
     </span>
   </div>
 
-  <section class="kpi-grid" aria-label="Auto-Research KPIs">
-    <div class="kpi good">
-      <div class="val">+0.203</div>
-      <div class="lbl"><span class="lang-zh">留出 test200 (v2.8) Unit ADP</span><span class="lang-en">Held-Out test200 (v2.8)</span></div>
-      <div class="sub"><span class="lang-zh">400 局 vs 原版 ResNet（t=+5.26，22W / 175D / 3L，较 v0.0 +0.208）</span><span class="lang-en">400g vs Raw ResNet (t=+5.26, 22W / 175D / 3L, +0.208 vs v0.0)</span></div>
+  <!-- Before vs After Hero Comparison Cards -->
+  <section class="compare-grid" aria-label="v0.0 vs Strongest Engine Comparison">
+    <div class="compare-card good">
+      <div class="compare-lbl">
+        <span class="lang-zh">独立留出测试（200 副未见过的牌 · 最新版为两次测试平均）</span>
+        <span class="lang-en">Held-Out Test (200 Unseen Deals · latest = 2-run average)</span>
+      </div>
+      <div class="compare-vals">
+        <span class="old-val">-0.005</span>
+        <span class="arrow">→</span>
+        <span class="new-val">+0.191</span>
+        <span class="unit">Unit ADP</span>
+      </div>
+      <div class="compare-sub">
+        <span class="lang-zh">对战原版 ResNet 胜率从 49.5% 升至 <strong>54.9%</strong>（43 胜 / 353 平 / 4 负）</span>
+        <span class="lang-en">Win rate vs Raw ResNet rose from 49.5% to <strong>54.9%</strong> (43W / 353D / 4L)</span>
+      </div>
     </div>
-    <div class="kpi">
-      <div class="val">+0.140</div>
-      <div class="lbl"><span class="lang-zh">dev100 vs 原版 ResNet</span><span class="lang-en">dev100 vs Raw ResNet</span></div>
-      <div class="sub"><span class="lang-zh">胜率 52.5%（较 v0.0 +0.105；直面 v0.0 +0.185）</span><span class="lang-en">WP 52.5% (+0.105 vs v0.0; H2H +0.185)</span></div>
+
+    <div class="compare-card accent">
+      <div class="compare-lbl">
+        <span class="lang-zh">新版 vs 初版（v0.0）同预算直接对打</span>
+        <span class="lang-en">Direct Head-to-Head vs Initial Engine (v0.0)</span>
+      </div>
+      <div class="compare-vals">
+        <span class="old-val">0.000</span>
+        <span class="arrow">→</span>
+        <span class="new-val">+0.105</span>
+        <span class="unit">Unit ADP</span>
+      </div>
+      <div class="compare-sub">
+        <span class="lang-zh">200 局直接交手胜率 <strong>54.0%</strong>（12 胜 / 84 平 / 4 负）</span>
+        <span class="lang-en">200-game direct match win rate <strong>54.0%</strong> (12W / 84D / 4L)</span>
+      </div>
     </div>
-    <div class="kpi purple">
-      <div class="val">+0.065</div>
-      <div class="lbl"><span class="lang-zh">残局 100 题 Unit ADP</span><span class="lang-en">Endgame-100 Unit ADP</span></div>
-      <div class="sub"><span class="lang-zh">0.5s 残局算杀 vs 原版 ResNet（2W / 98D / 0L）</span><span class="lang-en">0.5s exact endgame vs Raw ResNet (2W / 98D / 0L)</span></div>
+
+    <div class="compare-card purple">
+      <div class="compare-lbl">
+        <span class="lang-zh">中盘 PIMC 推演吞吐（单核 1 秒思考）</span>
+        <span class="lang-en">Midgame PIMC Rollout Speed (1s, 1 CPU Core)</span>
+      </div>
+      <div class="compare-vals">
+        <span class="old-val">42</span>
+        <span class="arrow">→</span>
+        <span class="new-val">109</span>
+        <span class="unit"><span class="lang-zh">世界/秒 (2.6×)</span><span class="lang-en">worlds/s (2.6×)</span></span>
+      </div>
+      <div class="compare-sub">
+        <span class="lang-zh">同样的 1 秒思考时间，能够完整推演初版 <strong>2.6×</strong> 的平行世界</span>
+        <span class="lang-en">Simulates <strong>2.6×</strong> as many full parallel worlds within the same 1-second budget</span>
+      </div>
     </div>
-    <div class="kpi warn">
-      <div class="val">11 / 14</div>
-      <div class="lbl"><span class="lang-zh">采纳版本 / 总实验数</span><span class="lang-en">Accepted / Total Runs</span></div>
-      <div class="sub"><span class="lang-zh">所有探索均留档，仅统计显著增益合入主线</span><span class="lang-en">Every trial logged; only verified gains promoted</span></div>
+
+    <div class="compare-card warn">
+      <div class="compare-lbl">
+        <span class="lang-zh">经典模式加倍收益（500 副未见过的牌）</span>
+        <span class="lang-en">Classic Doubling Gain (500 Unseen Deals)</span>
+      </div>
+      <div class="compare-vals">
+        <span class="old-val">+0.548</span>
+        <span class="arrow">→</span>
+        <span class="new-val">+1.022</span>
+        <span class="unit">Unit ADP</span>
+      </div>
+      <div class="compare-sub">
+        <span class="lang-zh">快速加倍净提升 <strong>+0.474</strong>，地主与上下家三角色全胜</span>
+        <span class="lang-en">Net fast-doubling gain <strong>+0.474</strong>, winning across all three seats</span>
+      </div>
     </div>
   </section>
 
+  <!-- Four Plain-Language Core Breakthroughs -->
+  <h3>
+    <span class="lang-zh">四个核心突破（用打牌语言讲清楚）</span>
+    <span class="lang-en">Four Core Breakthroughs (In Plain Dou Dizhu Terms)</span>
+  </h3>
+  <div class="grid-2">
+    <div class="card breakthrough-card">
+      <h3><span class="bt-badge accent">1</span><span class="lang-zh">神经网络猜牌，取代手工规则</span><span class="lang-en">Neural Card Reading Replaces Hand-Crafted Rules</span></h3>
+      <p class="lang-zh">
+        <strong>原来卡在哪：</strong>初版靠工程师手写“对手不要单 2 就扣分”来猜暗牌，看不懂连牌、三带等隐蔽出牌节奏。<br>
+        <strong>核心做法：</strong>用数百万局高水平自博弈训练双轴注意力 <code>Transformer</code> 猜牌网络，同时读懂“历史出牌时间线”和“15 个点数间的牌型关联”，并按从大牌到小牌逐点采样，100% 守住底牌和张数守恒。<br>
+        <strong>实测效果：</strong>模型只有约 2 MB、耗时不到 2 毫秒，对手过单牌后猜中大王的准确率超过 <strong>75%</strong>，中盘和残局同步变强。
+      </p>
+      <p class="lang-en">
+        <strong>Bottleneck:</strong> Hand-written pass penalties could not read subtle tempo or hidden card shapes like straights and bombs.<br>
+        <strong>Upgrade:</strong> Trained a ~2 MB Dual-Axis <code>Transformer</code> on millions of high-skill self-play states to attend across both play history and card ranks, sampling high-cards-first under 100% hard deck and bottom-card rules.<br>
+        <strong>Impact:</strong> Runs in under 2 ms on CPU, guesses the Red Joker with <strong>&gt;75% accuracy</strong> after a single pass, and lifts both midgame search and endgame solving.
+      </p>
+    </div>
+
+    <div class="card breakthrough-card">
+      <h3><span class="bt-badge good">2</span><span class="lang-zh">双老师推演学生，学会算“炸弹和翻倍”</span><span class="lang-en">Dual-Teacher Rollout Student Learns Bombs &amp; Multipliers</span></h3>
+      <p class="lang-zh">
+        <strong>原来卡在哪：</strong>中盘推演后半段原本用较弱的旧版快速网络，经常下臭棋带偏结果；如果只模仿强模型 <code>ResNet</code>，又会因为 <code>ResNet</code> 只管输赢、不懂炸弹翻倍而在经典模式吃亏。<br>
+        <strong>核心做法：</strong>通过知识蒸馏（<code>Distillation</code>）用近 600 万步局面训练轻量级学生网络，同时向两位老师学——跟 <code>ResNet</code> 学怎么赢，跟经典模式终局分学何时留炸弹、防春天；并对地主主网络做精确残局微调。<br>
+        <strong>实测效果：</strong>推演速度比旧网络快 <strong>2 倍以上</strong>且棋力反超，在 400 局独立测试中曾打出 <strong>23 胜 0 负</strong>的零败局纪录。
+      </p>
+      <p class="lang-en">
+        <strong>Bottleneck:</strong> Legacy fast rollouts played weakly, while distilling from <code>ResNet</code> alone optimized win rate and ignored Classic bomb multipliers.<br>
+        <strong>Upgrade:</strong> Trained a compact student via Dual-Teacher <code>Distillation</code> on ~6M states — learning winning play from <code>ResNet</code> and bomb/spring discipline from Classic terminal scores — paired with exact-endgame Landlord fine-tuning.<br>
+        <strong>Impact:</strong> Over <strong>2× faster</strong> and stronger than legacy rollouts with zero extra latency, hitting a <strong>23W–0L</strong> unbeaten deal record on the 400-game test.
+      </p>
+    </div>
+
+    <div class="card breakthrough-card">
+      <h3><span class="bt-badge purple">3</span><span class="lang-zh">C++ 残局提速 11 倍，根治农民“透视”幻觉</span><span class="lang-en">11× Faster C++ Endgame &amp; Fixing Farmer "Telepathy"</span></h3>
+      <p class="lang-zh">
+        <strong>原来卡在哪：</strong>初版残局算杀偏慢，常在 24 个世界就停表；更隐蔽的是，把明牌残局直接塞进农民中盘推演时，两农民会像“互相看穿底牌”一样神仙配合，反而误导真实对局决策。<br>
+        <strong>核心做法：</strong>重写 C++17 <code>Alpha-Beta</code> 残局核心（提速 <strong>11 倍</strong>），极胶着残局自动加量到 96 个世界；采用<strong>角色区分设计</strong>，只给单打独斗的地主开启推演末端精确残局，农民保持纯神经推演；叠加 C++ 零拷贝编码、三阶段淘汰与防过度自信的偏差保护地板。<br>
+        <strong>实测效果：</strong>常规残局几十毫秒即可算完，单核 1 秒中盘推演吞吐冲到初版的 <strong>3 倍</strong>。
+      </p>
+      <p class="lang-en">
+        <strong>Bottleneck:</strong> The initial C++ solver often capped out at 24 worlds, and plugging exact open-hand leaves into Farmer rollouts gave both Farmers unrealistic "telepathy."<br>
+        <strong>Upgrade:</strong> Rewrote the C++17 <code>Alpha-Beta</code> core for an <strong>11× speedup</strong> (expanding razor-close endgames up to 96 worlds), enabled exact rollout leaves for the solo Landlord only, and added C++ zero-copy encoding, 3-stage elimination, and a rollout-bias floor.<br>
+        <strong>Impact:</strong> Routine endgames solve in tens of milliseconds, and single-core 1s rollout throughput reached <strong>3×</strong> the original engine.
+      </p>
+    </div>
+
+    <div class="card breakthrough-card">
+      <h3><span class="bt-badge warn">4</span><span class="lang-zh">经典模式专属的叫地主与加倍引擎</span><span class="lang-en">Dedicated Classic Bidding &amp; Doubling Engine</span></h3>
+      <p class="lang-zh">
+        <strong>原来卡在哪：</strong>旧版叫牌网络只估 17 张起手牌的粗略胜率，看不懂翻开三张底牌后的牌型配合，也不算经典模式里的连抢、炸弹、春天与 1×/2×/4× 加倍期望。<br>
+        <strong>核心做法：</strong>基于 60 多万局经典模式真实终局分，训练极轻量的 17 张叫牌网络与 20 张加倍网络（合计不到 2 MB）；在思考搜索时加入<strong>贝叶斯似然加权</strong>——根据对手叫或不叫反推牌力，再用双老师学生网络模拟终局得分。<br>
+        <strong>实测效果：</strong>在 500 副未见过的牌上，快速与思考两档的叫牌、加倍全部 4 项指标均刷新纪录。
+      </p>
+      <p class="lang-en">
+        <strong>Bottleneck:</strong> The legacy bidding model only estimated coarse 17-card strength, missing bottom-card synergy, bombs, spring bonuses, and 1x/2x/4x doubling economics.<br>
+        <strong>Upgrade:</strong> Trained compact 17-card bidding and 20-card doubling nets (&lt;2 MB total) on 629k Classic games, enhanced with <strong>Bayesian likelihood-weighted</strong> search worlds and Dual-Teacher Student rollouts.<br>
+        <strong>Impact:</strong> Set new records across all four fast and search bidding/doubling benchmarks on 500 unseen deals.
+      </p>
+    </div>
+  </div>
+
+  <!-- Clean Improvement Curve SVG -->
   <div class="figure">
-    <div class="lang-zh"><svg viewBox="0 0 840 360" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Auto-Research 迭代改进曲线（Unit ADP，含 ±1 SE 误差棒）">
-<text x="64" y="22" fill="var(--fg)" font-size="13.5" font-weight="700">Auto-Research 迭代改进曲线（Unit ADP，含 ±1 SE 误差棒）</text>
-<circle cx="69" cy="328" r="4.5" fill="var(--good)"/>
-<text x="79" y="332" fill="var(--muted)" font-size="10.8">实心绿点/线：采纳版本 vs 原版 ResNet (dev100)</text>
-<circle cx="449" cy="328" r="4.2" fill="var(--accent)"/>
-<text x="459" y="332" fill="var(--muted)" font-size="10.8">实心蓝点/虚线：直面胜分 vs 冻结版 v0.0 (dev100)</text>
-<polygon points="69,341 74,346 69,351 64,346" fill="var(--purple)"/>
-<text x="79" y="350" fill="var(--muted)" font-size="10.8">紫色菱形：留出测试集验证 (test200)</text>
-<circle cx="449" cy="346" r="4.2" fill="var(--card)" stroke="var(--muted)" stroke-width="1.6"/>
-<text x="459" y="350" fill="var(--muted)" font-size="10.8">空心灰点：未采纳探索（留档对照）</text>
-<line x1="64" y1="276.0" x2="812" y2="276.0" stroke="var(--border)" stroke-width="1" opacity="0.7" stroke-dasharray="3,3"/>
-<text x="56" y="280.0" text-anchor="end" fill="var(--muted)" font-size="10.5" font-family="monospace">-0.20</text>
-<line x1="64" y1="246.8" x2="812" y2="246.8" stroke="var(--border)" stroke-width="1" opacity="0.7" stroke-dasharray="3,3"/>
-<text x="56" y="250.8" text-anchor="end" fill="var(--muted)" font-size="10.5" font-family="monospace">-0.10</text>
-<line x1="64" y1="217.5" x2="812" y2="217.5" stroke="var(--fg)" stroke-width="1.2" opacity="0.5"/>
-<text x="56" y="221.5" text-anchor="end" fill="var(--muted)" font-size="10.5" font-family="monospace">+0.00</text>
-<line x1="64" y1="188.3" x2="812" y2="188.3" stroke="var(--border)" stroke-width="1" opacity="0.7" stroke-dasharray="3,3"/>
-<text x="56" y="192.3" text-anchor="end" fill="var(--muted)" font-size="10.5" font-family="monospace">+0.10</text>
-<line x1="64" y1="159.0" x2="812" y2="159.0" stroke="var(--border)" stroke-width="1" opacity="0.7" stroke-dasharray="3,3"/>
-<text x="56" y="163.0" text-anchor="end" fill="var(--muted)" font-size="10.5" font-family="monospace">+0.20</text>
-<line x1="64" y1="129.8" x2="812" y2="129.8" stroke="var(--border)" stroke-width="1" opacity="0.7" stroke-dasharray="3,3"/>
-<text x="56" y="133.8" text-anchor="end" fill="var(--muted)" font-size="10.5" font-family="monospace">+0.30</text>
-<line x1="64" y1="100.5" x2="812" y2="100.5" stroke="var(--border)" stroke-width="1" opacity="0.7" stroke-dasharray="3,3"/>
-<text x="56" y="104.5" text-anchor="end" fill="var(--muted)" font-size="10.5" font-family="monospace">+0.40</text>
-<line x1="64" y1="71.3" x2="812" y2="71.3" stroke="var(--border)" stroke-width="1" opacity="0.7" stroke-dasharray="3,3"/>
-<text x="56" y="75.3" text-anchor="end" fill="var(--muted)" font-size="10.5" font-family="monospace">+0.50</text>
-<line x1="64" y1="42.0" x2="812" y2="42.0" stroke="var(--border)" stroke-width="1" opacity="0.7" stroke-dasharray="3,3"/>
-<text x="56" y="46.0" text-anchor="end" fill="var(--muted)" font-size="10.5" font-family="monospace">+0.60</text>
-<path d="M 102.0 207.3 L 153.7 175.1 L 257.1 175.1 L 360.5 164.9 L 463.8 167.8 L 515.5 147.3 L 567.2 147.3 L 618.9 160.5 L 670.6 122.4 L 722.3 142.9 L 774.0 176.6" fill="none" stroke="var(--good)" stroke-width="2.5"/>
-<path d="M 102.0 219.0 L 153.7 177.3 L 257.1 177.3 L 360.5 184.6 L 463.8 178.7 L 515.5 168.5 L 567.2 168.5 L 618.9 167.0 L 670.6 161.9 L 722.3 153.9 L 774.0 158.3" fill="none" stroke="var(--purple)" stroke-width="2.2" opacity="0.9"/>
-<path d="M 102.0 217.5 L 153.7 179.5 L 257.1 179.5 L 360.5 186.8 L 463.8 195.6 L 515.5 178.0 L 567.2 178.0 L 618.9 128.3 L 670.6 159.0 L 722.3 173.6 L 774.0 163.4" fill="none" stroke="var(--accent)" stroke-width="2.0" stroke-dasharray="5,3"/>
-<line x1="102.0" y1="191.3" x2="102.0" y2="223.3" stroke="var(--good)" stroke-width="1.3" opacity="0.65"/>
-<circle cx="102.0" cy="207.3" r="5.5" fill="var(--good)" stroke="var(--card)" stroke-width="1.8"><title>v0.0: +0.035 ± 0.055 vs ResNet</title></circle>
-<text x="102.0" y="197.3" text-anchor="middle" fill="var(--good)" font-size="10.5" font-weight="700" font-family="monospace">+0.035</text>
-<circle cx="102.0" cy="217.5" r="4.0" fill="var(--accent)" stroke="var(--card)" stroke-width="1.4"/>
-<polygon points="102.0,213.0 108.0,219.0 102.0,225.0 96.0,219.0" fill="var(--purple)" stroke="var(--card)" stroke-width="1.3"><title>v0.0 test200: -0.005</title></polygon>
-<text x="102.0" y="294.0" text-anchor="middle" fill="var(--fg)" font-size="9.5" font-weight="700" font-family="monospace">v0.0</text>
-<line x1="153.7" y1="156.3" x2="153.7" y2="193.8" stroke="var(--good)" stroke-width="1.3" opacity="0.65"/>
-<circle cx="153.7" cy="175.1" r="5.5" fill="var(--good)" stroke="var(--card)" stroke-width="1.8"><title>v1.0: +0.145 ± 0.064 vs ResNet</title></circle>
-<text x="153.7" y="165.1" text-anchor="middle" fill="var(--good)" font-size="10.5" font-weight="700" font-family="monospace">+0.145</text>
-<circle cx="153.7" cy="179.5" r="4.2" fill="var(--accent)" stroke="var(--card)" stroke-width="1.4"><title>v1.0 vs v0.0: +0.130</title></circle>
-<polygon points="153.7,171.3 159.7,177.3 153.7,183.3 147.7,177.3" fill="var(--purple)" stroke="var(--card)" stroke-width="1.3"><title>v1.0 test200: +0.138</title></polygon>
-<text x="153.7" y="294.0" text-anchor="middle" fill="var(--fg)" font-size="9.5" font-weight="700" font-family="monospace">v1.0</text>
-<line x1="205.4" y1="179.5" x2="205.4" y2="211.6" stroke="var(--muted)" stroke-width="1.3" opacity="0.65"/>
-<circle cx="205.4" cy="195.6" r="4.5" fill="var(--card)" stroke="var(--muted)" stroke-width="1.8"><title>v1.1-ar (rejected): +0.075 ± 0.055</title></circle>
-<circle cx="205.4" cy="226.3" r="4.2" fill="var(--muted)" stroke="var(--card)" stroke-width="1.4"><title>v1.1-ar vs v0.0: -0.030</title></circle>
-<polygon points="205.4,183.0 211.4,189.0 205.4,195.0 199.4,189.0" fill="var(--purple)" stroke="var(--card)" stroke-width="1.3"><title>v1.1-ar test200: +0.098</title></polygon>
-<text x="205.4" y="294.0" text-anchor="middle" fill="var(--muted)" font-size="9.5" font-weight="400" font-family="monospace">v1.1-ar</text>
-<line x1="257.1" y1="156.3" x2="257.1" y2="193.8" stroke="var(--good)" stroke-width="1.3" opacity="0.65"/>
-<circle cx="257.1" cy="175.1" r="5.5" fill="var(--good)" stroke="var(--card)" stroke-width="1.8"><title>v2.0: +0.145 ± 0.064 vs ResNet</title></circle>
-<text x="257.1" y="165.1" text-anchor="middle" fill="var(--good)" font-size="10.5" font-weight="700" font-family="monospace">+0.145</text>
-<circle cx="257.1" cy="179.5" r="4.2" fill="var(--accent)" stroke="var(--card)" stroke-width="1.4"><title>v2.0 vs v0.0: +0.130</title></circle>
-<polygon points="257.1,171.3 263.1,177.3 257.1,183.3 251.1,177.3" fill="var(--purple)" stroke="var(--card)" stroke-width="1.3"><title>v2.0 test200: +0.138</title></polygon>
-<text x="257.1" y="294.0" text-anchor="middle" fill="var(--fg)" font-size="9.5" font-weight="700" font-family="monospace">v2.0</text>
-<line x1="308.8" y1="153.1" x2="308.8" y2="185.4" stroke="var(--muted)" stroke-width="1.3" opacity="0.65"/>
-<circle cx="308.8" cy="169.2" r="4.5" fill="var(--card)" stroke="var(--muted)" stroke-width="1.8"><title>v2.1-dp (rejected): +0.165 ± 0.055</title></circle>
-<circle cx="308.8" cy="221.9" r="4.2" fill="var(--muted)" stroke="var(--card)" stroke-width="1.4"><title>v2.1-dp vs v0.0: -0.015</title></circle>
-<polygon points="308.8,183.7 314.8,189.7 308.8,195.7 302.8,189.7" fill="var(--purple)" stroke="var(--card)" stroke-width="1.3"><title>v2.1-dp test200: +0.095</title></polygon>
-<text x="308.8" y="294.0" text-anchor="middle" fill="var(--muted)" font-size="9.5" font-weight="400" font-family="monospace">v2.1-dp</text>
-<line x1="360.5" y1="148.3" x2="360.5" y2="181.4" stroke="var(--good)" stroke-width="1.3" opacity="0.65"/>
-<circle cx="360.5" cy="164.9" r="5.5" fill="var(--good)" stroke="var(--card)" stroke-width="1.8"><title>v2.1: +0.180 ± 0.057 vs ResNet</title></circle>
-<text x="360.5" y="154.9" text-anchor="middle" fill="var(--good)" font-size="10.5" font-weight="700" font-family="monospace">+0.180</text>
-<circle cx="360.5" cy="186.8" r="4.2" fill="var(--accent)" stroke="var(--card)" stroke-width="1.4"><title>v2.1 vs v0.0: +0.105</title></circle>
-<polygon points="360.5,178.6 366.5,184.6 360.5,190.6 354.5,184.6" fill="var(--purple)" stroke="var(--card)" stroke-width="1.3"><title>v2.1 test200: +0.113</title></polygon>
-<text x="360.5" y="294.0" text-anchor="middle" fill="var(--fg)" font-size="9.5" font-weight="700" font-family="monospace">v2.1</text>
-<line x1="412.2" y1="165.2" x2="412.2" y2="190.8" stroke="var(--muted)" stroke-width="1.3" opacity="0.65"/>
-<circle cx="412.2" cy="178.0" r="4.5" fill="var(--card)" stroke="var(--muted)" stroke-width="1.8"><title>v2.2-stu (rejected): +0.135 ± 0.044</title></circle>
-<circle cx="412.2" cy="205.8" r="4.2" fill="var(--muted)" stroke="var(--card)" stroke-width="1.4"><title>v2.2-stu vs v0.0: +0.040</title></circle>
-<polygon points="412.2,185.2 418.2,191.2 412.2,197.2 406.2,191.2" fill="var(--purple)" stroke="var(--card)" stroke-width="1.3"><title>v2.2-stu test200: +0.090</title></polygon>
-<text x="412.2" y="294.0" text-anchor="middle" fill="var(--muted)" font-size="9.5" font-weight="400" font-family="monospace">v2.2-stu</text>
-<line x1="463.8" y1="146.5" x2="463.8" y2="189.1" stroke="var(--good)" stroke-width="1.3" opacity="0.65"/>
-<circle cx="463.8" cy="167.8" r="5.5" fill="var(--good)" stroke="var(--card)" stroke-width="1.8"><title>v2.2: +0.170 ± 0.073 vs ResNet</title></circle>
-<text x="463.8" y="157.8" text-anchor="middle" fill="var(--good)" font-size="10.5" font-weight="700" font-family="monospace">+0.170</text>
-<circle cx="463.8" cy="195.6" r="4.2" fill="var(--accent)" stroke="var(--card)" stroke-width="1.4"><title>v2.2 vs v0.0: +0.075</title></circle>
-<polygon points="463.8,172.7 469.8,178.7 463.8,184.7 457.8,178.7" fill="var(--purple)" stroke="var(--card)" stroke-width="1.3"><title>v2.2 test200: +0.133</title></polygon>
-<text x="463.8" y="294.0" text-anchor="middle" fill="var(--fg)" font-size="9.5" font-weight="700" font-family="monospace">v2.2</text>
-<line x1="515.5" y1="121.3" x2="515.5" y2="173.3" stroke="var(--good)" stroke-width="1.3" opacity="0.65"/>
-<circle cx="515.5" cy="147.3" r="5.5" fill="var(--good)" stroke="var(--card)" stroke-width="1.8"><title>v2.3: +0.240 ± 0.089 vs ResNet</title></circle>
-<text x="515.5" y="137.3" text-anchor="middle" fill="var(--good)" font-size="10.5" font-weight="700" font-family="monospace">+0.240</text>
-<circle cx="515.5" cy="178.0" r="4.2" fill="var(--accent)" stroke="var(--card)" stroke-width="1.4"><title>v2.3 vs v0.0: +0.135</title></circle>
-<polygon points="515.5,162.5 521.5,168.5 515.5,174.5 509.5,168.5" fill="var(--purple)" stroke="var(--card)" stroke-width="1.3"><title>v2.3 test200: +0.168</title></polygon>
-<text x="515.5" y="294.0" text-anchor="middle" fill="var(--fg)" font-size="9.5" font-weight="700" font-family="monospace">v2.3</text>
-<line x1="567.2" y1="121.3" x2="567.2" y2="173.3" stroke="var(--good)" stroke-width="1.3" opacity="0.65"/>
-<circle cx="567.2" cy="147.3" r="5.5" fill="var(--good)" stroke="var(--card)" stroke-width="1.8"><title>v2.4: +0.240 ± 0.089 vs ResNet</title></circle>
-<text x="567.2" y="137.3" text-anchor="middle" fill="var(--good)" font-size="10.5" font-weight="700" font-family="monospace">+0.240</text>
-<circle cx="567.2" cy="178.0" r="4.2" fill="var(--accent)" stroke="var(--card)" stroke-width="1.4"><title>v2.4 vs v0.0: +0.135</title></circle>
-<polygon points="567.2,162.5 573.2,168.5 567.2,174.5 561.2,168.5" fill="var(--purple)" stroke="var(--card)" stroke-width="1.3"><title>v2.4 test200: +0.168</title></polygon>
-<text x="567.2" y="294.0" text-anchor="middle" fill="var(--fg)" font-size="9.5" font-weight="700" font-family="monospace">v2.4</text>
-<line x1="618.9" y1="144.4" x2="618.9" y2="176.6" stroke="var(--good)" stroke-width="1.3" opacity="0.65"/>
-<circle cx="618.9" cy="160.5" r="5.5" fill="var(--good)" stroke="var(--card)" stroke-width="1.8"><title>v2.5: +0.195 ± 0.055 vs ResNet</title></circle>
-<text x="618.9" y="150.5" text-anchor="middle" fill="var(--good)" font-size="10.5" font-weight="700" font-family="monospace">+0.195</text>
-<circle cx="618.9" cy="128.3" r="4.2" fill="var(--accent)" stroke="var(--card)" stroke-width="1.4"><title>v2.5 vs v0.0: +0.305</title></circle>
-<polygon points="618.9,161.0 624.9,167.0 618.9,173.0 612.9,167.0" fill="var(--purple)" stroke="var(--card)" stroke-width="1.3"><title>v2.5 test200: +0.172</title></polygon>
-<text x="618.9" y="294.0" text-anchor="middle" fill="var(--fg)" font-size="9.5" font-weight="700" font-family="monospace">v2.5</text>
-<line x1="670.6" y1="90.3" x2="670.6" y2="154.6" stroke="var(--good)" stroke-width="1.3" opacity="0.65"/>
-<circle cx="670.6" cy="122.4" r="5.5" fill="var(--good)" stroke="var(--card)" stroke-width="1.8"><title>v2.6: +0.325 ± 0.110 vs ResNet</title></circle>
-<text x="670.6" y="112.4" text-anchor="middle" fill="var(--good)" font-size="10.5" font-weight="700" font-family="monospace">+0.325</text>
-<circle cx="670.6" cy="159.0" r="4.2" fill="var(--accent)" stroke="var(--card)" stroke-width="1.4"><title>v2.6 vs v0.0: +0.200</title></circle>
-<polygon points="670.6,155.9 676.6,161.9 670.6,167.9 664.6,161.9" fill="var(--purple)" stroke="var(--card)" stroke-width="1.3"><title>v2.6 test200: +0.190</title></polygon>
-<text x="670.6" y="294.0" text-anchor="middle" fill="var(--fg)" font-size="9.5" font-weight="700" font-family="monospace">v2.6</text>
-<line x1="722.3" y1="124.0" x2="722.3" y2="161.8" stroke="var(--good)" stroke-width="1.3" opacity="0.65"/>
-<circle cx="722.3" cy="142.9" r="5.5" fill="var(--good)" stroke="var(--card)" stroke-width="1.8"><title>v2.7: +0.255 ± 0.065 vs ResNet</title></circle>
-<text x="722.3" y="132.9" text-anchor="middle" fill="var(--good)" font-size="10.5" font-weight="700" font-family="monospace">+0.255</text>
-<circle cx="722.3" cy="173.6" r="4.2" fill="var(--accent)" stroke="var(--card)" stroke-width="1.4"><title>v2.7 vs v0.0: +0.150</title></circle>
-<polygon points="722.3,147.9 728.3,153.9 722.3,159.9 716.3,153.9" fill="var(--purple)" stroke="var(--card)" stroke-width="1.3"><title>v2.7 test200: +0.217</title></polygon>
-<text x="722.3" y="294.0" text-anchor="middle" fill="var(--fg)" font-size="9.5" font-weight="700" font-family="monospace">v2.7</text>
-<line x1="774.0" y1="145.9" x2="774.0" y2="207.2" stroke="var(--good)" stroke-width="1.3" opacity="0.65"/>
-<circle cx="774.0" cy="176.6" r="5.5" fill="var(--good)" stroke="var(--card)" stroke-width="1.8"><title>v2.8: +0.140 ± 0.105 vs ResNet</title></circle>
-<text x="774.0" y="166.6" text-anchor="middle" fill="var(--good)" font-size="10.5" font-weight="700" font-family="monospace">+0.140</text>
-<circle cx="774.0" cy="163.4" r="4.2" fill="var(--accent)" stroke="var(--card)" stroke-width="1.4"><title>v2.8 vs v0.0: +0.185</title></circle>
-<polygon points="774.0,152.3 780.0,158.3 774.0,164.3 768.0,158.3" fill="var(--purple)" stroke="var(--card)" stroke-width="1.3"><title>v2.8 test200: +0.203</title></polygon>
-<text x="774.0" y="294.0" text-anchor="middle" fill="var(--fg)" font-size="9.5" font-weight="700" font-family="monospace">v2.8</text>
+    <div class="lang-zh"><svg viewBox="0 0 900 356" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="400 局独立留出测试演进曲线（每局平均净胜分 Unit ADP，越高越强）">
+<defs>
+  <linearGradient id="areaGrad-zh" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="var(--good)" stop-opacity="0.22"/>
+    <stop offset="100%" stop-color="var(--good)" stop-opacity="0.01"/>
+  </linearGradient>
+</defs>
+<text x="64" y="23" fill="var(--fg)" font-size="14" font-weight="700">400 局独立留出测试演进曲线（每局平均净胜分 Unit ADP，越高越强）</text>
+<text x="64" y="41" fill="var(--muted)" font-size="11.2">仅展示出牌引擎的采纳版本；v2.0 与 v2.4 为独立叫牌/加倍升级，见下方专项表格</text>
+<line x1="64" y1="282.0" x2="862" y2="282.0" stroke="var(--border)" stroke-width="1" stroke-dasharray="3,4" opacity="0.75"/>
+<text x="54" y="286.0" text-anchor="end" fill="var(--muted)" font-size="11" font-family="ui-monospace, Menlo, monospace">-0.05</text>
+<line x1="64" y1="249.7" x2="862" y2="249.7" stroke="var(--fg)" stroke-width="1.4" stroke-dasharray="6,4" opacity="0.65"/>
+<text x="862" y="243.7" text-anchor="end" fill="var(--muted)" font-size="11" font-weight="600">原版 ResNet 水平线 (0.00)</text>
+<text x="54" y="253.7" text-anchor="end" fill="var(--muted)" font-size="11" font-family="ui-monospace, Menlo, monospace">+0.00</text>
+<line x1="64" y1="217.4" x2="862" y2="217.4" stroke="var(--border)" stroke-width="1" stroke-dasharray="3,4" opacity="0.75"/>
+<text x="54" y="221.4" text-anchor="end" fill="var(--muted)" font-size="11" font-family="ui-monospace, Menlo, monospace">+0.05</text>
+<line x1="64" y1="185.1" x2="862" y2="185.1" stroke="var(--border)" stroke-width="1" stroke-dasharray="3,4" opacity="0.75"/>
+<text x="54" y="189.1" text-anchor="end" fill="var(--muted)" font-size="11" font-family="ui-monospace, Menlo, monospace">+0.10</text>
+<line x1="64" y1="152.9" x2="862" y2="152.9" stroke="var(--border)" stroke-width="1" stroke-dasharray="3,4" opacity="0.75"/>
+<text x="54" y="156.9" text-anchor="end" fill="var(--muted)" font-size="11" font-family="ui-monospace, Menlo, monospace">+0.15</text>
+<line x1="64" y1="120.6" x2="862" y2="120.6" stroke="var(--border)" stroke-width="1" stroke-dasharray="3,4" opacity="0.75"/>
+<text x="54" y="124.6" text-anchor="end" fill="var(--muted)" font-size="11" font-family="ui-monospace, Menlo, monospace">+0.20</text>
+<line x1="64" y1="88.3" x2="862" y2="88.3" stroke="var(--border)" stroke-width="1" stroke-dasharray="3,4" opacity="0.75"/>
+<text x="54" y="92.3" text-anchor="end" fill="var(--muted)" font-size="11" font-family="ui-monospace, Menlo, monospace">+0.25</text>
+<line x1="64" y1="56.0" x2="862" y2="56.0" stroke="var(--border)" stroke-width="1" stroke-dasharray="3,4" opacity="0.75"/>
+<text x="54" y="60.0" text-anchor="end" fill="var(--muted)" font-size="11" font-family="ui-monospace, Menlo, monospace">+0.30</text>
+<path d="M 106.0 249.7 L 106.0 252.9 L 177.4 160.9 L 248.8 177.1 L 320.2 164.2 L 391.6 141.6 L 463.0 138.3 L 534.4 127.0 L 605.8 109.3 L 677.2 119.0 L 748.6 122.2 L 820.0 126.2 L 820.0 249.7 Z" fill="url(#areaGrad-zh)"/>
+<path d="M 106.0 252.9 L 177.4 160.9 L 248.8 177.1 L 320.2 164.2 L 391.6 141.6 L 463.0 138.3 L 534.4 127.0 L 605.8 109.3 L 677.2 119.0 L 748.6 122.2 L 820.0 126.2" fill="none" stroke="var(--good)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<line x1="106.0" y1="252.9" x2="106.0" y2="282.0" stroke="var(--border)" stroke-width="1" opacity="0.45"/>
+<circle cx="106.0" cy="252.9" r="5.4" fill="var(--muted)" stroke="var(--card)" stroke-width="2.2"><title>v0.0 原始版: -0.005 Unit ADP（胜率 49.5%）</title></circle>
+<text x="106.0" y="271.9" text-anchor="middle" fill="var(--muted)" font-size="11.5" font-weight="700" font-family="ui-monospace, Menlo, monospace">-0.005</text>
+<text x="106.0" y="303.0" text-anchor="middle" fill="var(--fg)" font-size="11.2" font-weight="700" font-family="ui-monospace, Menlo, monospace">v0.0</text>
+<text x="106.0" y="319.0" text-anchor="middle" fill="var(--muted)" font-size="10.6">原始版</text>
+<line x1="177.4" y1="160.9" x2="177.4" y2="282.0" stroke="var(--border)" stroke-width="1" opacity="0.45"/>
+<circle cx="177.4" cy="160.9" r="5.4" fill="var(--good)" stroke="var(--card)" stroke-width="2.2"><title>v1.0 神经猜牌: +0.138 Unit ADP（胜率 53.8%）</title></circle>
+<text x="177.4" y="147.9" text-anchor="middle" fill="var(--good)" font-size="11.5" font-weight="700" font-family="ui-monospace, Menlo, monospace">+0.138</text>
+<text x="177.4" y="303.0" text-anchor="middle" fill="var(--fg)" font-size="11.2" font-weight="700" font-family="ui-monospace, Menlo, monospace">v1.0</text>
+<text x="177.4" y="319.0" text-anchor="middle" fill="var(--muted)" font-size="10.6">神经猜牌</text>
+<line x1="248.8" y1="177.1" x2="248.8" y2="282.0" stroke="var(--border)" stroke-width="1" opacity="0.45"/>
+<circle cx="248.8" cy="177.1" r="5.4" fill="var(--good)" stroke="var(--card)" stroke-width="2.2"><title>v2.1 自回归猜牌: +0.113 Unit ADP（胜率 53.2%）</title></circle>
+<text x="248.8" y="196.1" text-anchor="middle" fill="var(--good)" font-size="11.5" font-weight="700" font-family="ui-monospace, Menlo, monospace">+0.113</text>
+<text x="248.8" y="303.0" text-anchor="middle" fill="var(--fg)" font-size="11.2" font-weight="700" font-family="ui-monospace, Menlo, monospace">v2.1</text>
+<text x="248.8" y="319.0" text-anchor="middle" fill="var(--muted)" font-size="10.6">自回归猜牌</text>
+<line x1="320.2" y1="164.2" x2="320.2" y2="282.0" stroke="var(--border)" stroke-width="1" opacity="0.45"/>
+<circle cx="320.2" cy="164.2" r="5.4" fill="var(--good)" stroke="var(--card)" stroke-width="2.2"><title>v2.2 双老师学生: +0.133 Unit ADP（胜率 54.2%）</title></circle>
+<text x="320.2" y="151.2" text-anchor="middle" fill="var(--good)" font-size="11.5" font-weight="700" font-family="ui-monospace, Menlo, monospace">+0.133</text>
+<text x="320.2" y="303.0" text-anchor="middle" fill="var(--fg)" font-size="11.2" font-weight="700" font-family="ui-monospace, Menlo, monospace">v2.2</text>
+<text x="320.2" y="319.0" text-anchor="middle" fill="var(--muted)" font-size="10.6">双老师学生</text>
+<line x1="391.6" y1="141.6" x2="391.6" y2="282.0" stroke="var(--border)" stroke-width="1" opacity="0.45"/>
+<circle cx="391.6" cy="141.6" r="5.4" fill="var(--good)" stroke="var(--card)" stroke-width="2.2"><title>v2.3 C++残局v2: +0.168 Unit ADP（胜率 54.0%）</title></circle>
+<text x="391.6" y="128.6" text-anchor="middle" fill="var(--good)" font-size="11.5" font-weight="700" font-family="ui-monospace, Menlo, monospace">+0.168</text>
+<text x="391.6" y="303.0" text-anchor="middle" fill="var(--fg)" font-size="11.2" font-weight="700" font-family="ui-monospace, Menlo, monospace">v2.3</text>
+<text x="391.6" y="319.0" text-anchor="middle" fill="var(--muted)" font-size="10.6">C++残局v2</text>
+<line x1="463.0" y1="138.3" x2="463.0" y2="282.0" stroke="var(--border)" stroke-width="1" opacity="0.45"/>
+<circle cx="463.0" cy="138.3" r="5.4" fill="var(--good)" stroke="var(--card)" stroke-width="2.2"><title>v2.5 双轴Transformer: +0.173 Unit ADP（胜率 54.5%）</title></circle>
+<text x="463.0" y="116.3" text-anchor="middle" fill="var(--good)" font-size="11.5" font-weight="700" font-family="ui-monospace, Menlo, monospace">+0.173</text>
+<text x="463.0" y="303.0" text-anchor="middle" fill="var(--fg)" font-size="11.2" font-weight="700" font-family="ui-monospace, Menlo, monospace">v2.5</text>
+<text x="463.0" y="319.0" text-anchor="middle" fill="var(--muted)" font-size="9.8">双轴Transformer</text>
+<line x1="534.4" y1="127.0" x2="534.4" y2="282.0" stroke="var(--border)" stroke-width="1" opacity="0.45"/>
+<circle cx="534.4" cy="127.0" r="5.4" fill="var(--good)" stroke="var(--card)" stroke-width="2.2"><title>v2.6 搜索v3: +0.190 Unit ADP（胜率 54.8%）</title></circle>
+<text x="534.4" y="115.0" text-anchor="middle" fill="var(--good)" font-size="11.5" font-weight="700" font-family="ui-monospace, Menlo, monospace">+0.190</text>
+<text x="534.4" y="303.0" text-anchor="middle" fill="var(--fg)" font-size="11.2" font-weight="700" font-family="ui-monospace, Menlo, monospace">v2.6</text>
+<text x="534.4" y="319.0" text-anchor="middle" fill="var(--muted)" font-size="10.6">搜索v3</text>
+<line x1="605.8" y1="109.3" x2="605.8" y2="282.0" stroke="var(--border)" stroke-width="1" opacity="0.45"/>
+<circle cx="605.8" cy="109.3" r="9.5" fill="var(--accent)" opacity="0.16"/>
+<circle cx="605.8" cy="109.3" r="5.4" fill="var(--good)" stroke="var(--card)" stroke-width="2.2"><title>v2.7 600万学生: +0.218 Unit ADP（胜率 55.8%）</title></circle>
+<text x="605.8" y="96.3" text-anchor="middle" fill="var(--accent)" font-size="11.5" font-weight="700" font-family="ui-monospace, Menlo, monospace">+0.218</text>
+<text x="605.8" y="303.0" text-anchor="middle" fill="var(--fg)" font-size="11.2" font-weight="700" font-family="ui-monospace, Menlo, monospace">v2.7</text>
+<text x="605.8" y="319.0" text-anchor="middle" fill="var(--muted)" font-size="10.6">600万学生</text>
+<line x1="677.2" y1="119.0" x2="677.2" y2="282.0" stroke="var(--border)" stroke-width="1" opacity="0.45"/>
+<circle cx="677.2" cy="119.0" r="5.4" fill="var(--good)" stroke="var(--card)" stroke-width="2.2"><title>v2.8 搜索v4: +0.203 Unit ADP（胜率 54.8%）</title></circle>
+<text x="677.2" y="97.0" text-anchor="middle" fill="var(--good)" font-size="11.5" font-weight="700" font-family="ui-monospace, Menlo, monospace">+0.203</text>
+<text x="677.2" y="303.0" text-anchor="middle" fill="var(--fg)" font-size="11.2" font-weight="700" font-family="ui-monospace, Menlo, monospace">v2.8</text>
+<text x="677.2" y="319.0" text-anchor="middle" fill="var(--muted)" font-size="10.6">搜索v4</text>
+<line x1="748.6" y1="122.2" x2="748.6" y2="282.0" stroke="var(--border)" stroke-width="1" opacity="0.45"/>
+<circle cx="748.6" cy="122.2" r="5.4" fill="var(--good)" stroke="var(--card)" stroke-width="2.2"><title>v2.9 搜索v5: +0.198 Unit ADP（胜率 55.5%）</title></circle>
+<text x="748.6" y="110.2" text-anchor="middle" fill="var(--good)" font-size="11.5" font-weight="700" font-family="ui-monospace, Menlo, monospace">+0.198</text>
+<text x="748.6" y="303.0" text-anchor="middle" fill="var(--fg)" font-size="11.2" font-weight="700" font-family="ui-monospace, Menlo, monospace">v2.9</text>
+<text x="748.6" y="319.0" text-anchor="middle" fill="var(--muted)" font-size="10.6">搜索v5</text>
+<line x1="820.0" y1="126.2" x2="820.0" y2="282.0" stroke="var(--border)" stroke-width="1" opacity="0.45"/>
+<circle cx="820.0" cy="126.2" r="10.5" fill="var(--good)" opacity="0.18"/>
+<circle cx="820.0" cy="126.2" r="6.2" fill="var(--good)" stroke="var(--card)" stroke-width="2.2"><title>v2.10 深层猜牌: +0.191 Unit ADP（胜率 54.9%）</title></circle>
+<text x="820.0" y="104.2" text-anchor="middle" fill="var(--good)" font-size="11.5" font-weight="700" font-family="ui-monospace, Menlo, monospace">+0.191</text>
+<text x="820.0" y="303.0" text-anchor="middle" fill="var(--fg)" font-size="11.2" font-weight="700" font-family="ui-monospace, Menlo, monospace">v2.10</text>
+<text x="820.0" y="319.0" text-anchor="middle" fill="var(--muted)" font-size="10.6">深层猜牌</text>
 </svg></div>
-    <div class="lang-en"><svg viewBox="0 0 840 360" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Auto-Research Improvement Curve (Unit ADP with ±1 SE error bars)">
-<text x="64" y="22" fill="var(--fg)" font-size="13.5" font-weight="700">Auto-Research Improvement Curve (Unit ADP with ±1 SE error bars)</text>
-<circle cx="69" cy="328" r="4.5" fill="var(--good)"/>
-<text x="79" y="332" fill="var(--muted)" font-size="10.8">Green dot/line: Accepted vs Raw ResNet (dev100)</text>
-<circle cx="449" cy="328" r="4.2" fill="var(--accent)"/>
-<text x="459" y="332" fill="var(--muted)" font-size="10.8">Blue dot/dashed: Direct H2H vs frozen v0.0 (dev100)</text>
-<polygon points="69,341 74,346 69,351 64,346" fill="var(--purple)"/>
-<text x="79" y="350" fill="var(--muted)" font-size="10.8">Purple diamond: Held-out test200 check</text>
-<circle cx="449" cy="346" r="4.2" fill="var(--card)" stroke="var(--muted)" stroke-width="1.6"/>
-<text x="459" y="350" fill="var(--muted)" font-size="10.8">Hollow gray: Rejected exploration (logged)</text>
-<line x1="64" y1="276.0" x2="812" y2="276.0" stroke="var(--border)" stroke-width="1" opacity="0.7" stroke-dasharray="3,3"/>
-<text x="56" y="280.0" text-anchor="end" fill="var(--muted)" font-size="10.5" font-family="monospace">-0.20</text>
-<line x1="64" y1="246.8" x2="812" y2="246.8" stroke="var(--border)" stroke-width="1" opacity="0.7" stroke-dasharray="3,3"/>
-<text x="56" y="250.8" text-anchor="end" fill="var(--muted)" font-size="10.5" font-family="monospace">-0.10</text>
-<line x1="64" y1="217.5" x2="812" y2="217.5" stroke="var(--fg)" stroke-width="1.2" opacity="0.5"/>
-<text x="56" y="221.5" text-anchor="end" fill="var(--muted)" font-size="10.5" font-family="monospace">+0.00</text>
-<line x1="64" y1="188.3" x2="812" y2="188.3" stroke="var(--border)" stroke-width="1" opacity="0.7" stroke-dasharray="3,3"/>
-<text x="56" y="192.3" text-anchor="end" fill="var(--muted)" font-size="10.5" font-family="monospace">+0.10</text>
-<line x1="64" y1="159.0" x2="812" y2="159.0" stroke="var(--border)" stroke-width="1" opacity="0.7" stroke-dasharray="3,3"/>
-<text x="56" y="163.0" text-anchor="end" fill="var(--muted)" font-size="10.5" font-family="monospace">+0.20</text>
-<line x1="64" y1="129.8" x2="812" y2="129.8" stroke="var(--border)" stroke-width="1" opacity="0.7" stroke-dasharray="3,3"/>
-<text x="56" y="133.8" text-anchor="end" fill="var(--muted)" font-size="10.5" font-family="monospace">+0.30</text>
-<line x1="64" y1="100.5" x2="812" y2="100.5" stroke="var(--border)" stroke-width="1" opacity="0.7" stroke-dasharray="3,3"/>
-<text x="56" y="104.5" text-anchor="end" fill="var(--muted)" font-size="10.5" font-family="monospace">+0.40</text>
-<line x1="64" y1="71.3" x2="812" y2="71.3" stroke="var(--border)" stroke-width="1" opacity="0.7" stroke-dasharray="3,3"/>
-<text x="56" y="75.3" text-anchor="end" fill="var(--muted)" font-size="10.5" font-family="monospace">+0.50</text>
-<line x1="64" y1="42.0" x2="812" y2="42.0" stroke="var(--border)" stroke-width="1" opacity="0.7" stroke-dasharray="3,3"/>
-<text x="56" y="46.0" text-anchor="end" fill="var(--muted)" font-size="10.5" font-family="monospace">+0.60</text>
-<path d="M 102.0 207.3 L 153.7 175.1 L 257.1 175.1 L 360.5 164.9 L 463.8 167.8 L 515.5 147.3 L 567.2 147.3 L 618.9 160.5 L 670.6 122.4 L 722.3 142.9 L 774.0 176.6" fill="none" stroke="var(--good)" stroke-width="2.5"/>
-<path d="M 102.0 219.0 L 153.7 177.3 L 257.1 177.3 L 360.5 184.6 L 463.8 178.7 L 515.5 168.5 L 567.2 168.5 L 618.9 167.0 L 670.6 161.9 L 722.3 153.9 L 774.0 158.3" fill="none" stroke="var(--purple)" stroke-width="2.2" opacity="0.9"/>
-<path d="M 102.0 217.5 L 153.7 179.5 L 257.1 179.5 L 360.5 186.8 L 463.8 195.6 L 515.5 178.0 L 567.2 178.0 L 618.9 128.3 L 670.6 159.0 L 722.3 173.6 L 774.0 163.4" fill="none" stroke="var(--accent)" stroke-width="2.0" stroke-dasharray="5,3"/>
-<line x1="102.0" y1="191.3" x2="102.0" y2="223.3" stroke="var(--good)" stroke-width="1.3" opacity="0.65"/>
-<circle cx="102.0" cy="207.3" r="5.5" fill="var(--good)" stroke="var(--card)" stroke-width="1.8"><title>v0.0: +0.035 ± 0.055 vs ResNet</title></circle>
-<text x="102.0" y="197.3" text-anchor="middle" fill="var(--good)" font-size="10.5" font-weight="700" font-family="monospace">+0.035</text>
-<circle cx="102.0" cy="217.5" r="4.0" fill="var(--accent)" stroke="var(--card)" stroke-width="1.4"/>
-<polygon points="102.0,213.0 108.0,219.0 102.0,225.0 96.0,219.0" fill="var(--purple)" stroke="var(--card)" stroke-width="1.3"><title>v0.0 test200: -0.005</title></polygon>
-<text x="102.0" y="294.0" text-anchor="middle" fill="var(--fg)" font-size="9.5" font-weight="700" font-family="monospace">v0.0</text>
-<line x1="153.7" y1="156.3" x2="153.7" y2="193.8" stroke="var(--good)" stroke-width="1.3" opacity="0.65"/>
-<circle cx="153.7" cy="175.1" r="5.5" fill="var(--good)" stroke="var(--card)" stroke-width="1.8"><title>v1.0: +0.145 ± 0.064 vs ResNet</title></circle>
-<text x="153.7" y="165.1" text-anchor="middle" fill="var(--good)" font-size="10.5" font-weight="700" font-family="monospace">+0.145</text>
-<circle cx="153.7" cy="179.5" r="4.2" fill="var(--accent)" stroke="var(--card)" stroke-width="1.4"><title>v1.0 vs v0.0: +0.130</title></circle>
-<polygon points="153.7,171.3 159.7,177.3 153.7,183.3 147.7,177.3" fill="var(--purple)" stroke="var(--card)" stroke-width="1.3"><title>v1.0 test200: +0.138</title></polygon>
-<text x="153.7" y="294.0" text-anchor="middle" fill="var(--fg)" font-size="9.5" font-weight="700" font-family="monospace">v1.0</text>
-<line x1="205.4" y1="179.5" x2="205.4" y2="211.6" stroke="var(--muted)" stroke-width="1.3" opacity="0.65"/>
-<circle cx="205.4" cy="195.6" r="4.5" fill="var(--card)" stroke="var(--muted)" stroke-width="1.8"><title>v1.1-ar (rejected): +0.075 ± 0.055</title></circle>
-<circle cx="205.4" cy="226.3" r="4.2" fill="var(--muted)" stroke="var(--card)" stroke-width="1.4"><title>v1.1-ar vs v0.0: -0.030</title></circle>
-<polygon points="205.4,183.0 211.4,189.0 205.4,195.0 199.4,189.0" fill="var(--purple)" stroke="var(--card)" stroke-width="1.3"><title>v1.1-ar test200: +0.098</title></polygon>
-<text x="205.4" y="294.0" text-anchor="middle" fill="var(--muted)" font-size="9.5" font-weight="400" font-family="monospace">v1.1-ar</text>
-<line x1="257.1" y1="156.3" x2="257.1" y2="193.8" stroke="var(--good)" stroke-width="1.3" opacity="0.65"/>
-<circle cx="257.1" cy="175.1" r="5.5" fill="var(--good)" stroke="var(--card)" stroke-width="1.8"><title>v2.0: +0.145 ± 0.064 vs ResNet</title></circle>
-<text x="257.1" y="165.1" text-anchor="middle" fill="var(--good)" font-size="10.5" font-weight="700" font-family="monospace">+0.145</text>
-<circle cx="257.1" cy="179.5" r="4.2" fill="var(--accent)" stroke="var(--card)" stroke-width="1.4"><title>v2.0 vs v0.0: +0.130</title></circle>
-<polygon points="257.1,171.3 263.1,177.3 257.1,183.3 251.1,177.3" fill="var(--purple)" stroke="var(--card)" stroke-width="1.3"><title>v2.0 test200: +0.138</title></polygon>
-<text x="257.1" y="294.0" text-anchor="middle" fill="var(--fg)" font-size="9.5" font-weight="700" font-family="monospace">v2.0</text>
-<line x1="308.8" y1="153.1" x2="308.8" y2="185.4" stroke="var(--muted)" stroke-width="1.3" opacity="0.65"/>
-<circle cx="308.8" cy="169.2" r="4.5" fill="var(--card)" stroke="var(--muted)" stroke-width="1.8"><title>v2.1-dp (rejected): +0.165 ± 0.055</title></circle>
-<circle cx="308.8" cy="221.9" r="4.2" fill="var(--muted)" stroke="var(--card)" stroke-width="1.4"><title>v2.1-dp vs v0.0: -0.015</title></circle>
-<polygon points="308.8,183.7 314.8,189.7 308.8,195.7 302.8,189.7" fill="var(--purple)" stroke="var(--card)" stroke-width="1.3"><title>v2.1-dp test200: +0.095</title></polygon>
-<text x="308.8" y="294.0" text-anchor="middle" fill="var(--muted)" font-size="9.5" font-weight="400" font-family="monospace">v2.1-dp</text>
-<line x1="360.5" y1="148.3" x2="360.5" y2="181.4" stroke="var(--good)" stroke-width="1.3" opacity="0.65"/>
-<circle cx="360.5" cy="164.9" r="5.5" fill="var(--good)" stroke="var(--card)" stroke-width="1.8"><title>v2.1: +0.180 ± 0.057 vs ResNet</title></circle>
-<text x="360.5" y="154.9" text-anchor="middle" fill="var(--good)" font-size="10.5" font-weight="700" font-family="monospace">+0.180</text>
-<circle cx="360.5" cy="186.8" r="4.2" fill="var(--accent)" stroke="var(--card)" stroke-width="1.4"><title>v2.1 vs v0.0: +0.105</title></circle>
-<polygon points="360.5,178.6 366.5,184.6 360.5,190.6 354.5,184.6" fill="var(--purple)" stroke="var(--card)" stroke-width="1.3"><title>v2.1 test200: +0.113</title></polygon>
-<text x="360.5" y="294.0" text-anchor="middle" fill="var(--fg)" font-size="9.5" font-weight="700" font-family="monospace">v2.1</text>
-<line x1="412.2" y1="165.2" x2="412.2" y2="190.8" stroke="var(--muted)" stroke-width="1.3" opacity="0.65"/>
-<circle cx="412.2" cy="178.0" r="4.5" fill="var(--card)" stroke="var(--muted)" stroke-width="1.8"><title>v2.2-stu (rejected): +0.135 ± 0.044</title></circle>
-<circle cx="412.2" cy="205.8" r="4.2" fill="var(--muted)" stroke="var(--card)" stroke-width="1.4"><title>v2.2-stu vs v0.0: +0.040</title></circle>
-<polygon points="412.2,185.2 418.2,191.2 412.2,197.2 406.2,191.2" fill="var(--purple)" stroke="var(--card)" stroke-width="1.3"><title>v2.2-stu test200: +0.090</title></polygon>
-<text x="412.2" y="294.0" text-anchor="middle" fill="var(--muted)" font-size="9.5" font-weight="400" font-family="monospace">v2.2-stu</text>
-<line x1="463.8" y1="146.5" x2="463.8" y2="189.1" stroke="var(--good)" stroke-width="1.3" opacity="0.65"/>
-<circle cx="463.8" cy="167.8" r="5.5" fill="var(--good)" stroke="var(--card)" stroke-width="1.8"><title>v2.2: +0.170 ± 0.073 vs ResNet</title></circle>
-<text x="463.8" y="157.8" text-anchor="middle" fill="var(--good)" font-size="10.5" font-weight="700" font-family="monospace">+0.170</text>
-<circle cx="463.8" cy="195.6" r="4.2" fill="var(--accent)" stroke="var(--card)" stroke-width="1.4"><title>v2.2 vs v0.0: +0.075</title></circle>
-<polygon points="463.8,172.7 469.8,178.7 463.8,184.7 457.8,178.7" fill="var(--purple)" stroke="var(--card)" stroke-width="1.3"><title>v2.2 test200: +0.133</title></polygon>
-<text x="463.8" y="294.0" text-anchor="middle" fill="var(--fg)" font-size="9.5" font-weight="700" font-family="monospace">v2.2</text>
-<line x1="515.5" y1="121.3" x2="515.5" y2="173.3" stroke="var(--good)" stroke-width="1.3" opacity="0.65"/>
-<circle cx="515.5" cy="147.3" r="5.5" fill="var(--good)" stroke="var(--card)" stroke-width="1.8"><title>v2.3: +0.240 ± 0.089 vs ResNet</title></circle>
-<text x="515.5" y="137.3" text-anchor="middle" fill="var(--good)" font-size="10.5" font-weight="700" font-family="monospace">+0.240</text>
-<circle cx="515.5" cy="178.0" r="4.2" fill="var(--accent)" stroke="var(--card)" stroke-width="1.4"><title>v2.3 vs v0.0: +0.135</title></circle>
-<polygon points="515.5,162.5 521.5,168.5 515.5,174.5 509.5,168.5" fill="var(--purple)" stroke="var(--card)" stroke-width="1.3"><title>v2.3 test200: +0.168</title></polygon>
-<text x="515.5" y="294.0" text-anchor="middle" fill="var(--fg)" font-size="9.5" font-weight="700" font-family="monospace">v2.3</text>
-<line x1="567.2" y1="121.3" x2="567.2" y2="173.3" stroke="var(--good)" stroke-width="1.3" opacity="0.65"/>
-<circle cx="567.2" cy="147.3" r="5.5" fill="var(--good)" stroke="var(--card)" stroke-width="1.8"><title>v2.4: +0.240 ± 0.089 vs ResNet</title></circle>
-<text x="567.2" y="137.3" text-anchor="middle" fill="var(--good)" font-size="10.5" font-weight="700" font-family="monospace">+0.240</text>
-<circle cx="567.2" cy="178.0" r="4.2" fill="var(--accent)" stroke="var(--card)" stroke-width="1.4"><title>v2.4 vs v0.0: +0.135</title></circle>
-<polygon points="567.2,162.5 573.2,168.5 567.2,174.5 561.2,168.5" fill="var(--purple)" stroke="var(--card)" stroke-width="1.3"><title>v2.4 test200: +0.168</title></polygon>
-<text x="567.2" y="294.0" text-anchor="middle" fill="var(--fg)" font-size="9.5" font-weight="700" font-family="monospace">v2.4</text>
-<line x1="618.9" y1="144.4" x2="618.9" y2="176.6" stroke="var(--good)" stroke-width="1.3" opacity="0.65"/>
-<circle cx="618.9" cy="160.5" r="5.5" fill="var(--good)" stroke="var(--card)" stroke-width="1.8"><title>v2.5: +0.195 ± 0.055 vs ResNet</title></circle>
-<text x="618.9" y="150.5" text-anchor="middle" fill="var(--good)" font-size="10.5" font-weight="700" font-family="monospace">+0.195</text>
-<circle cx="618.9" cy="128.3" r="4.2" fill="var(--accent)" stroke="var(--card)" stroke-width="1.4"><title>v2.5 vs v0.0: +0.305</title></circle>
-<polygon points="618.9,161.0 624.9,167.0 618.9,173.0 612.9,167.0" fill="var(--purple)" stroke="var(--card)" stroke-width="1.3"><title>v2.5 test200: +0.172</title></polygon>
-<text x="618.9" y="294.0" text-anchor="middle" fill="var(--fg)" font-size="9.5" font-weight="700" font-family="monospace">v2.5</text>
-<line x1="670.6" y1="90.3" x2="670.6" y2="154.6" stroke="var(--good)" stroke-width="1.3" opacity="0.65"/>
-<circle cx="670.6" cy="122.4" r="5.5" fill="var(--good)" stroke="var(--card)" stroke-width="1.8"><title>v2.6: +0.325 ± 0.110 vs ResNet</title></circle>
-<text x="670.6" y="112.4" text-anchor="middle" fill="var(--good)" font-size="10.5" font-weight="700" font-family="monospace">+0.325</text>
-<circle cx="670.6" cy="159.0" r="4.2" fill="var(--accent)" stroke="var(--card)" stroke-width="1.4"><title>v2.6 vs v0.0: +0.200</title></circle>
-<polygon points="670.6,155.9 676.6,161.9 670.6,167.9 664.6,161.9" fill="var(--purple)" stroke="var(--card)" stroke-width="1.3"><title>v2.6 test200: +0.190</title></polygon>
-<text x="670.6" y="294.0" text-anchor="middle" fill="var(--fg)" font-size="9.5" font-weight="700" font-family="monospace">v2.6</text>
-<line x1="722.3" y1="124.0" x2="722.3" y2="161.8" stroke="var(--good)" stroke-width="1.3" opacity="0.65"/>
-<circle cx="722.3" cy="142.9" r="5.5" fill="var(--good)" stroke="var(--card)" stroke-width="1.8"><title>v2.7: +0.255 ± 0.065 vs ResNet</title></circle>
-<text x="722.3" y="132.9" text-anchor="middle" fill="var(--good)" font-size="10.5" font-weight="700" font-family="monospace">+0.255</text>
-<circle cx="722.3" cy="173.6" r="4.2" fill="var(--accent)" stroke="var(--card)" stroke-width="1.4"><title>v2.7 vs v0.0: +0.150</title></circle>
-<polygon points="722.3,147.9 728.3,153.9 722.3,159.9 716.3,153.9" fill="var(--purple)" stroke="var(--card)" stroke-width="1.3"><title>v2.7 test200: +0.217</title></polygon>
-<text x="722.3" y="294.0" text-anchor="middle" fill="var(--fg)" font-size="9.5" font-weight="700" font-family="monospace">v2.7</text>
-<line x1="774.0" y1="145.9" x2="774.0" y2="207.2" stroke="var(--good)" stroke-width="1.3" opacity="0.65"/>
-<circle cx="774.0" cy="176.6" r="5.5" fill="var(--good)" stroke="var(--card)" stroke-width="1.8"><title>v2.8: +0.140 ± 0.105 vs ResNet</title></circle>
-<text x="774.0" y="166.6" text-anchor="middle" fill="var(--good)" font-size="10.5" font-weight="700" font-family="monospace">+0.140</text>
-<circle cx="774.0" cy="163.4" r="4.2" fill="var(--accent)" stroke="var(--card)" stroke-width="1.4"><title>v2.8 vs v0.0: +0.185</title></circle>
-<polygon points="774.0,152.3 780.0,158.3 774.0,164.3 768.0,158.3" fill="var(--purple)" stroke="var(--card)" stroke-width="1.3"><title>v2.8 test200: +0.203</title></polygon>
-<text x="774.0" y="294.0" text-anchor="middle" fill="var(--fg)" font-size="9.5" font-weight="700" font-family="monospace">v2.8</text>
+    <div class="lang-en"><svg viewBox="0 0 900 356" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="400-Game Held-Out Test Progression (Unit ADP vs Raw ResNet — Higher is Better)">
+<defs>
+  <linearGradient id="areaGrad-en" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0%" stop-color="var(--good)" stop-opacity="0.22"/>
+    <stop offset="100%" stop-color="var(--good)" stop-opacity="0.01"/>
+  </linearGradient>
+</defs>
+<text x="64" y="23" fill="var(--fg)" font-size="14" font-weight="700">400-Game Held-Out Test Progression (Unit ADP vs Raw ResNet — Higher is Better)</text>
+<text x="64" y="41" fill="var(--muted)" font-size="11.2">Accepted card-play milestones only; v2.0 &amp; v2.4 upgraded bidding/doubling (see table below)</text>
+<line x1="64" y1="282.0" x2="862" y2="282.0" stroke="var(--border)" stroke-width="1" stroke-dasharray="3,4" opacity="0.75"/>
+<text x="54" y="286.0" text-anchor="end" fill="var(--muted)" font-size="11" font-family="ui-monospace, Menlo, monospace">-0.05</text>
+<line x1="64" y1="249.7" x2="862" y2="249.7" stroke="var(--fg)" stroke-width="1.4" stroke-dasharray="6,4" opacity="0.65"/>
+<text x="862" y="243.7" text-anchor="end" fill="var(--muted)" font-size="11" font-weight="600">Raw ResNet baseline (0.00)</text>
+<text x="54" y="253.7" text-anchor="end" fill="var(--muted)" font-size="11" font-family="ui-monospace, Menlo, monospace">+0.00</text>
+<line x1="64" y1="217.4" x2="862" y2="217.4" stroke="var(--border)" stroke-width="1" stroke-dasharray="3,4" opacity="0.75"/>
+<text x="54" y="221.4" text-anchor="end" fill="var(--muted)" font-size="11" font-family="ui-monospace, Menlo, monospace">+0.05</text>
+<line x1="64" y1="185.1" x2="862" y2="185.1" stroke="var(--border)" stroke-width="1" stroke-dasharray="3,4" opacity="0.75"/>
+<text x="54" y="189.1" text-anchor="end" fill="var(--muted)" font-size="11" font-family="ui-monospace, Menlo, monospace">+0.10</text>
+<line x1="64" y1="152.9" x2="862" y2="152.9" stroke="var(--border)" stroke-width="1" stroke-dasharray="3,4" opacity="0.75"/>
+<text x="54" y="156.9" text-anchor="end" fill="var(--muted)" font-size="11" font-family="ui-monospace, Menlo, monospace">+0.15</text>
+<line x1="64" y1="120.6" x2="862" y2="120.6" stroke="var(--border)" stroke-width="1" stroke-dasharray="3,4" opacity="0.75"/>
+<text x="54" y="124.6" text-anchor="end" fill="var(--muted)" font-size="11" font-family="ui-monospace, Menlo, monospace">+0.20</text>
+<line x1="64" y1="88.3" x2="862" y2="88.3" stroke="var(--border)" stroke-width="1" stroke-dasharray="3,4" opacity="0.75"/>
+<text x="54" y="92.3" text-anchor="end" fill="var(--muted)" font-size="11" font-family="ui-monospace, Menlo, monospace">+0.25</text>
+<line x1="64" y1="56.0" x2="862" y2="56.0" stroke="var(--border)" stroke-width="1" stroke-dasharray="3,4" opacity="0.75"/>
+<text x="54" y="60.0" text-anchor="end" fill="var(--muted)" font-size="11" font-family="ui-monospace, Menlo, monospace">+0.30</text>
+<path d="M 106.0 249.7 L 106.0 252.9 L 177.4 160.9 L 248.8 177.1 L 320.2 164.2 L 391.6 141.6 L 463.0 138.3 L 534.4 127.0 L 605.8 109.3 L 677.2 119.0 L 748.6 122.2 L 820.0 126.2 L 820.0 249.7 Z" fill="url(#areaGrad-en)"/>
+<path d="M 106.0 252.9 L 177.4 160.9 L 248.8 177.1 L 320.2 164.2 L 391.6 141.6 L 463.0 138.3 L 534.4 127.0 L 605.8 109.3 L 677.2 119.0 L 748.6 122.2 L 820.0 126.2" fill="none" stroke="var(--good)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<line x1="106.0" y1="252.9" x2="106.0" y2="282.0" stroke="var(--border)" stroke-width="1" opacity="0.45"/>
+<circle cx="106.0" cy="252.9" r="5.4" fill="var(--muted)" stroke="var(--card)" stroke-width="2.2"><title>v0.0 Baseline: -0.005 Unit ADP (49.5% WP)</title></circle>
+<text x="106.0" y="271.9" text-anchor="middle" fill="var(--muted)" font-size="11.5" font-weight="700" font-family="ui-monospace, Menlo, monospace">-0.005</text>
+<text x="106.0" y="303.0" text-anchor="middle" fill="var(--fg)" font-size="11.2" font-weight="700" font-family="ui-monospace, Menlo, monospace">v0.0</text>
+<text x="106.0" y="319.0" text-anchor="middle" fill="var(--muted)" font-size="10.6">Baseline</text>
+<line x1="177.4" y1="160.9" x2="177.4" y2="282.0" stroke="var(--border)" stroke-width="1" opacity="0.45"/>
+<circle cx="177.4" cy="160.9" r="5.4" fill="var(--good)" stroke="var(--card)" stroke-width="2.2"><title>v1.0 Neural Belief: +0.138 Unit ADP (53.8% WP)</title></circle>
+<text x="177.4" y="147.9" text-anchor="middle" fill="var(--good)" font-size="11.5" font-weight="700" font-family="ui-monospace, Menlo, monospace">+0.138</text>
+<text x="177.4" y="303.0" text-anchor="middle" fill="var(--fg)" font-size="11.2" font-weight="700" font-family="ui-monospace, Menlo, monospace">v1.0</text>
+<text x="177.4" y="319.0" text-anchor="middle" fill="var(--muted)" font-size="9.8">Neural Belief</text>
+<line x1="248.8" y1="177.1" x2="248.8" y2="282.0" stroke="var(--border)" stroke-width="1" opacity="0.45"/>
+<circle cx="248.8" cy="177.1" r="5.4" fill="var(--good)" stroke="var(--card)" stroke-width="2.2"><title>v2.1 AR Belief: +0.113 Unit ADP (53.2% WP)</title></circle>
+<text x="248.8" y="196.1" text-anchor="middle" fill="var(--good)" font-size="11.5" font-weight="700" font-family="ui-monospace, Menlo, monospace">+0.113</text>
+<text x="248.8" y="303.0" text-anchor="middle" fill="var(--fg)" font-size="11.2" font-weight="700" font-family="ui-monospace, Menlo, monospace">v2.1</text>
+<text x="248.8" y="319.0" text-anchor="middle" fill="var(--muted)" font-size="10.6">AR Belief</text>
+<line x1="320.2" y1="164.2" x2="320.2" y2="282.0" stroke="var(--border)" stroke-width="1" opacity="0.45"/>
+<circle cx="320.2" cy="164.2" r="5.4" fill="var(--good)" stroke="var(--card)" stroke-width="2.2"><title>v2.2 Dual Student: +0.133 Unit ADP (54.2% WP)</title></circle>
+<text x="320.2" y="151.2" text-anchor="middle" fill="var(--good)" font-size="11.5" font-weight="700" font-family="ui-monospace, Menlo, monospace">+0.133</text>
+<text x="320.2" y="303.0" text-anchor="middle" fill="var(--fg)" font-size="11.2" font-weight="700" font-family="ui-monospace, Menlo, monospace">v2.2</text>
+<text x="320.2" y="319.0" text-anchor="middle" fill="var(--muted)" font-size="9.8">Dual Student</text>
+<line x1="391.6" y1="141.6" x2="391.6" y2="282.0" stroke="var(--border)" stroke-width="1" opacity="0.45"/>
+<circle cx="391.6" cy="141.6" r="5.4" fill="var(--good)" stroke="var(--card)" stroke-width="2.2"><title>v2.3 C++ EG v2: +0.168 Unit ADP (54.0% WP)</title></circle>
+<text x="391.6" y="128.6" text-anchor="middle" fill="var(--good)" font-size="11.5" font-weight="700" font-family="ui-monospace, Menlo, monospace">+0.168</text>
+<text x="391.6" y="303.0" text-anchor="middle" fill="var(--fg)" font-size="11.2" font-weight="700" font-family="ui-monospace, Menlo, monospace">v2.3</text>
+<text x="391.6" y="319.0" text-anchor="middle" fill="var(--muted)" font-size="10.6">C++ EG v2</text>
+<line x1="463.0" y1="138.3" x2="463.0" y2="282.0" stroke="var(--border)" stroke-width="1" opacity="0.45"/>
+<circle cx="463.0" cy="138.3" r="5.4" fill="var(--good)" stroke="var(--card)" stroke-width="2.2"><title>v2.5 Dual-Axis TF: +0.173 Unit ADP (54.5% WP)</title></circle>
+<text x="463.0" y="116.3" text-anchor="middle" fill="var(--good)" font-size="11.5" font-weight="700" font-family="ui-monospace, Menlo, monospace">+0.173</text>
+<text x="463.0" y="303.0" text-anchor="middle" fill="var(--fg)" font-size="11.2" font-weight="700" font-family="ui-monospace, Menlo, monospace">v2.5</text>
+<text x="463.0" y="319.0" text-anchor="middle" fill="var(--muted)" font-size="9.8">Dual-Axis TF</text>
+<line x1="534.4" y1="127.0" x2="534.4" y2="282.0" stroke="var(--border)" stroke-width="1" opacity="0.45"/>
+<circle cx="534.4" cy="127.0" r="5.4" fill="var(--good)" stroke="var(--card)" stroke-width="2.2"><title>v2.6 Search v3: +0.190 Unit ADP (54.8% WP)</title></circle>
+<text x="534.4" y="115.0" text-anchor="middle" fill="var(--good)" font-size="11.5" font-weight="700" font-family="ui-monospace, Menlo, monospace">+0.190</text>
+<text x="534.4" y="303.0" text-anchor="middle" fill="var(--fg)" font-size="11.2" font-weight="700" font-family="ui-monospace, Menlo, monospace">v2.6</text>
+<text x="534.4" y="319.0" text-anchor="middle" fill="var(--muted)" font-size="10.6">Search v3</text>
+<line x1="605.8" y1="109.3" x2="605.8" y2="282.0" stroke="var(--border)" stroke-width="1" opacity="0.45"/>
+<circle cx="605.8" cy="109.3" r="9.5" fill="var(--accent)" opacity="0.16"/>
+<circle cx="605.8" cy="109.3" r="5.4" fill="var(--good)" stroke="var(--card)" stroke-width="2.2"><title>v2.7 6M Student: +0.218 Unit ADP (55.8% WP)</title></circle>
+<text x="605.8" y="96.3" text-anchor="middle" fill="var(--accent)" font-size="11.5" font-weight="700" font-family="ui-monospace, Menlo, monospace">+0.218</text>
+<text x="605.8" y="303.0" text-anchor="middle" fill="var(--fg)" font-size="11.2" font-weight="700" font-family="ui-monospace, Menlo, monospace">v2.7</text>
+<text x="605.8" y="319.0" text-anchor="middle" fill="var(--muted)" font-size="9.8">6M Student</text>
+<line x1="677.2" y1="119.0" x2="677.2" y2="282.0" stroke="var(--border)" stroke-width="1" opacity="0.45"/>
+<circle cx="677.2" cy="119.0" r="5.4" fill="var(--good)" stroke="var(--card)" stroke-width="2.2"><title>v2.8 Search v4: +0.203 Unit ADP (54.8% WP)</title></circle>
+<text x="677.2" y="97.0" text-anchor="middle" fill="var(--good)" font-size="11.5" font-weight="700" font-family="ui-monospace, Menlo, monospace">+0.203</text>
+<text x="677.2" y="303.0" text-anchor="middle" fill="var(--fg)" font-size="11.2" font-weight="700" font-family="ui-monospace, Menlo, monospace">v2.8</text>
+<text x="677.2" y="319.0" text-anchor="middle" fill="var(--muted)" font-size="10.6">Search v4</text>
+<line x1="748.6" y1="122.2" x2="748.6" y2="282.0" stroke="var(--border)" stroke-width="1" opacity="0.45"/>
+<circle cx="748.6" cy="122.2" r="5.4" fill="var(--good)" stroke="var(--card)" stroke-width="2.2"><title>v2.9 Search v5: +0.198 Unit ADP (55.5% WP)</title></circle>
+<text x="748.6" y="110.2" text-anchor="middle" fill="var(--good)" font-size="11.5" font-weight="700" font-family="ui-monospace, Menlo, monospace">+0.198</text>
+<text x="748.6" y="303.0" text-anchor="middle" fill="var(--fg)" font-size="11.2" font-weight="700" font-family="ui-monospace, Menlo, monospace">v2.9</text>
+<text x="748.6" y="319.0" text-anchor="middle" fill="var(--muted)" font-size="10.6">Search v5</text>
+<line x1="820.0" y1="126.2" x2="820.0" y2="282.0" stroke="var(--border)" stroke-width="1" opacity="0.45"/>
+<circle cx="820.0" cy="126.2" r="10.5" fill="var(--good)" opacity="0.18"/>
+<circle cx="820.0" cy="126.2" r="6.2" fill="var(--good)" stroke="var(--card)" stroke-width="2.2"><title>v2.10 Deep Belief: +0.191 Unit ADP (54.9% WP)</title></circle>
+<text x="820.0" y="104.2" text-anchor="middle" fill="var(--good)" font-size="11.5" font-weight="700" font-family="ui-monospace, Menlo, monospace">+0.191</text>
+<text x="820.0" y="303.0" text-anchor="middle" fill="var(--fg)" font-size="11.2" font-weight="700" font-family="ui-monospace, Menlo, monospace">v2.10</text>
+<text x="820.0" y="319.0" text-anchor="middle" fill="var(--muted)" font-size="9.8">Deep Belief</text>
 </svg></div>
     <div class="figcaption">
-      <span class="lang-zh">图 8：自动研究演进曲线。单核固定 1.0s 思考预算下的 200 局对称评测（Unit ADP，正值代表击败原版 ResNet 或击败冻结版 v0.0），紫色菱形为未参与调参的 400 局留出测试集结果。</span>
-      <span class="lang-en">Figure 8: Auto-research progression curve at fixed single-core 1.0s/move budget on 200 symmetric games (Unit ADP; positive beats Raw ResNet or frozen v0.0). Purple diamonds mark untouched 400-game held-out test200 checkpoints.</span>
+      <span class="lang-zh">图 8：自动研究版本演进曲线。所有版本均在未参与调参的 <strong>400 局独立留出测试（200 副未见过的牌）</strong> 上，以单核 1 秒/步对战原版 <code>DouZero_ResNet</code>。越高于 <code>0.00</code> 水平线，代表净胜分越高；最新版本为两个随机种子（共 800 局）的平均值，单次测试存在约 ±0.04 的波动（其中 v2.7 单次测试曾达 +0.218、23 胜 / 177 平 / 0 负；各版本最终成绩在统计误差内相近）。</span>
+      <span class="lang-en">Figure 8: Auto-research progression on the untouched <strong>400-game held-out test (200 unseen deals)</strong> at 1.0s/move on a single CPU core against raw <code>DouZero_ResNet</code>. Higher above the <code>0.00</code> baseline means larger net score gains. The latest version is averaged over two random seeds (800 games); a single run fluctuates by about ±0.04 (v2.7 peaked at +0.218, 23W / 177D / 0L; the latest versions are statistically close).</span>
     </div>
   </div>
 
   <h3>
-    <span class="lang-zh">经典模式叫地主与加倍评测（留出 test500 · v2.4）</span>
-    <span class="lang-en">Classic Bidding &amp; Doubling Benchmark (Held-Out test500 · v2.4)</span>
+    <span class="lang-zh">经典模式叫地主与加倍提升（500 副未见过牌的独立测试 · v2.4+）</span>
+    <span class="lang-en">Classic Bidding &amp; Doubling Gains (500 Unseen Deals · v2.4+)</span>
   </h3>
-  <div class="callout">
-    <span class="lang-zh">
-      <b><code>v2.4-bid-double-bayesian</code>：</b>基于 62.85 万局 ResNet 经典模式对局训练（共 1.85 MB fp16），结合精确贝叶斯似然加权蒙特卡洛叫牌与双老师推演学生加倍。在锁定的 test500（1,500 场叫牌 + 1,500 个加倍角色）全部 4 项评测刷新历史新高：快速加倍 +1.022（净胜 v0 +0.474，t=+6.04），0.5s 搜索加倍 +1.009（净胜 v0 ADP 搜索 +0.196），快叫地主 +0.113（t=+1.91），0.5s 贝叶斯叫地主净胜 v0 +0.161（t=+1.77），三角色全胜。
-    </span>
-    <span class="lang-en">
-      <b><code>v2.4-bid-double-bayesian</code>:</b> Trained on 628.5k ResNet Classic games (1.85 MB fp16 total), combining exact Bayesian likelihood-weighted MC bidding with Dual-Teacher Student MC doubling. Sets all-time records across all 4 locked test500 modes (1,500 auctions + 1,500 doubling roles): fast doubling +1.022 (+0.474 vs v0, t=+6.04), 0.5s MC doubling +1.009 (+0.196 vs v0 ADP MC), fast bidding +0.113 (t=+1.91), and 0.5s Bayesian MC bidding +0.161 vs v0 (t=+1.77), winning all three roles.
-    </span>
-  </div>
+  <p class="lang-zh">
+    除了出牌变强，<code>v2.4</code> 还在 <strong>500 副独立留出牌</strong>（共 1,500 场叫牌与 1,500 个加倍座位）上全面升级了叫地主与 1×/2×/4× 加倍决策，地主、下家、上家三个角色全部获益：
+  </p>
+  <p class="lang-en">
+    Alongside stronger card play, <code>v2.4</code> upgraded Classic bidding and 1x/2x/4x doubling on <strong>500 unseen deals</strong> (1,500 auctions and 1,500 doubling seats), improving all three roles (Landlord, Down, and Up):
+  </p>
   <div class="table-wrap">
     <table class="lang-zh">
       <thead>
         <tr>
-          <th>模式（留出 test500）</th>
-          <th>加倍：新版 vs 对照</th>
-          <th>加倍净增益（vs 对照 / vs 不加倍）</th>
-          <th>三角色加倍分（地主 / 下家 / 上家）</th>
-          <th>叫地主增益 vs v0</th>
+          <th>决策场景</th>
+          <th>初版表现（v0.0）</th>
+          <th>新版表现（v2.4+）</th>
+          <th>每局平均净提升</th>
         </tr>
       </thead>
       <tbody>
         <tr>
-          <td><strong>快速模式</strong>（budget=0s）</td>
-          <td class="num"><strong>+1.022</strong> vs +0.548</td>
-          <td class="num"><strong>+0.474</strong> (t=+6.04) / +0.958 (t=+9.80)</td>
-          <td class="num">+1.748 / +1.202 / +0.990</td>
-          <td class="num"><strong>+0.113</strong> (t=+1.91)</td>
+          <td><strong>快速加倍</strong>（即时决策）</td>
+          <td class="num">+0.548</td>
+          <td class="num"><strong>+1.022</strong></td>
+          <td><strong style="color:var(--good)">+0.474</strong>（地主与两农民全面提升）</td>
         </tr>
         <tr>
-          <td><strong>搜索模式</strong>（budget=0.5s）</td>
-          <td class="num"><strong>+1.009</strong> vs +0.922<br><small style='color:var(--muted)'>对照为 Student-MC off（+0.922）；较 v0 ADP MC（+0.813）净胜 +0.196</small></td>
-          <td class="num"><strong>+0.087</strong> (t=+1.91) / +0.945 (t=+9.79)</td>
-          <td class="num">+1.684 / +1.204 / +0.980</td>
-          <td class="num"><strong>+0.161</strong> (t=+1.77)</td>
+          <td><strong>搜索加倍</strong>（思考 0.5 秒）</td>
+          <td class="num">+0.813</td>
+          <td class="num"><strong>+1.009</strong></td>
+          <td><strong style="color:var(--good)">+0.196</strong>（双老师学生网络替代旧模拟）</td>
+        </tr>
+        <tr>
+          <td><strong>快速叫地主</strong>（即时决策）</td>
+          <td class="num">+0.000</td>
+          <td class="num"><strong>+0.113</strong></td>
+          <td><strong style="color:var(--good)">+0.113</strong>（更懂底牌、炸弹与春天潜力）</td>
+        </tr>
+        <tr>
+          <td><strong>搜索叫地主</strong>（思考 0.5 秒）</td>
+          <td class="num">-0.068</td>
+          <td class="num"><strong>+0.093</strong></td>
+          <td><strong style="color:var(--good)">+0.161</strong>（贝叶斯反推对手牌力，减少盲抢）</td>
         </tr>
       </tbody>
     </table>
     <table class="lang-en">
       <thead>
         <tr>
-          <th>Mode (Locked test500)</th>
-          <th>Doubling: New vs Baseline</th>
-          <th>Doubling Gain (vs Base / vs 1x)</th>
-          <th>Role Table ADP (LL / Down / Up)</th>
-          <th>Bidding Delta vs v0</th>
+          <th>Decision Mode</th>
+          <th>Initial Engine (v0.0)</th>
+          <th>Upgraded Engine (v2.4+)</th>
+          <th>Net Gain (Unit ADP)</th>
         </tr>
       </thead>
       <tbody>
         <tr>
-          <td><strong>Fast Mode</strong> (budget=0s)</td>
-          <td class="num"><strong>+1.022</strong> vs +0.548</td>
-          <td class="num"><strong>+0.474</strong> (t=+6.04) / +0.958 (t=+9.80)</td>
-          <td class="num">+1.748 / +1.202 / +0.990</td>
-          <td class="num"><strong>+0.113</strong> (t=+1.91)</td>
+          <td><strong>Fast Doubling</strong> (instant)</td>
+          <td class="num">+0.548</td>
+          <td class="num"><strong>+1.022</strong></td>
+          <td><strong style="color:var(--good)">+0.474</strong> (all three roles improved)</td>
         </tr>
         <tr>
-          <td><strong>MC Search</strong> (budget=0.5s)</td>
-          <td class="num"><strong>+1.009</strong> vs +0.922<br><small style='color:var(--muted)'>base = Student-MC off (+0.922); +0.196 vs v0 ADP MC (+0.813)</small></td>
-          <td class="num"><strong>+0.087</strong> (t=+1.91) / +0.945 (t=+9.79)</td>
-          <td class="num">+1.684 / +1.204 / +0.980</td>
-          <td class="num"><strong>+0.161</strong> (t=+1.77)</td>
+          <td><strong>Search Doubling</strong> (0.5s search)</td>
+          <td class="num">+0.813</td>
+          <td class="num"><strong>+1.009</strong></td>
+          <td><strong style="color:var(--good)">+0.196</strong> (Dual-Teacher rollouts replace legacy ADP)</td>
+        </tr>
+        <tr>
+          <td><strong>Fast Bidding</strong> (instant)</td>
+          <td class="num">+0.000</td>
+          <td class="num"><strong>+0.113</strong></td>
+          <td><strong style="color:var(--good)">+0.113</strong> (captures bombs, spring &amp; bottom-card synergy)</td>
+        </tr>
+        <tr>
+          <td><strong>Bayesian Search Bidding</strong> (0.5s)</td>
+          <td class="num">-0.068</td>
+          <td class="num"><strong>+0.093</strong></td>
+          <td><strong style="color:var(--good)">+0.161</strong> (opponent auction likelihood curbs over-robbing)</td>
         </tr>
       </tbody>
     </table>
   </div>
 
+  <!-- Clean 4-Column Human-Friendly Version Table -->
   <h3>
-    <span class="lang-zh">版本迭代记录（含未采纳探索）</span>
-    <span class="lang-en">Version Ledger (Including Rejected Explorations)</span>
+    <span class="lang-zh">版本演进总览（每一步解决了什么问题）</span>
+    <span class="lang-en">Version Evolution Overview (What Each Milestone Solved)</span>
   </h3>
   <div class="table-wrap">
     <table class="lang-zh">
       <thead>
         <tr>
-          <th>版本 / Tag</th>
-          <th>状态</th>
-          <th>核心改动与结论</th>
-          <th>dev100 vs ResNet</th>
-          <th>直面 v0.0</th>
-          <th>残局 100 题</th>
-          <th>留出 test200</th>
+          <th style="min-width:155px">版本阶段</th>
+          <th>当时的痛点</th>
+          <th>核心改进</th>
+          <th style="min-width:185px">实测提升</th>
         </tr>
       </thead>
-      <tbody><tr><td><code>v0.0</code><br><small style='color:var(--muted)'>v0.0-baseline</small></td><td><span class="pill accent">基线</span></td><td><strong>冻结基线（v0.0）：原版混合 PIMC + C++17 残局求解</strong><br><span style='color:var(--muted);font-size:0.84rem'>原始算法（commit 63b12a6）的大样本对称基线。单核 1.0s 预算下，dev100 对战原版 ResNet 为 +0.035 ± 0.055 Unit ADP（胜率 49.0%，2W/94D/4L），留出集 test200 为 -0.005 ± 0.034，残局 100 题为 +0.015 ± 0.076。大样本测试暴露出中盘推翻率偏低（4.8%）以及残局求解达到 24 个世界上限即提前停止（平均仅用 118ms）的瓶颈，成为后续迭代的零退化基准。</span></td><td class='num'><strong>+0.035</strong> (49.0%, t=+0.64)</td><td class='num'>0.000 (ref)</td><td class='num'>+0.015 (49.0%)</td><td class='num'><strong>-0.005</strong> (49.5%)</td></tr><tr><td><code>v1.0</code><br><small style='color:var(--muted)'>v1.0-belief-net</small></td><td><span class="pill good">采纳</span></td><td><strong>神经网络猜牌（v1.0）：BeliefNetV1 + 精确动态规划采样</strong><br><span style='color:var(--muted);font-size:0.84rem'>基于 14.4 万局混池自博弈数据在 V100 上训练轻量级神经网络猜牌模型（1.80 MB，单次 CPU 推理仅 0.43 ms），配合 100% 满足硬约束（底牌锁定与张数守恒）且有效样本率 100% 的精确动态规划（Exact-DP）采样替代原版手工规则与重采样（离线验证集相对均匀先验净增 +2.104 bits/步，大小王猜中率 63.6%/62.8%）。端到端评测全面跃升：dev100 对原版 ResNet 达 +0.145 ± 0.064（t=+2.26，胜率 51.0%，3W/96D/1L），直面 v0.0 胜出 +0.130（t=+2.15，5W/94D/1L），留出集 test200（400 局）达 +0.138 ± 0.038（t=+3.59，p&lt;0.0005，胜率 53.8%，17W/181D/2L）。消融对比中 Exact-DP 在胜率（51.0% vs 50.0%）、副牌败局（1L vs 4L）和吞吐（47.3 vs 43.5 世界）上均优于 SIR 重采样。</span></td><td class='num'><strong>+0.145</strong> (51.0%, t=+2.26)</td><td class='num'><strong>+0.130</strong> (52.0%)</td><td class='num'>+0.015 (50.5%)</td><td class='num'><strong>+0.138</strong> (53.8%)</td></tr><tr><td><code>v1.1-ar</code><br><small style='color:var(--muted)'>pruned</small></td><td><span class="pill warn">回退</span></td><td><strong>自回归猜牌初版（BeliefNetAR，143 万混池样本）— 未采纳</strong><br><span style='color:var(--muted);font-size:0.84rem'>首次尝试按点数逐级自回归采样（2.24 MB）。离线验证集略优于 v1.0（+2.209 bits/步），残局 100 题升至 +0.095（3W/0L），但在全盘 dev100（+0.075）和直面 v0.0（-0.030）上均落后于 v1.0（+0.145 / +0.130），因此不合入主线。教训：仅换自回归头但缺少高水平对局数据与局势紧迫度特征时，中盘泛化不足。</span></td><td class='num'><strong>+0.075</strong> (51.0%, t=+1.37)</td><td class='num'><strong>-0.030</strong> (49.5%)</td><td class='num'>+0.095 (51.5%)</td><td class='num'><strong>+0.098</strong> (52.2%)</td></tr><tr><td><code>v2.0</code><br><small style='color:var(--muted)'>v2.0-bid-double-net</small></td><td><span class="pill good">采纳</span></td><td><strong>经典模式叫牌与加倍网络（v2.0）：Bid17Net + Double20Net</strong><br><span style='color:var(--muted);font-size:0.84rem'>基于 46.4 万局 ResNet 经典模式自博弈数据（含精确炸弹、春天/反春天与加倍终局分）训练轻量级 Bid17Net（431 KB）与 Double20Net（439 KB，共 870 KB fp16），在 dev200 与独立验证集上零泄漏校准阈值。留出 test500（1,500 场叫牌 + 1,500 个加倍角色）结果：快速模式加倍 +0.972 vs v0 +0.548（净胜 +0.424 ± 0.078，t=+5.47），快叫地主 +0.075（t=+1.40）；0.5s 蒙特卡洛搜索加倍 +0.970 vs v0 +0.811（净胜 +0.159 ± 0.041，t=+3.86，地主/下家/上家全胜）。出牌搜索沿用 v1.0 全部增益。</span></td><td class='num'><strong>+0.145</strong> (51.0%, t=+2.26)<br><small style='color:var(--muted)'>出牌沿用上版</small></td><td class='num'><strong>+0.130</strong> (52.0%)</td><td class='num'>+0.015 (50.5%)</td><td class='num'><strong>+0.138</strong> (53.8%)</td></tr><tr><td><code>v2.1-dp</code><br><small style='color:var(--muted)'>pruned</small></td><td><span class="pill warn">回退</span></td><td><strong>大规模高水平数据 Exact-DP 猜牌（BeliefNetV2DP，564 万样本）— 未采纳</strong><br><span style='color:var(--muted);font-size:0.84rem'>在相同 564 万高水平对局样本上用独立边际 + 精确动态规划采样对照自回归联合建模。dev100 达 +0.165（3W/0L），残局 +0.060，但 test200（+0.095，12W/2L）、直面 v0.0（-0.015）和离线对数似然（落后 0.409 nats）全面落后于同数据的自回归版本 BeliefNetARV2，故淘汰此分支。</span></td><td class='num'><strong>+0.165</strong> (51.5%, t=+3.00)</td><td class='num'><strong>-0.015</strong> (49.5%)</td><td class='num'>+0.060 (50.5%)</td><td class='num'><strong>+0.095</strong> (52.5%)</td></tr><tr><td><code>v2.1</code><br><small style='color:var(--muted)'>v2.1-belief-ar</small></td><td><span class="pill good">采纳</span></td><td><strong>自回归联合猜牌升级（v2.1）：BeliefNetARV2 + 564 万高水平样本</strong><br><span style='color:var(--muted);font-size:0.84rem'>将猜牌网络升级为带点数 1D ResNet 与局势紧迫度特征的自回归联合采样模型（2.52 MB fp16），并在 564 万混池 + 高水平 ResNet 零稀释自博弈样本上训练。双域离线评测全面占优（高水平验证集达 +3.750 bits/步，过单牌后猜大小王准确率 74.3% / 73.1%）。端到端对战原版 ResNet 在全部 400 副牌上实现零 0-2 败局（18W / 382D / 0L）：dev100 跃升至 +0.180 ± 0.057（t=+3.18，3W/0L），残局 100 题提升 4.3× 至 +0.065（2W/0L），留出 test200 达 +0.113 ± 0.031（t=+3.61，13W/0L），直面 v0.0 为 +0.105（5W/3L）。</span></td><td class='num'><strong>+0.180</strong> (51.5%, t=+3.18)</td><td class='num'><strong>+0.105</strong> (51.0%)</td><td class='num'>+0.065 (51.0%)</td><td class='num'><strong>+0.113</strong> (53.2%)</td></tr><tr><td><code>v2.2-stu</code><br><small style='color:var(--muted)'>pruned</small></td><td><span class="pill warn">回退</span></td><td><strong>纯 ResNet 蒸馏推演学生网络（v2.2_mix）— 未采纳</strong><br><span style='color:var(--muted);font-size:0.84rem'>纯以 DouZero_ResNet 为老师蒸馏的快速推演网络（4.64 ms/局，比 FastAdp 快 1.94×，独立对战原版 ResNet 达 50.0% 胜率），但接入全盘搜索后 test200（+0.090）与直面 v0.0（+0.040）不及主线。根因诊断：老师 ResNet 优化的是胜率（WP）而非经典炸弹翻倍分（ADP），导致独立对战 ADP 赢胜率（53.8%）却输 ADP（-0.008），直接催生了双老师 Classic-ADP 蒸馏方案。</span></td><td class='num'><strong>+0.135</strong> (51.5%, t=+3.09)</td><td class='num'><strong>+0.040</strong> (50.5%)</td><td class='num'>—</td><td class='num'><strong>+0.090</strong> (52.0%)</td></tr><tr><td><code>v2.2</code><br><small style='color:var(--muted)'>v2.2-dual-student-sft</small></td><td><span class="pill good">采纳</span></td><td><strong>双老师推演学生 + 地主残局 SFT（v2.2）：留出 test200 新高 17W/0L</strong><br><span style='color:var(--muted);font-size:0.84rem'>两项正交神经网络升级叠加合入：(1) 双老师 Classic-ADP 推演学生（6.2 MB fp16，融合 ResNet 胜率与 DouZero-ADP 炸弹感知，4.66 ms/局比 FastAdp 快 2.03×，独立对战 ADP 双赢 55.8% 胜率与 +0.108 Classic ADP），将 PIMC 推演吞吐提升至 57–60 世界/秒；(2) 地主精确残局 SFT 主网络（weights/resnet_sft/landlord.ckpt，5.76 万局 C++ 精确残局监督微调，0 额外延迟且原版 weights/resnet/ 永不改动）。600 局直面 v2.1 净胜 15W/278D/7L（+0.033 ADP，地主与农民双赢）；留出 test200 创历史新高 +0.133 ± 0.028（t=+4.77，p&lt;2e-6，54.3% 胜率，17W/183D/0L 零败局！）；全部 400 副牌对战原版 ResNet 达 27W/372D/1L。</span></td><td class='num'><strong>+0.170</strong> (53.5%, t=+2.33)</td><td class='num'><strong>+0.075</strong> (52.0%)</td><td class='num'>+0.060 (51.0%)</td><td class='num'><strong>+0.133</strong> (54.2%)</td></tr><tr><td><code>v2.3</code><br><small style='color:var(--muted)'>v2.3-search-v2</small></td><td><span class="pill good">采纳</span></td><td><strong>C++ 残局 11.2× 加速 + 零拷贝 ResNet + 地主精确残局叶节点 PIMC（v2.3）</strong><br><span style='color:var(--muted);font-size:0.84rem'>零额外模型体积，纯搜索与底层引擎四大升级：(1) C++ 残局求解器 v2（分阵营炸弹精确剪枝 + 离散零窗口 MTD 阶梯 + 历史/杀手走法排序 + 线程局部代际置换表），残局提速 11.2×（100/100 求解零误差），并修复了原有四连飞机带三/四单张的合法走法崩溃 bug；(2) Zero-Copy 单次 GEMM FastResnet 消除每层 im2col 拷贝（提速 1.12×–1.18×）；(3) 座位非对称 PIMC：地主（1v2 无队友透视）在中盘推演末端（≤16 张且最小手牌 ≤5）调用 C++ 精确残局叶节点并聚焦 Top-4 候选与安全 CRN 剪枝，农民保持纯神经混合推演避免双明牌透视。全基准创新高：留出 test200 跃升至 +0.168 ± 0.036（t=+4.67，p&lt;3e-6，54.0% 胜率，17W/182D/1L，地主与农民双升），dev100 达历史新高 +0.240 ± 0.089（t=+2.70，9W/2L，农民 +1.000），直面 v0.0 升至 +0.135，PIMC 吞吐达 74 世界/秒（+29%），残局耗时压缩 2.5–3.7×（32–88 ms）。（同期淘汰了宽松非对称门禁 z=1.15/1.50 与直接夺胜截断，前者 600 局直面退化 -0.062，后者错失经典模式炸弹翻倍分。）</span></td><td class='num'><strong>+0.240</strong> (53.5%, t=+2.70)</td><td class='num'><strong>+0.135</strong> (51.5%)</td><td class='num'>+0.060 (51.0%)</td><td class='num'><strong>+0.168</strong> (54.0%)</td></tr><tr><td><code>v2.4</code><br><small style='color:var(--muted)'>v2.4-bid-double-bayesian</small></td><td><span class="pill good">采纳</span></td><td><strong>贝叶斯蒙特卡洛叫牌与双老师学生加倍（v2.4）：test500 全 4 项新高</strong><br><span style='color:var(--muted);font-size:0.84rem'>基于 62.85 万局 ResNet 经典模式数据（+40% 数据量，1.85 MB fp16）升级 Bid17Net / Double20Net v3.3，并引入两项搜索机制：(1) 精确贝叶斯叫牌似然加权蒙特卡洛（按 Bid17Net 预测概率对最多 512 个平行世界做重要性加权，消除 v2.0 过度抢地主）；(2) 在 0.5s 加倍搜索中用双老师推演学生替换慢速 DouZero-ADP（结合 Double20Net 先验）。留出 test500 全部 4 项创历史新高：快叫地主 +0.113（t=+1.91，较 v2.0 +51%），0.5s 贝叶斯叫地主 +0.093 vs v0 -0.068（净胜 +0.161，t=+1.77），快速加倍 +1.022 vs v0 +0.548（净胜 +0.474，t=+6.04），0.5s 搜索加倍 +1.009（胜原版 ADP 搜索 +0.196，即使在学生加倍基线上仍净胜 +0.087，三角色全胜）。出牌搜索完整保留 v2.3 全部增益。（同期淘汰 11.2 万条残局过度微调的 sft44c：600 局直面 v2.2 退化 -0.060，保留 sft43a。）</span></td><td class='num'><strong>+0.240</strong> (53.5%, t=+2.70)<br><small style='color:var(--muted)'>出牌沿用上版</small></td><td class='num'><strong>+0.135</strong> (51.5%)</td><td class='num'>+0.060 (51.0%)</td><td class='num'><strong>+0.168</strong> (54.0%)</td></tr><tr><td><code>v2.5</code><br><small style='color:var(--muted)'>v2.5-belief-transformer</small></td><td><span class="pill good">采纳</span></td><td><strong>双轴注意力猜牌 Transformer（v2.5）：1.94 MB 更轻量，+4.064 bits/步，test200 与直面 v0 双破纪录</strong><br><span style='color:var(--muted);font-size:0.84rem'>以双轴注意力 Transformer（32×32 历史时序自注意力 + 2 层 15×32 点数-历史交叉注意力 / 15×15 点数自注意力 + 高牌优先自回归 GRU）替换 v2.1 猜牌网络，权重反而压缩 23%（2.64 MB → 2.03 MB fp16，1.32 ms 单核编码）。高水平 ResNet 离线验证集突破 +4.064 bits/步（过单牌后猜大王 75.4% / 小王 74.3%），混池达 +3.237 bits/步。叠加在 v2.4 主线上全面刷新纪录：留出 test200 创历史新高 +0.173 ± 0.038（t=+4.49，p&lt;7e-6，54.5% 胜率，21W/176D/3L，地主胜率升至 48.5%），直面 v0.0 飙升至历史新高 +0.305 ± 0.081（t=+3.75，56.0% 胜率，12W/88D/0L 零败局！），dev100 达 +0.195（t=+3.55，54.0% 胜率，8W/92D/0L 零败局），残局 100 题升至 +0.065（2W/0L，平均 48 ms）。（同期淘汰未加交叉注意力的 ARV3、更重的 ARV4，并将 2-level 分层采样保留为可选开关。）</span></td><td class='num'><strong>+0.195</strong> (54.0%, t=+3.54)</td><td class='num'><strong>+0.305</strong> (56.0%)</td><td class='num'>+0.065 (51.0%)</td><td class='num'><strong>+0.172</strong> (54.5%)</td></tr><tr><td><code>v2.6</code><br><small style='color:var(--muted)'>v2.6-search-v3</small></td><td><span class="pill good">采纳</span></td><td><strong>Search v3（v2.6）：共享状态 ResNet + 高分支 Top-8 预筛 + 48 世界分层残局共识 + 批量 C++ 残局叶节点</strong><br><span style='color:var(--muted);font-size:0.84rem'>零额外模型体积，五项系统与搜索升级叠加：(1) 新增零拷贝批量 C++ 残局求解接口 solve_endgame_value_batch_c 并修复了 v2.3–v2.5 中静默跳过地主残局叶节点的 ImportError bug；(2) 位级精确 SharedFastResnet（共享状态 conv1 + 折叠预排 linear1，提速 1.09×）；(3) 高分支 Top-8 预筛（ply 1..2 在合法走法 ≤8 时 100% 精确 FastResnet，仅在 &gt;8 步高分支领出时先用学生网络筛 Top-8），推动 PIMC 吞吐大涨 42%（69.5 → 98.8 世界/秒）；(4) 残局单批 48 世界 2-level 分层共识采样（早停于 24 世界）与双阵营安全 CRN 剪枝。600 局直面 v2.5 净胜 +0.042 ± 0.023（t=+1.81，14W/280D/6L，1,200 局复现 t=+2.67，为给 v2.5 4× 思考时间增益的 2.4 倍！）；留出 test200 再破双纪录 +0.190 ± 0.041（t=+4.62，54.8% 胜率，22W/175D/3L，地主与农民双升）；dev100 创历史新高 +0.325（6W/0L，农民 +1.020）；直面 v0.0 为 +0.200（6W/0L）。</span></td><td class='num'><strong>+0.325</strong> (53.0%, t=+2.96)</td><td class='num'><strong>+0.200</strong> (53.0%)</td><td class='num'>+0.065 (51.0%)</td><td class='num'><strong>+0.190</strong> (54.8%)</td></tr><tr><td><code>v2.7</code><br><small style='color:var(--muted)'>v2.7-student-6m-adp</small></td><td><span class="pill good">采纳</span></td><td><strong>594 万样本双老师经典炸弹推演学生（v2.7）：留出 test200 飙至 +0.218（23W/0L），地主首破 50% 胜率</strong><br><span style='color:var(--muted);font-size:0.84rem'>零代码改动、零额外体积（精确维持 6.2 MB fp16 与 4.69 ms/局吞吐）的两阶段推演学生权重升级：(1) 规模翻倍至 594 万步自博弈样本（含 19 万局 sft43a 对局），三座位离线遗憾全线降低 17%–19%；(2) 4 轮经典模式炸弹翻倍分重校准（w_adp=0.32, bomb_w=0.65），与 v2.6 的高分支 Top-8 预筛产生强烈协同。全线创造历史纪录：留出 test200（400 局）飙升至 +0.218 ± 0.038（t=+5.68，p&lt;2e-8，胜率 55.8%，23W/177D/0L 零败局！），地主历史首次突破 50% 胜率（51.5%）且转正（+0.005 ADP）；600 局直面 v2.6 净胜 +0.035（19W/269D/12L，地主与农民双赢）；全部 400 副牌对战原版 ResNet（test200 + dev100 + endgame100）达 29W/371D/0L 零败局，直面 v0.0 同样 4W/96D/0L 零败局。</span></td><td class='num'><strong>+0.255</strong> (52.0%, t=+3.95)</td><td class='num'><strong>+0.150</strong> (52.0%)</td><td class='num'>+0.065 (51.0%)</td><td class='num'><strong>+0.217</strong> (55.8%)</td></tr><tr><td><code>v2.8</code><br><small style='color:var(--muted)'>v2.8-search-v4</small></td><td><span class="pill good">采纳</span></td><td><strong>Search v4（v2.8）：6.7× C++ 零拷贝学生编码器 + 3 阶段 CRN 剪枝 + 96 世界自适应残局 + 认知偏差下界</strong><br><span style='color:var(--muted);font-size:0.84rem'>零额外模型体积，五项系统与统计决策升级：(1) 6.7× 位级精确 C++ 零拷贝推演学生编码器（encode_student_state_c / encode_student_actions_c，0.581 ms → 0.086 ms）+ FastRolloutStudent v2，将 PIMC 吞吐再推高 28% 至 124.8 世界/秒（达到 v0.0 的 3.0 倍！）；(2) 3 阶段渐进式 CRN 剪枝（16/24/48 世界聚焦前二竞争者）；(3) 自适应 96 世界分层残局（常规局 24–48 世界早停，仅对极接近局面扩至 96 世界，均值仅 89.7 ms）；(4) 认知推演偏差下界（0.045 单位方差底板，防止高吞吐下放大微小学生策略偏差）。在 1,200 局双随机种子直面 v2.7 对战中双种子全胜（+0.036，24W/13L，含 Wave 36 共 1,800 局达 +0.042，t=+2.03，p=0.021，43W/22L）；留出 test200 达 +0.203 ± 0.039（t=+5.26，54.8% 胜率，22W/3L，农民 +0.455）；直面 v0.0 升至 +0.185（53.0% 胜率，7W/1L）；残局 100 题提速至 35.3 ms。</span></td><td class='num'><strong>+0.140</strong> (52.5%, t=+1.34)</td><td class='num'><strong>+0.185</strong> (53.0%)</td><td class='num'>+0.065 (51.0%)</td><td class='num'><strong>+0.203</strong> (54.8%)</td></tr></tbody>
+      <tbody><tr><td><code>v0.0</code> <span class="pill accent">起点</span><br><strong>初版基线</strong></td><td>大样本实测下几乎打平原版直觉模型；手工猜牌偏差大，且残局算到 24 个世界就提前停表。</td><td>冻结原始搜索架构作为零退化起点，建立公平对称的独立留出测试集。</td><td><strong>400 局留出测试 -0.005（胜率 49.5%），每秒推演 42 个世界</strong></td></tr><tr><td><code>v1.0</code> <span class="pill good">已采纳</span><br><strong>神经网络猜牌</strong></td><td>手工规则只能捕捉明显大牌“不要”，无法从完整出牌节奏里推理对手隐蔽牌型。</td><td>用 14.4 万局自博弈训练轻量级猜牌网络（1.8 MB，0.4 ms），改用精确动态规划采样，100% 满足底牌与张数硬约束。</td><td><strong>留出测试跃升至 +0.138（胜率 53.8%），直接击败 v0.0（+0.130）</strong></td></tr><tr><td><code>v2.0</code> <span class="pill purple">叫牌与加倍</span><br><strong>经典叫牌与加倍</strong></td><td>旧版起手评估网络只看粗略胜率，不懂经典模式的连抢地主、炸弹翻倍、春天与 1×/2×/4× 加倍。</td><td>基于 46 万局经典模式终局分，训练轻量级 17 张叫牌网络与 20 张加倍网络（合计不到 1 MB）。</td><td><strong>快速加倍净增 +0.424，思考加倍净增 +0.159（出牌通道沿用 v1.0）</strong></td></tr><tr><td><code>v2.1</code> <span class="pill good">已采纳</span><br><strong>自回归联合猜牌</strong></td><td>各点数独立预测难以表达“对手有连牌或炸弹”的牌型关联。</td><td>在 564 万高水平对局样本上训练带点数卷积与紧迫度特征的自回归猜牌模型。</td><td><strong>残局表现提升 4.3 倍，400 副牌对战原版零双败局</strong></td></tr><tr><td><code>v2.2</code> <span class="pill good">已采纳</span><br><strong>双老师推演学生 + 地主残局微调</strong></td><td>中盘推演后半段依赖较弱的旧版快速网络，既慢又容易下臭棋带偏搜索结论。</td><td>同时向 ResNet（学赢牌）与经典终局分（学炸弹翻倍）蒸馏轻量学生网络，并对地主主网络做精确残局微调。</td><td><strong>留出测试 +0.133（胜率 54.3%，17 胜 0 负），吞吐升至 58 世界/秒</strong></td></tr><tr><td><code>v2.3</code> <span class="pill good">已采纳</span><br><strong>C++ 残局提速 11× 与角色区分搜索</strong></td><td>残局算杀偏慢，且把明牌残局直接塞进农民推演会导致两农民“互相透视”失真。</td><td>重写 C++17 残局核心提速 11 倍；仅在地主推演末端接入精确残局，农民保持纯神经推演；优化矩阵前向消除拷贝。</td><td><strong>留出测试跳升至 +0.168，残局耗时缩短 3 倍，吞吐达 74 世界/秒</strong></td></tr><tr><td><code>v2.4</code> <span class="pill purple">叫牌与加倍</span><br><strong>贝叶斯搜索叫牌与学生加倍</strong></td><td>思考叫地主时未按对手叫牌行为修正概率，容易过度抢地主；思考加倍仍用慢速旧网络。</td><td>把训练数据扩至 62.9 万局，加入贝叶斯似然加权叫牌模拟，并用双老师学生网络接管思考加倍。</td><td><strong>500 副牌叫/加倍 4 项全破纪录，快速加倍达 +1.022（出牌沿用 v2.3）</strong></td></tr><tr><td><code>v2.5</code> <span class="pill good">已采纳</span><br><strong>双轴注意力 Transformer 猜牌</strong></td><td>普通卷积结构难以同时长距离关联“历史出牌时序”和“15 个点数之间的制约关系”。</td><td>改用双轴注意力 Transformer（历史自注意力 + 点数交叉注意力）与高牌优先采样，体积反而缩小 23% 至 2.0 MB。</td><td><strong>留出测试升至 +0.173，直面 v0.0 飙至 +0.305（12 胜 0 负）</strong></td></tr><tr><td><code>v2.6</code> <span class="pill good">已采纳</span><br><strong>高分支预筛与分层残局共识</strong></td><td>手牌多、合法走法超过 8 种时，用大网络逐一评估浪费了大量 1 秒思考预算。</td><td>高分支局面先由学生网络初筛前 8 步，叠加共享状态加速、批量 C++ 残局求解与 48 世界分层早停。</td><td><strong>留出测试破纪录 +0.190，吞吐大涨 42% 至 99 世界/秒</strong></td></tr><tr><td><code>v2.7</code> <span class="pill good">已采纳</span><br><strong>600 万步升级推演学生网络</strong></td><td>推演学生网络数据规模有限，且引入高分支预筛后对学生网络选牌质量更敏感。</td><td>在不增加任何体积和延迟的前提下，把训练数据翻倍至 594 万步并做两阶段经典炸弹分重校准。</td><td><strong>留出测试飙至 +0.218（胜率 55.8%，23 胜 0 负），地主首次突破 50% 胜率</strong></td></tr><tr><td><code>v2.8</code> <span class="pill good">已采纳</span><br><strong>C++ 零拷贝编码与偏差保护地板</strong></td><td>推演特征拼接仍占大量 CPU 时间，且吞吐翻倍后容易把学生网络的微小偏差当成“铁证”。</td><td>用位级一致的 C++ 零拷贝编码把推演提速 28%，引入三阶段淘汰、96 世界极近残局加量与偏差保护地板。</td><td><strong>吞吐达 125 世界/秒（初版 3 倍），1,200 局直面双种子击败 v2.7</strong></td></tr><tr><td><code>v2.9</code> <span class="pill good">已采纳</span><br><strong>残局双重验证（防“透视”误判）</strong></td><td>精确残局算杀默认三家牌全明，农民有时会据此走出“只有透视才成立”的妙手，现实里反而吃亏。</td><td>在两者意见分歧的少数残局里，用约 0.2 秒的不完全信息推演复核：农民否决“透视妙手”，地主则需两种算法一致才改招。</td><td><strong>3,000 局直面 v2.8 五战全胜；400 局留出测试 +0.205（胜率 55.5%）</strong></td></tr><tr><td><code>v2.10</code> <span class="pill good">当前最强</span><br><strong>更深的双轴 Transformer 猜牌（最终版）</strong></td><td>猜牌网络仍有提升空间：对手过牌后猜中大小王的准确率只有七成左右，且训练数据混有较多低水平对局。</td><td>加深网络并用约 1,000 万步纯高水平对局分两阶段训练（仅 2.5 MB，耗时与上版持平）。</td><td><strong>最终版：两个随机种子平均 +0.191（胜率 54.9%）；单项升级在 1,200 局直面 v2.8 净胜 +0.061</strong></td></tr></tbody>
     </table>
     <table class="lang-en">
       <thead>
         <tr>
-          <th>Version / Tag</th>
-          <th>Status</th>
-          <th>Core Change &amp; Takeaway</th>
-          <th>dev100 vs ResNet</th>
-          <th>H2H vs v0.0</th>
-          <th>Endgame-100</th>
-          <th>Held-Out test200</th>
+          <th style="min-width:165px">Stage</th>
+          <th>Bottleneck</th>
+          <th>Key Upgrade</th>
+          <th style="min-width:195px">Measured Gain</th>
         </tr>
       </thead>
-      <tbody><tr><td><code>v0.0</code><br><small style='color:var(--muted)'>v0.0-baseline</small></td><td><span class="pill accent">Baseline</span></td><td><strong>Frozen Baseline (v0.0): Hybrid PIMC + C++17 Exact Endgame</strong><br><span style='color:var(--muted);font-size:0.84rem'>Large-sample symmetric baseline of the frozen original algorithm (commit 63b12a6). At 1.0s/move single-core, dev100 vs Raw ResNet scores +0.035 ± 0.055 Unit ADP (49.0% WP, 2W/94D/4L), held-out test200 scores -0.005 ± 0.034, and Endgame-100 scores +0.015 ± 0.076. Large-sample evaluation exposes a low 4.8% override rate in PIMC and an early 24-world cap in endgame solving (118ms mean out of 500ms budget), establishing the zero-regression baseline.</span></td><td class='num'><strong>+0.035</strong> (49.0%, t=+0.64)</td><td class='num'>0.000 (ref)</td><td class='num'>+0.015 (49.0%)</td><td class='num'><strong>-0.005</strong> (49.5%)</td></tr><tr><td><code>v1.0</code><br><small style='color:var(--muted)'>v1.0-belief-net</small></td><td><span class="pill good">Accepted</span></td><td><strong>Neural Belief Network (v1.0): BeliefNetV1 + Exact Constrained DP Sampler</strong><br><span style='color:var(--muted);font-size:0.84rem'>Trained a compact Neural Belief Network (1.80 MB fp16, 0.43 ms single-thread CPU) on 144k mixed-pool self-play games, paired with an Exact Constrained Dynamic Programming (Exact-DP) sampler enforcing 100% hard card/bottom-card constraints at 100% ESS (+2.104 bits/state over uniform; Red/Black Joker accuracy 63.6%/62.8%). End-to-end 1.0s search improves significantly across all suites: dev100 vs Raw ResNet +0.145 ± 0.064 (t=+2.26, 51.0% WP, 3W/96D/1L), H2H vs v0.0 +0.130 (t=+2.15, 5W/94D/1L), Endgame-100 50.5% WP (2W/1L), and locked test200 (400 games) +0.138 ± 0.038 (t=+3.59, p&lt;0.0005, 53.8% WP, 17W/181D/2L). Exact-DP outperformed SIR resampling on WP (51.0% vs 50.0%), deal losses (1L vs 4L), and PIMC worlds (47.3 vs 43.5).</span></td><td class='num'><strong>+0.145</strong> (51.0%, t=+2.26)</td><td class='num'><strong>+0.130</strong> (52.0%)</td><td class='num'>+0.015 (50.5%)</td><td class='num'><strong>+0.138</strong> (53.8%)</td></tr><tr><td><code>v1.1-ar</code><br><small style='color:var(--muted)'>pruned</small></td><td><span class="pill warn">Rejected</span></td><td><strong>Autoregressive Belief v1.1 (BeliefNetAR, 1.43M mixed states) — Rejected</strong><br><span style='color:var(--muted);font-size:0.84rem'>First rank-by-rank autoregressive joint belief model (2.24 MB) on 1.43M mixed-pool states. Offline NLL improved (+2.209 bits) and Endgame-100 rose to +0.095 (3W/0L), but full-game dev100 (+0.075) and H2H vs v0 (-0.030) trailed v1.0 (+0.145 / +0.130). Rejected; motivated scaling to high-skill ResNet self-play and adding urgency + rank-convolution features.</span></td><td class='num'><strong>+0.075</strong> (51.0%, t=+1.37)</td><td class='num'><strong>-0.030</strong> (49.5%)</td><td class='num'>+0.095 (51.5%)</td><td class='num'><strong>+0.098</strong> (52.2%)</td></tr><tr><td><code>v2.0</code><br><small style='color:var(--muted)'>v2.0-bid-double-net</small></td><td><span class="pill good">Accepted</span></td><td><strong>Classic Bidding &amp; Doubling Nets (v2.0): Bid17Net + Double20Net</strong><br><span style='color:var(--muted);font-size:0.84rem'>Trained compact Bid17Net (431 KB) and Double20Net (439 KB; 870 KB fp16 total) on 464k ResNet Classic-mode games capturing exact bombs and Spring/Anti-Spring, calibrated with zero leakage on dev200. On locked test500 (1,500 auctions + 1,500 doubling roles): fast doubling hits +0.972 vs v0 +0.548 (+0.424 ± 0.078, t=+5.47), fast bidding +0.075 (t=+1.40), and 0.5s MC doubling +0.970 vs v0 +0.811 (+0.159 ± 0.041, t=+3.86), winning all 3 roles. Card-play search is unchanged from v1.0.</span></td><td class='num'><strong>+0.145</strong> (51.0%, t=+2.26)<br><small style='color:var(--muted)'>play unchanged</small></td><td class='num'><strong>+0.130</strong> (52.0%)</td><td class='num'>+0.015 (50.5%)</td><td class='num'><strong>+0.138</strong> (53.8%)</td></tr><tr><td><code>v2.1-dp</code><br><small style='color:var(--muted)'>pruned</small></td><td><span class="pill warn">Rejected</span></td><td><strong>Scaled Exact-DP Belief (BeliefNetV2DP, 5.64M states) — Rejected</strong><br><span style='color:var(--muted);font-size:0.84rem'>Control comparison on the same 5.64M mixed + high-skill ResNet states using independent marginals + Exact-DP. Reached +0.165 (3W/0L) on dev100 and +0.060 on Endgame-100, but lost to Autoregressive BeliefNetARV2 on every suite (test200 +0.095 vs +0.113, H2H vs v0 -0.015 vs +0.105, and -0.409 nats worse offline NLL).</span></td><td class='num'><strong>+0.165</strong> (51.5%, t=+3.00)</td><td class='num'><strong>-0.015</strong> (49.5%)</td><td class='num'>+0.060 (50.5%)</td><td class='num'><strong>+0.095</strong> (52.5%)</td></tr><tr><td><code>v2.1</code><br><small style='color:var(--muted)'>v2.1-belief-ar</small></td><td><span class="pill good">Accepted</span></td><td><strong>Autoregressive Joint Belief Upgrade (v2.1): BeliefNetARV2 on 5.64M High-Skill States</strong><br><span style='color:var(--muted);font-size:0.84rem'>Upgraded the belief module to Autoregressive Joint BeliefNetARV2 (2.52 MB fp16, rank-axis 1D ResNet + per-step urgency) trained on 5.64M mixed + high-skill ResNet states. Strictly Pareto-dominant offline across both domains (+3.750 bits/state on high-skill ResNet val; 74.3%/73.1% pass-on-single Joker accuracy). Achieved ZERO 0-2 deal losses across all 400 deals vs Raw ResNet (18W/382D/0L): dev100 jumps to +0.180 ± 0.057 (t=+3.18, 3W/0L), Endgame-100 rises 4.3× to +0.065 (2W/0L), locked test200 hits +0.113 ± 0.031 (t=+3.61, 13W/0L), and H2H vs v0 scores +0.105 (5W/3L).</span></td><td class='num'><strong>+0.180</strong> (51.5%, t=+3.18)</td><td class='num'><strong>+0.105</strong> (51.0%)</td><td class='num'>+0.065 (51.0%)</td><td class='num'><strong>+0.113</strong> (53.2%)</td></tr><tr><td><code>v2.2-stu</code><br><small style='color:var(--muted)'>pruned</small></td><td><span class="pill warn">Rejected</span></td><td><strong>Pure-ResNet Distilled Rollout Student (v2.2_mix) — Rejected</strong><br><span style='color:var(--muted);font-size:0.84rem'>Fast rollout student distilled solely from DouZero_ResNet (4.64 ms/game, 1.94× faster than FastAdp; 50.0% standalone WP vs ResNet), but lagged in full search (test200 +0.090, H2H vs v0 +0.040). Root-cause diagnosis: ResNet optimizes Win-Rate whereas Classic Dou Dizhu rewards bomb-multiplier ADP (beat ADP 53.8% WP standalone yet -0.008 ADP), directly motivating Dual-Teacher Classic-ADP distillation.</span></td><td class='num'><strong>+0.135</strong> (51.5%, t=+3.09)</td><td class='num'><strong>+0.040</strong> (50.5%)</td><td class='num'>—</td><td class='num'><strong>+0.090</strong> (52.0%)</td></tr><tr><td><code>v2.2</code><br><small style='color:var(--muted)'>v2.2-dual-student-sft</small></td><td><span class="pill good">Accepted</span></td><td><strong>Dual-Teacher Rollout Student + Landlord Endgame SFT (v2.2): Record test200 17W/0L</strong><br><span style='color:var(--muted);font-size:0.84rem'>Two additive neural upgrades combined: (1) Dual-Teacher Classic-ADP Rollout Student (6.2 MB fp16 blending ResNet WP + DouZero-ADP bomb awareness; 4.66 ms/game = 2.03× faster than FastAdp; beats ADP standalone on both 55.8% WP and +0.108 Classic ADP), lifting PIMC throughput to 57–60 worlds/s; (2) Landlord Exact-Endgame ResNet SFT (weights/resnet_sft/landlord.ckpt, trained on 57.6k C++ exact endgame states with zero extra latency and immutable weights/resnet/). Beats v2.1 directly in 600-game H2H (15W/278D/7L, +0.033 ADP, winning both roles) and sets a new all-time record on locked test200: +0.133 ± 0.028 (t=+4.77, p&lt;2e-6, 54.3% WP, 17W/183D/0L — zero deal losses!). Across all 400 deals vs orig ResNet: 27W/372D/1L.</span></td><td class='num'><strong>+0.170</strong> (53.5%, t=+2.33)</td><td class='num'><strong>+0.075</strong> (52.0%)</td><td class='num'>+0.060 (51.0%)</td><td class='num'><strong>+0.133</strong> (54.2%)</td></tr><tr><td><code>v2.3</code><br><small style='color:var(--muted)'>v2.3-search-v2</small></td><td><span class="pill good">Accepted</span></td><td><strong>11.2× C++ Endgame v2 + Zero-Copy 1MM FastResnet + Landlord Exact-Leaf PIMC (v2.3)</strong><br><span style='color:var(--muted);font-size:0.84rem'>Zero extra model bytes — four search &amp; engine upgrades: (1) C++ Endgame v2 (per-team bomb-owner exact bounds, discrete null-window MTD ladder, history/killer ordering, generation-tagged thread-local TT) achieving 11.2× speedup (100/100 solved, 0 mismatches) plus a fix for a pre-existing Airplane(L≥4) kicker crash; (2) Zero-Copy Single-GEMM FastResnet eliminating im2col copies (1.12×–1.18× faster); (3) Seat-asymmetric PIMC: Landlord (1v2, no partner telepathy) resolves late rollout tails (≤16 cards, min≤5) via exact C++ endgame leaves with focused Top-4 + 2.5σ CRN elimination, while Farmers keep telepathy-free hybrid_student rollouts. New all-time records: locked test200 jumps to +0.168 ± 0.036 (t=+4.67, p&lt;3e-6, 54.0% WP, 17W/182D/1L, improving both Landlord and Farmers), dev100 hits +0.240 ± 0.089 (t=+2.70, 9W/2L), H2H vs v0 climbs to +0.135, PIMC reaches 74 worlds/s (+29%), and endgame latency drops 2.5–3.7× (32–88 ms). (Pruned loose asymmetric guards z=1.15/1.50 and Win-in-1 shortcuts that lost -0.062 H2H or forfeited Classic bomb multipliers.)</span></td><td class='num'><strong>+0.240</strong> (53.5%, t=+2.70)</td><td class='num'><strong>+0.135</strong> (51.5%)</td><td class='num'>+0.060 (51.0%)</td><td class='num'><strong>+0.168</strong> (54.0%)</td></tr><tr><td><code>v2.4</code><br><small style='color:var(--muted)'>v2.4-bid-double-bayesian</small></td><td><span class="pill good">Accepted</span></td><td><strong>Bayesian MC Bidding &amp; Student MC Doubling (v2.4): All-Time Records Across All 4 test500 Modes</strong><br><span style='color:var(--muted);font-size:0.84rem'>Upgraded Bid17Net &amp; Double20Net to v3.3 on 628.5k ResNet Classic games (+40% data, 1.85 MB fp16) with two search upgrades: (1) Exact Bayesian likelihood-weighted MC bidding (weighting up to 512 worlds by Bid17Net opponent probabilities, eliminating v2.0 over-robbing); (2) Dual-Teacher Student rollouts + Double20Net prior inside 0.5s MC doubling. Sets all-time records on all 4 locked test500 modes: fast bidding +0.113 (t=+1.91, +51% vs v2.0), 0.5s Bayesian bidding +0.093 vs v0 -0.068 (+0.161, t=+1.77), fast doubling +1.022 vs v0 +0.548 (+0.474, t=+6.04), and 0.5s MC doubling +1.009 (+0.196 vs v0 ADP MC, +0.087 even over Student-MC off), winning all 3 roles. Card-play is unchanged from v2.3. (Pruned over-stepped 112k-state Landlord SFT sft44c after -0.060 600g H2H vs sft43a.)</span></td><td class='num'><strong>+0.240</strong> (53.5%, t=+2.70)<br><small style='color:var(--muted)'>play unchanged</small></td><td class='num'><strong>+0.135</strong> (51.5%)</td><td class='num'>+0.060 (51.0%)</td><td class='num'><strong>+0.168</strong> (54.0%)</td></tr><tr><td><code>v2.5</code><br><small style='color:var(--muted)'>v2.5-belief-transformer</small></td><td><span class="pill good">Accepted</span></td><td><strong>Dual-Axis Belief Transformer (v2.5): 23% Smaller (1.94 MB), +4.064 bits/state, New test200 &amp; H2H vs v0 Records</strong><br><span style='color:var(--muted);font-size:0.84rem'>Replaced the v2.1 belief model with a Dual-Axis Belief Transformer (32×32 temporal self-attention + 2 layers of 15×32 rank-to-history cross-attention &amp; 15×15 rank self-attention + high-to-low AR GRU) while shrinking weights 23% (2.64 MB -&gt; 2.03 MB fp16, 1.32 ms 1-thread CPU encode). Breaks +4.064 bits/state on high-skill ResNet val (75.4% pass-RJ / 74.3% pass-BJ) and +3.237 bits/state on mixed pool. Sets new all-time records atop v2.4: locked test200 hits +0.173 ± 0.038 (t=+4.49, p&lt;7e-6, 54.5% WP, 21W/176D/3L; Landlord WP 48.5%), H2H vs v0.0 surges 2.26× to +0.305 ± 0.081 (t=+3.75, 56.0% WP, 12W/88D/0L — zero deal losses!), dev100 reaches +0.195 (t=+3.55, 54.0% WP, 8W/92D/0L), and Endgame-100 rises to +0.065 (2W/0L, 48 ms). (Pruned ARV3 and heavier ARV4; kept 2-level stratified sampling opt-in.)</span></td><td class='num'><strong>+0.195</strong> (54.0%, t=+3.54)</td><td class='num'><strong>+0.305</strong> (56.0%)</td><td class='num'>+0.065 (51.0%)</td><td class='num'><strong>+0.172</strong> (54.5%)</td></tr><tr><td><code>v2.6</code><br><small style='color:var(--muted)'>v2.6-search-v3</small></td><td><span class="pill good">Accepted</span></td><td><strong>Search v3 (v2.6): SharedFastResnet + High-Branching Top-8 + Stratified 48w Endgame + Batched C++ Leaves</strong><br><span style='color:var(--muted);font-size:0.84rem'>Zero extra model bytes — five synergistic search &amp; engine upgrades: (1) Zero-copy batched C++ solve_endgame_value_batch_c + fix for a silent ImportError that had skipped Landlord C++ endgame leaves in v2.3–v2.5; (2) Bit-exact SharedFastResnet (shared-state conv1 + pre-folded linear1, 1.09× faster); (3) High-branching Student Top-8 pre-filter on ply 1..2 only when &gt;8 legal moves (100% exact FastResnet on &lt;=8 moves), boosting PIMC throughput +42% (69.5 -&gt; 98.8 worlds/s); (4) Stratified 48-world consensus endgame_exact (early-stopping at 24w) and dual-seat ultra-safe CRN elimination. Beats v2.5 directly in 600g H2H (+0.042 ± 0.023, 51.3% WP, 14W/280D/6L; 2.4× larger than giving v2.5 4× CPU time; 1,200g combined t=+2.67), sets new all-time records on locked test200 (+0.190 ± 0.041, t=+4.62, 54.8% WP, 22W/175D/3L, beating v2.5 on both roles) and dev100 (+0.325, 6W/0L), with H2H vs v0 at +0.200 (6W/0L).</span></td><td class='num'><strong>+0.325</strong> (53.0%, t=+2.96)</td><td class='num'><strong>+0.200</strong> (53.0%)</td><td class='num'>+0.065 (51.0%)</td><td class='num'><strong>+0.190</strong> (54.8%)</td></tr><tr><td><code>v2.7</code><br><small style='color:var(--muted)'>v2.7-student-6m-adp</small></td><td><span class="pill good">Accepted</span></td><td><strong>5.94M-State Classic-ADP Rollout Student (v2.7): Record test200 +0.218 (23W/0L), First &gt;50% Landlord WP</strong><br><span style='color:var(--muted);font-size:0.84rem'>Zero code changes and exact same 6.2 MB fp16 / 4.69 ms/game footprint — two-stage rollout student upgrade: (1) 2× data scale to 5.94M states (incl. 190k sft43a-ResNet games), cutting offline regret by 17%–19% across all 3 seats; (2) 4-epoch Classic-ADP bomb-multiplier recalibration (w_adp=0.32, bomb_w=0.65), unlocking strong synergy with v2.6&#x27;s high-branching Top-8 pre-filter. Shatters all-time records: locked test200 (400g) surges to +0.218 ± 0.038 (t=+5.68, p&lt;2e-8, 55.8% WP, 23W/177D/0L — zero losses!), achieving the first-ever &gt;50% Landlord WP (51.5%) and positive Landlord ADP (+0.005); beats v2.6 directly in 600g H2H (+0.035, 19W/269D/12L, winning both roles); 29W/371D/0L (zero 0-2 losses!) across all 400 deals vs orig ResNet, plus 4W/96D/0L (+0.150) H2H vs v0.0.</span></td><td class='num'><strong>+0.255</strong> (52.0%, t=+3.95)</td><td class='num'><strong>+0.150</strong> (52.0%)</td><td class='num'>+0.065 (51.0%)</td><td class='num'><strong>+0.217</strong> (55.8%)</td></tr><tr><td><code>v2.8</code><br><small style='color:var(--muted)'>v2.8-search-v4</small></td><td><span class="pill good">Accepted</span></td><td><strong>Search v4 (v2.8): 6.7× C++ Zero-Copy Student Encoders + 3-Stage CRN Elim + 96w Close EG + Epistemic Floor</strong><br><span style='color:var(--muted);font-size:0.84rem'>Zero extra model bytes — five engine &amp; statistical upgrades: (1) 6.7× bit-exact C++ zero-copy student encoders (0.581 ms -&gt; 0.086 ms) + FastRolloutStudent v2, lifting PIMC throughput +28% to 124.8 worlds/s (3.0× v0.0!); (2) 3-stage progressive CRN elimination (16/24/48w focusing onto Top-2); (3) Adaptive 96-world stratified close endgame (24–48w early-stop on routine splits, up to 96w on razor-close splits, 89.7 ms mean); (4) Epistemic rollout-bias floor (0.045u variance floor preventing high-throughput drift). Won BOTH seeds of 1,200g direct H2H vs v2.7 (+0.036, 24W/13L; 1,800g incl. Wave 36 = +0.042, t=+2.03, p=0.021, 43W/22L), holds locked test200 at +0.203 ± 0.039 (t=+5.26, 54.8% WP, 22W/3L, FM +0.455), lifts H2H vs v0 to +0.185 (7W/1L), and speeds Endgame-100 to 35.3 ms.</span></td><td class='num'><strong>+0.140</strong> (52.5%, t=+1.34)</td><td class='num'><strong>+0.185</strong> (53.0%)</td><td class='num'>+0.065 (51.0%)</td><td class='num'><strong>+0.203</strong> (54.8%)</td></tr></tbody>
+      <tbody><tr><td><code>v0.0</code> <span class="pill accent">Baseline</span><br><strong>Initial Baseline</strong></td><td>Broke even against raw ResNet at scale; rule-based card reading was noisy and endgame stopped early at 24 worlds.</td><td>Froze the original search engine as a zero-regression baseline with locked symmetric held-out benchmarks.</td><td><strong>-0.005 Unit ADP (49.5% WP) on 400-game held-out test; 42 worlds/s</strong></td></tr><tr><td><code>v1.0</code> <span class="pill good">Accepted</span><br><strong>Neural Card Reading</strong></td><td>Hand-crafted pass rules missed subtle tempo and shape clues hidden in play history.</td><td>Trained a 1.8 MB neural belief model (0.4 ms CPU) on 144k self-play games with exact constraint-preserving DP sampling.</td><td><strong>Jumped to +0.138 Unit ADP (53.8% WP); beat v0.0 directly (+0.130)</strong></td></tr><tr><td><code>v2.0</code> <span class="pill purple">Bid &amp; Double</span><br><strong>Classic Bidding &amp; Doubling</strong></td><td>Legacy hand evaluator ignored Classic-mode call/rob chains, bombs, spring bonuses, and 1x/2x/4x doubling.</td><td>Trained compact 17-card bidding and 20-card doubling nets (&lt;1 MB total) directly on 464k Classic terminal scores.</td><td><strong>+0.424 fast doubling and +0.159 search doubling (card play unchanged)</strong></td></tr><tr><td><code>v2.1</code> <span class="pill good">Accepted</span><br><strong>Autoregressive Joint Belief</strong></td><td>Independent per-rank probabilities could not capture coupled card patterns like straights or rockets.</td><td>Trained an autoregressive belief model with rank convolutions and urgency cues on 5.64M high-skill states.</td><td><strong>4.3x endgame score gain; zero 0-2 deal losses across 400 deals vs ResNet</strong></td></tr><tr><td><code>v2.2</code> <span class="pill good">Accepted</span><br><strong>Dual-Teacher Student &amp; Landlord SFT</strong></td><td>Midgame rollout tails relied on weak, slower legacy ADP, injecting noise into candidate evaluations.</td><td>Distilled a 2x faster rollout student from both ResNet and Classic bomb scores, plus exact-endgame Landlord SFT.</td><td><strong>+0.133 Unit ADP (54.3% WP, 17W-0L) held-out; throughput rose to 58 worlds/s</strong></td></tr><tr><td><code>v2.3</code> <span class="pill good">Accepted</span><br><strong>11x C++ Endgame &amp; Role-Asymmetric Search</strong></td><td>Endgame solving was slow, and exact leaves during Farmer rollouts caused unrealistic Farmer &#x27;telepathy&#x27;.</td><td>Rewrote the C++17 solver for 11x speedup; enabled exact rollout leaves for Landlord only; removed inference copies.</td><td><strong>Held-out jumped to +0.168; endgame latency cut ~3x; 74 worlds/s</strong></td></tr><tr><td><code>v2.4</code> <span class="pill purple">Bid &amp; Double</span><br><strong>Bayesian MC Bidding &amp; Student Doubling</strong></td><td>Search bidding ignored opponent auction signals and over-robbed; search doubling still used slow legacy rollouts.</td><td>Scaled to 629k games, added Bayesian likelihood-weighted auction worlds, and upgraded search doubling to the Student net.</td><td><strong>All-time records in all 4 bid/double modes; +1.022 fast doubling (play unchanged)</strong></td></tr><tr><td><code>v2.5</code> <span class="pill good">Accepted</span><br><strong>Dual-Axis Belief Transformer</strong></td><td>Plain convolutions struggled to link long-range play history with cross-rank card constraints simultaneously.</td><td>Replaced the belief net with a 2.0 MB Dual-Axis Transformer (history + rank attention) and high-card-first sampling.</td><td><strong>Held-out rose to +0.173; beat v0.0 directly by +0.305 (12W-0L)</strong></td></tr><tr><td><code>v2.6</code> <span class="pill good">Accepted</span><br><strong>High-Branching Pre-Filter &amp; Stratified Endgame</strong></td><td>Evaluating every legal move with ResNet on high-branching leads wasted precious 1-second search budget.</td><td>Pre-filtered &gt;8-move leads to Top-8 via the Student net, added shared-state ResNet, batched C++ leaves, and 48-world stratified endgame.</td><td><strong>New held-out record +0.190; throughput surged +42% to 99 worlds/s</strong></td></tr><tr><td><code>v2.7</code> <span class="pill good">Accepted</span><br><strong>6M-State Classic-ADP Student</strong></td><td>Rollout student accuracy became an even stronger lever once it also drove high-branching Top-8 pre-filtering.</td><td>Doubled training data to 5.94M states with 2-stage Classic bomb recalibration at identical 6.2 MB size and zero latency cost.</td><td><strong>Record +0.218 held-out (55.8% WP, 23W-0L); first &gt;50% Landlord win rate</strong></td></tr><tr><td><code>v2.8</code> <span class="pill good">Accepted</span><br><strong>C++ Zero-Copy Encoding &amp; Bias Floor</strong></td><td>Python feature encoding bottlenecked throughput, and high sample counts risked over-trusting tiny student bias.</td><td>Added bit-exact C++ zero-copy student encoders (+28% speed), 3-stage elimination, 96-world close endgames, and an epistemic bias floor.</td><td><strong>125 worlds/s (3.0x v0.0); beat v2.7 across both seeds in 1,200-game H2H</strong></td></tr><tr><td><code>v2.9</code> <span class="pill good">Accepted</span><br><strong>Endgame Double-Check (Anti-Telepathy)</strong></td><td>Exact endgame solving assumes all hands are visible, so Farmers sometimes chose moves that only work with telepathy.</td><td>On the few endgames where exact search disagrees with intuition, a ~0.2s imperfect-information check vetoes Farmer &#x27;telepathy&#x27; moves and confirms Landlord overrides.</td><td><strong>Won 5 of 5 head-to-head runs (3,000 games) vs v2.8; +0.205 held-out (55.5% WP)</strong></td></tr><tr><td><code>v2.10</code> <span class="pill good">Current Best</span><br><strong>Deeper Dual-Axis Belief Transformer (Final)</strong></td><td>Card reading still had headroom: joker guesses after a pass were only ~70% accurate, and training data included weaker games.</td><td>Deepened the network and trained it in two stages on ~10M high-skill states (2.5 MB, same latency as before).</td><td><strong>Final: +0.191 averaged over two random seeds (54.9% WP); this upgrade alone beat v2.8 by +0.061 in 1,200 games</strong></td></tr></tbody>
     </table>
   </div>
 
-  <details style="margin: 14px 0 24px; border: 1px solid var(--border); border-radius: 10px; padding: 10px 14px; background: var(--subtle);">
-    <summary style="cursor:pointer; font-weight:600; font-size:0.92rem;">
-      <span class="lang-zh">展开详细搜索遥测（PIMC 世界数、耗时、推翻直觉率、副牌战绩）</span>
-      <span class="lang-en">Show Detailed Search Telemetry (PIMC Worlds, Latency, Override Rate, Deal Pairs)</span>
+  <!-- Collapsed Appendix with ALL Detailed Stats, Rejected Branches & Telemetry -->
+  <details class="appendix-box">
+    <summary>
+      <span class="lang-zh">展开查看完整实验数据、统计检验与未采纳分支记录（共 16 轮正式记录）</span>
+      <span class="lang-en">Expand Full Experiment Data, Statistical Tests &amp; Rejected Explorations (16 logged runs)</span>
     </summary>
-    <div class="table-wrap" style="margin:12px 0 4px;">
-      <table class="lang-zh">
-        <thead>
-          <tr>
-            <th>版本</th>
-            <th>平均 PIMC 世界数</th>
-            <th>PIMC 平均耗时</th>
-            <th>推翻直觉率</th>
-            <th>残局精确步数</th>
-            <th>平均残局世界数</th>
-            <th>副牌战绩 (2-0/1-1/0-2)</th>
-          </tr>
-        </thead>
-        <tbody><tr><td><code>v0.0</code></td><td class='num'>41.4</td><td class='num'>984.0 ms</td><td class='num'>4.8%</td><td class='num'>364</td><td class='num'>23.5</td><td class='num'>2W / 94D / 4L</td></tr><tr><td><code>v1.0</code></td><td class='num'>47.3</td><td class='num'>984.7 ms</td><td class='num'>5.1%</td><td class='num'>398</td><td class='num'>23.5</td><td class='num'>3W / 96D / 1L</td></tr><tr><td><code>v1.1-ar</code></td><td class='num'>45.9</td><td class='num'>986.4 ms</td><td class='num'>5.2%</td><td class='num'>381</td><td class='num'>23.3</td><td class='num'>2W / 98D / 0L</td></tr><tr><td><code>v2.0</code></td><td class='num'>47.3</td><td class='num'>984.7 ms</td><td class='num'>5.1%</td><td class='num'>398</td><td class='num'>23.5</td><td class='num'>3W / 96D / 1L</td></tr><tr><td><code>v2.1-dp</code></td><td class='num'>49.5</td><td class='num'>984.9 ms</td><td class='num'>4.9%</td><td class='num'>387</td><td class='num'>23.4</td><td class='num'>3W / 97D / 0L</td></tr><tr><td><code>v2.1</code></td><td class='num'>48.4</td><td class='num'>987.0 ms</td><td class='num'>4.6%</td><td class='num'>346</td><td class='num'>23.4</td><td class='num'>3W / 97D / 0L</td></tr><tr><td><code>v2.2-stu</code></td><td class='num'>54.9</td><td class='num'>995.9 ms</td><td class='num'>4.9%</td><td class='num'>374</td><td class='num'>23.5</td><td class='num'>4W / 95D / 1L</td></tr><tr><td><code>v2.2</code></td><td class='num'>60.2</td><td class='num'>995.0 ms</td><td class='num'>6.2%</td><td class='num'>376</td><td class='num'>23.6</td><td class='num'>8W / 91D / 1L</td></tr><tr><td><code>v2.3</code></td><td class='num'>73.5</td><td class='num'>1000.2 ms</td><td class='num'>7.1%</td><td class='num'>434</td><td class='num'>23.9</td><td class='num'>9W / 89D / 2L</td></tr><tr><td><code>v2.4</code></td><td class='num'>73.5</td><td class='num'>1000.2 ms</td><td class='num'>7.1%</td><td class='num'>434</td><td class='num'>23.9</td><td class='num'>9W / 89D / 2L</td></tr><tr><td><code>v2.5</code></td><td class='num'>73.2</td><td class='num'>1000.0 ms</td><td class='num'>6.0%</td><td class='num'>435</td><td class='num'>23.9</td><td class='num'>8W / 92D / 0L</td></tr><tr><td><code>v2.6</code></td><td class='num'>96.0</td><td class='num'>1004.4 ms</td><td class='num'>6.3%</td><td class='num'>475</td><td class='num'>27.7</td><td class='num'>6W / 94D / 0L</td></tr><tr><td><code>v2.7</code></td><td class='num'>87.8</td><td class='num'>1003.8 ms</td><td class='num'>6.3%</td><td class='num'>436</td><td class='num'>27.3</td><td class='num'>4W / 96D / 0L</td></tr><tr><td><code>v2.8</code></td><td class='num'>119.1</td><td class='num'>1006.3 ms</td><td class='num'>6.5%</td><td class='num'>428</td><td class='num'>29.7</td><td class='num'>7W / 91D / 2L</td></tr></tbody>
-      </table>
-      <table class="lang-en">
-        <thead>
-          <tr>
-            <th>Version</th>
-            <th>Avg PIMC Worlds</th>
-            <th>Mean PIMC ms</th>
-            <th>Override Rate</th>
-            <th>Endgame Turns</th>
-            <th>Avg EG Worlds</th>
-            <th>Deal Pairs (2-0/1-1/0-2)</th>
-          </tr>
-        </thead>
-        <tbody><tr><td><code>v0.0</code></td><td class='num'>41.4</td><td class='num'>984.0 ms</td><td class='num'>4.8%</td><td class='num'>364</td><td class='num'>23.5</td><td class='num'>2W / 94D / 4L</td></tr><tr><td><code>v1.0</code></td><td class='num'>47.3</td><td class='num'>984.7 ms</td><td class='num'>5.1%</td><td class='num'>398</td><td class='num'>23.5</td><td class='num'>3W / 96D / 1L</td></tr><tr><td><code>v1.1-ar</code></td><td class='num'>45.9</td><td class='num'>986.4 ms</td><td class='num'>5.2%</td><td class='num'>381</td><td class='num'>23.3</td><td class='num'>2W / 98D / 0L</td></tr><tr><td><code>v2.0</code></td><td class='num'>47.3</td><td class='num'>984.7 ms</td><td class='num'>5.1%</td><td class='num'>398</td><td class='num'>23.5</td><td class='num'>3W / 96D / 1L</td></tr><tr><td><code>v2.1-dp</code></td><td class='num'>49.5</td><td class='num'>984.9 ms</td><td class='num'>4.9%</td><td class='num'>387</td><td class='num'>23.4</td><td class='num'>3W / 97D / 0L</td></tr><tr><td><code>v2.1</code></td><td class='num'>48.4</td><td class='num'>987.0 ms</td><td class='num'>4.6%</td><td class='num'>346</td><td class='num'>23.4</td><td class='num'>3W / 97D / 0L</td></tr><tr><td><code>v2.2-stu</code></td><td class='num'>54.9</td><td class='num'>995.9 ms</td><td class='num'>4.9%</td><td class='num'>374</td><td class='num'>23.5</td><td class='num'>4W / 95D / 1L</td></tr><tr><td><code>v2.2</code></td><td class='num'>60.2</td><td class='num'>995.0 ms</td><td class='num'>6.2%</td><td class='num'>376</td><td class='num'>23.6</td><td class='num'>8W / 91D / 1L</td></tr><tr><td><code>v2.3</code></td><td class='num'>73.5</td><td class='num'>1000.2 ms</td><td class='num'>7.1%</td><td class='num'>434</td><td class='num'>23.9</td><td class='num'>9W / 89D / 2L</td></tr><tr><td><code>v2.4</code></td><td class='num'>73.5</td><td class='num'>1000.2 ms</td><td class='num'>7.1%</td><td class='num'>434</td><td class='num'>23.9</td><td class='num'>9W / 89D / 2L</td></tr><tr><td><code>v2.5</code></td><td class='num'>73.2</td><td class='num'>1000.0 ms</td><td class='num'>6.0%</td><td class='num'>435</td><td class='num'>23.9</td><td class='num'>8W / 92D / 0L</td></tr><tr><td><code>v2.6</code></td><td class='num'>96.0</td><td class='num'>1004.4 ms</td><td class='num'>6.3%</td><td class='num'>475</td><td class='num'>27.7</td><td class='num'>6W / 94D / 0L</td></tr><tr><td><code>v2.7</code></td><td class='num'>87.8</td><td class='num'>1003.8 ms</td><td class='num'>6.3%</td><td class='num'>436</td><td class='num'>27.3</td><td class='num'>4W / 96D / 0L</td></tr><tr><td><code>v2.8</code></td><td class='num'>119.1</td><td class='num'>1006.3 ms</td><td class='num'>6.5%</td><td class='num'>428</td><td class='num'>29.7</td><td class='num'>7W / 91D / 2L</td></tr></tbody>
-      </table>
+    <div class="appendix-body">
+      <h4>
+        <span class="lang-zh">A. 采纳版本完整基准测试与统计检验（单核 1 秒/步）</span>
+        <span class="lang-en">A. Full Benchmark Suite &amp; Statistical Tests for Accepted Versions (1.0s/move, 1 CPU Core)</span>
+      </h4>
+      <p style="font-size:0.86rem;color:var(--muted);margin-top:4px;">
+        <span class="lang-zh">原始算法（commit <code>63b12a6</code>）永久冻结在 <code>main</code> 分支与 <code>v0.0-baseline</code> 标签中，保证所有横向与纵向对照零漂移。</span>
+        <span class="lang-en">The original engine (commit <code>63b12a6</code>) is permanently frozen on branch <code>main</code> and git tag <code>v0.0-baseline</code> to guarantee drift-free comparisons.</span>
+      </p>
+      <div class="table-wrap" style="margin:8px 0 18px;">
+        <table class="lang-zh">
+          <thead>
+            <tr>
+              <th>版本 / Tag</th>
+              <th>400 局留出测试 vs ResNet（± SE, t 值）</th>
+              <th>留出副牌战绩</th>
+              <th>200 局开发测试 vs ResNet</th>
+              <th>200 局直面 v0.0</th>
+              <th>100 题残局测试（0.5s）</th>
+            </tr>
+          </thead>
+          <tbody><tr><td><code>v0.0</code><br><small style='color:var(--muted)'>v0.0-baseline</small></td><td class='num'><strong>-0.005 ± 0.034</strong> (49.5%, t=-0.15)</td><td class='num'>8 胜 / 182 平 / 10 负</td><td class='num'>+0.035 (49.0%, t=+0.64)</td><td class='num'>0.000 (ref)</td><td class='num'>+0.015 (49.0%)</td></tr><tr><td><code>v1.0</code><br><small style='color:var(--muted)'>v1.0-belief-net</small></td><td class='num'><strong>+0.138 ± 0.038</strong> (53.8%, t=+3.59)</td><td class='num'>17 胜 / 181 平 / 2 负</td><td class='num'>+0.145 (51.0%, t=+2.26)</td><td class='num'>+0.130 (52.0%)</td><td class='num'>+0.015 (50.5%)</td></tr><tr><td><code>v2.0</code><br><small style='color:var(--muted)'>v2.0-bid-double-net（出牌沿用上版）</small></td><td class='num'><strong>+0.138 ± 0.038</strong> (53.8%, t=+3.59)</td><td class='num'>17 胜 / 181 平 / 2 负</td><td class='num'>+0.145 (51.0%, t=+2.26)</td><td class='num'>+0.130 (52.0%)</td><td class='num'>+0.015 (50.5%)</td></tr><tr><td><code>v2.1</code><br><small style='color:var(--muted)'>v2.1-belief-ar</small></td><td class='num'><strong>+0.113 ± 0.031</strong> (53.2%, t=+3.61)</td><td class='num'>13 胜 / 187 平 / 0 负</td><td class='num'>+0.180 (51.5%, t=+3.18)</td><td class='num'>+0.105 (51.0%)</td><td class='num'>+0.065 (51.0%)</td></tr><tr><td><code>v2.2</code><br><small style='color:var(--muted)'>v2.2-dual-student-sft</small></td><td class='num'><strong>+0.133 ± 0.028</strong> (54.2%, t=+4.77)</td><td class='num'>17 胜 / 183 平 / 0 负</td><td class='num'>+0.170 (53.5%, t=+2.33)</td><td class='num'>+0.075 (52.0%)</td><td class='num'>+0.060 (51.0%)</td></tr><tr><td><code>v2.3</code><br><small style='color:var(--muted)'>v2.3-search-v2</small></td><td class='num'><strong>+0.168 ± 0.036</strong> (54.0%, t=+4.67)</td><td class='num'>17 胜 / 182 平 / 1 负</td><td class='num'>+0.240 (53.5%, t=+2.70)</td><td class='num'>+0.135 (51.5%)</td><td class='num'>+0.060 (51.0%)</td></tr><tr><td><code>v2.4</code><br><small style='color:var(--muted)'>v2.4-bid-double-bayesian（出牌沿用上版）</small></td><td class='num'><strong>+0.168 ± 0.036</strong> (54.0%, t=+4.67)</td><td class='num'>17 胜 / 182 平 / 1 负</td><td class='num'>+0.240 (53.5%, t=+2.70)</td><td class='num'>+0.135 (51.5%)</td><td class='num'>+0.060 (51.0%)</td></tr><tr><td><code>v2.5</code><br><small style='color:var(--muted)'>v2.5-belief-transformer</small></td><td class='num'><strong>+0.173 ± 0.038</strong> (54.5%, t=+4.49)</td><td class='num'>21 胜 / 176 平 / 3 负</td><td class='num'>+0.195 (54.0%, t=+3.54)</td><td class='num'>+0.305 (56.0%)</td><td class='num'>+0.065 (51.0%)</td></tr><tr><td><code>v2.6</code><br><small style='color:var(--muted)'>v2.6-search-v3</small></td><td class='num'><strong>+0.190 ± 0.041</strong> (54.8%, t=+4.62)</td><td class='num'>22 胜 / 175 平 / 3 负</td><td class='num'>+0.325 (53.0%, t=+2.96)</td><td class='num'>+0.200 (53.0%)</td><td class='num'>+0.065 (51.0%)</td></tr><tr><td><code>v2.7</code><br><small style='color:var(--muted)'>v2.7-student-6m-adp</small></td><td class='num'><strong>+0.218 ± 0.038</strong> (55.8%, t=+5.68)</td><td class='num'>23 胜 / 177 平 / 0 负</td><td class='num'>+0.255 (52.0%, t=+3.95)</td><td class='num'>+0.150 (52.0%)</td><td class='num'>+0.065 (51.0%)</td></tr><tr><td><code>v2.8</code><br><small style='color:var(--muted)'>v2.8-search-v4</small></td><td class='num'><strong>+0.203 ± 0.038</strong> (54.8%, t=+5.26)</td><td class='num'>22 胜 / 175 平 / 3 负</td><td class='num'>+0.140 (52.5%, t=+1.34)</td><td class='num'>+0.185 (53.0%)</td><td class='num'>+0.065 (51.0%)</td></tr><tr><td><code>v2.9</code><br><small style='color:var(--muted)'>v2.9-search-v5</small></td><td class='num'><strong>+0.198 ± 0.036</strong> (55.5%, t=+5.42)</td><td class='num'>24 胜 / 174 平 / 2 负</td><td class='num'>+0.285 (53.5%, t=+3.93)</td><td class='num'>+0.170 (52.5%)</td><td class='num'>+0.075 (51.0%)</td></tr><tr><td><code>v2.10</code><br><small style='color:var(--muted)'>v2.10-belief-tf2</small></td><td class='num'><strong>+0.191 ± 0.041</strong> (54.9%, t=+3.80)</td><td class='num'>43 胜 / 353 平 / 4 负</td><td class='num'>+0.235 (54.0%, t=+2.54)</td><td class='num'>+0.105 (54.0%)</td><td class='num'>+0.080 (51.0%)</td></tr></tbody>
+        </table>
+        <table class="lang-en">
+          <thead>
+            <tr>
+              <th>Version / Tag</th>
+              <th>400g Held-Out vs ResNet (± SE, t)</th>
+              <th>Held-Out Pairs</th>
+              <th>200g Dev vs ResNet</th>
+              <th>200g H2H vs v0.0</th>
+              <th>100-Deal Endgame (0.5s)</th>
+            </tr>
+          </thead>
+          <tbody><tr><td><code>v0.0</code><br><small style='color:var(--muted)'>v0.0-baseline</small></td><td class='num'><strong>-0.005 ± 0.034</strong> (49.5%, t=-0.15)</td><td class='num'>8W / 182D / 10L</td><td class='num'>+0.035 (49.0%, t=+0.64)</td><td class='num'>0.000 (ref)</td><td class='num'>+0.015 (49.0%)</td></tr><tr><td><code>v1.0</code><br><small style='color:var(--muted)'>v1.0-belief-net</small></td><td class='num'><strong>+0.138 ± 0.038</strong> (53.8%, t=+3.59)</td><td class='num'>17W / 181D / 2L</td><td class='num'>+0.145 (51.0%, t=+2.26)</td><td class='num'>+0.130 (52.0%)</td><td class='num'>+0.015 (50.5%)</td></tr><tr><td><code>v2.0</code><br><small style='color:var(--muted)'>v2.0-bid-double-net (play unchanged)</small></td><td class='num'><strong>+0.138 ± 0.038</strong> (53.8%, t=+3.59)</td><td class='num'>17W / 181D / 2L</td><td class='num'>+0.145 (51.0%, t=+2.26)</td><td class='num'>+0.130 (52.0%)</td><td class='num'>+0.015 (50.5%)</td></tr><tr><td><code>v2.1</code><br><small style='color:var(--muted)'>v2.1-belief-ar</small></td><td class='num'><strong>+0.113 ± 0.031</strong> (53.2%, t=+3.61)</td><td class='num'>13W / 187D / 0L</td><td class='num'>+0.180 (51.5%, t=+3.18)</td><td class='num'>+0.105 (51.0%)</td><td class='num'>+0.065 (51.0%)</td></tr><tr><td><code>v2.2</code><br><small style='color:var(--muted)'>v2.2-dual-student-sft</small></td><td class='num'><strong>+0.133 ± 0.028</strong> (54.2%, t=+4.77)</td><td class='num'>17W / 183D / 0L</td><td class='num'>+0.170 (53.5%, t=+2.33)</td><td class='num'>+0.075 (52.0%)</td><td class='num'>+0.060 (51.0%)</td></tr><tr><td><code>v2.3</code><br><small style='color:var(--muted)'>v2.3-search-v2</small></td><td class='num'><strong>+0.168 ± 0.036</strong> (54.0%, t=+4.67)</td><td class='num'>17W / 182D / 1L</td><td class='num'>+0.240 (53.5%, t=+2.70)</td><td class='num'>+0.135 (51.5%)</td><td class='num'>+0.060 (51.0%)</td></tr><tr><td><code>v2.4</code><br><small style='color:var(--muted)'>v2.4-bid-double-bayesian (play unchanged)</small></td><td class='num'><strong>+0.168 ± 0.036</strong> (54.0%, t=+4.67)</td><td class='num'>17W / 182D / 1L</td><td class='num'>+0.240 (53.5%, t=+2.70)</td><td class='num'>+0.135 (51.5%)</td><td class='num'>+0.060 (51.0%)</td></tr><tr><td><code>v2.5</code><br><small style='color:var(--muted)'>v2.5-belief-transformer</small></td><td class='num'><strong>+0.173 ± 0.038</strong> (54.5%, t=+4.49)</td><td class='num'>21W / 176D / 3L</td><td class='num'>+0.195 (54.0%, t=+3.54)</td><td class='num'>+0.305 (56.0%)</td><td class='num'>+0.065 (51.0%)</td></tr><tr><td><code>v2.6</code><br><small style='color:var(--muted)'>v2.6-search-v3</small></td><td class='num'><strong>+0.190 ± 0.041</strong> (54.8%, t=+4.62)</td><td class='num'>22W / 175D / 3L</td><td class='num'>+0.325 (53.0%, t=+2.96)</td><td class='num'>+0.200 (53.0%)</td><td class='num'>+0.065 (51.0%)</td></tr><tr><td><code>v2.7</code><br><small style='color:var(--muted)'>v2.7-student-6m-adp</small></td><td class='num'><strong>+0.218 ± 0.038</strong> (55.8%, t=+5.68)</td><td class='num'>23W / 177D / 0L</td><td class='num'>+0.255 (52.0%, t=+3.95)</td><td class='num'>+0.150 (52.0%)</td><td class='num'>+0.065 (51.0%)</td></tr><tr><td><code>v2.8</code><br><small style='color:var(--muted)'>v2.8-search-v4</small></td><td class='num'><strong>+0.203 ± 0.038</strong> (54.8%, t=+5.26)</td><td class='num'>22W / 175D / 3L</td><td class='num'>+0.140 (52.5%, t=+1.34)</td><td class='num'>+0.185 (53.0%)</td><td class='num'>+0.065 (51.0%)</td></tr><tr><td><code>v2.9</code><br><small style='color:var(--muted)'>v2.9-search-v5</small></td><td class='num'><strong>+0.198 ± 0.036</strong> (55.5%, t=+5.42)</td><td class='num'>24W / 174D / 2L</td><td class='num'>+0.285 (53.5%, t=+3.93)</td><td class='num'>+0.170 (52.5%)</td><td class='num'>+0.075 (51.0%)</td></tr><tr><td><code>v2.10</code><br><small style='color:var(--muted)'>v2.10-belief-tf2</small></td><td class='num'><strong>+0.191 ± 0.041</strong> (54.9%, t=+3.80)</td><td class='num'>43W / 353D / 4L</td><td class='num'>+0.235 (54.0%, t=+2.54)</td><td class='num'>+0.105 (54.0%)</td><td class='num'>+0.080 (51.0%)</td></tr></tbody>
+        </table>
+      </div>
+
+      <h4>
+        <span class="lang-zh">B. 未采纳的探索与实战教训（为什么有些好想法反而变弱）</span>
+        <span class="lang-en">B. Rejected Explorations &amp; Practical Lessons Learned</span>
+      </h4>
+      <div class="table-wrap" style="margin:8px 0 18px;">
+        <table class="lang-zh">
+          <thead>
+            <tr>
+              <th style="min-width:140px">探索方向</th>
+              <th>具体尝试</th>
+              <th style="min-width:140px">实测结果</th>
+              <th>留下的经验教训</th>
+            </tr>
+          </thead>
+          <tbody><tr><td><strong>自回归猜牌初版</strong></td><td>仅更换采样头，但训练数据中低水平对局占比高，且缺少局势紧迫度特征。</td><td class='num'>400 局留出 +0.098（52.2%）</td><td>单改网络输出头不够，猜牌模型必须用高质量对局数据训练，并明确感知牌局紧迫程度。</td></tr><tr><td><strong>独立边际猜牌扩容</strong></td><td>在相同 564 万高水平样本上做对照实验。</td><td class='num'>400 局留出 +0.095（52.5%）</td><td>斗地主牌型高度相关（如顺子、炸弹、王炸），逐点数联合建模明显优于各点数独立预测。</td></tr><tr><td><strong>纯胜率蒸馏推演学生</strong></td><td>推演速度比旧网络快近 2 倍，但单老师只关注“输赢”而不懂经典模式炸弹翻倍分。</td><td class='num'>400 局留出 +0.090（52.0%）</td><td>目标函数必须与真实计分规则一致——直接催生了兼顾胜率与炸弹翻倍的双老师蒸馏方案。</td></tr><tr><td><strong>放宽中盘安全门禁</strong></td><td>尝试降低推翻 ResNet 第一名的统计显著性门槛，让搜索更激进地改招。</td><td class='num'>600 局直面退化 -0.062</td><td>高吞吐下噪声容易被放大；保持严格统计门禁并加入偏差保护地板，才能做到“只变强、不退化”。</td></tr><tr><td><strong>过度微调地主残局主网络</strong></td><td>把残局微调数据翻倍至 11 万局并放宽约束，试图进一步压榨地主残局表现。</td><td class='num'>600 局直面退化 -0.060</td><td>残局微调必须强锚定原版中盘知识，否则地主在中盘容易忘记原本的控牌节奏。</td></tr></tbody>
+        </table>
+        <table class="lang-en">
+          <thead>
+            <tr>
+              <th style="min-width:150px">Exploration</th>
+              <th>What We Tried</th>
+              <th style="min-width:145px">Observed Result</th>
+              <th>Key Lesson</th>
+            </tr>
+          </thead>
+          <tbody><tr><td><strong>Early Autoregressive Belief</strong></td><td>Changed the sampling head without scaling high-skill data or adding game-urgency features.</td><td class='num'>400-game held-out +0.098 (52.2%)</td><td>Changing the output head alone is not enough; belief nets need high-skill games and explicit urgency cues.</td></tr><tr><td><strong>Scaled Independent-Marginal Belief</strong></td><td>Trained on the exact same 5.64M high-skill states as a controlled ablation.</td><td class='num'>400-game held-out +0.095 (52.5%)</td><td>Hands have strong cross-rank correlations (straights, bombs, rockets); joint autoregressive modeling clearly wins.</td></tr><tr><td><strong>Pure-ResNet Rollout Student</strong></td><td>Nearly 2x faster than legacy ADP, but the single teacher optimized win rate rather than Classic bomb multipliers.</td><td class='num'>400-game held-out +0.090 (52.0%)</td><td>Rollout policies must align with Classic scoring — directly motivating the Dual-Teacher distillation design.</td></tr><tr><td><strong>Looser Midgame Safety Thresholds</strong></td><td>Lowered the statistical confidence threshold so search overrode ResNet more aggressively.</td><td class='num'>-0.062 in 600-game H2H</td><td>Higher throughput amplifies small rollout bias; strict guards plus a bias floor are essential.</td></tr><tr><td><strong>Over-Fine-Tuning Landlord Endgame Prior</strong></td><td>Doubled endgame SFT data to 112k samples with weaker anchoring to original ResNet.</td><td class='num'>-0.060 in 600-game H2H</td><td>Endgame fine-tuning must stay strongly anchored to preserve midgame tempo and control.</td></tr></tbody>
+        </table>
+      </div>
+
+      <h4>
+        <span class="lang-zh">C. 经典模式叫地主与加倍详细统计（500 副留出牌 · v2.4）</span>
+        <span class="lang-en">C. Detailed Classic Bidding &amp; Doubling Statistics (500 Held-Out Deals · v2.4)</span>
+      </h4>
+      <div class="table-wrap" style="margin:8px 0 16px;">
+        <table class="lang-zh">
+          <thead>
+            <tr>
+              <th>模式</th>
+              <th>加倍净增益 vs 对照（t 值）</th>
+              <th>加倍净增益 vs 不加倍（t 值）</th>
+              <th>三角色桌面分（地主 / 下家 / 上家）</th>
+              <th>1× / 2× / 4× 比例</th>
+              <th>叫地主增益（t 值）</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>快速模式（0s）</td>
+              <td class="num">+0.474 (t=+6.04)</td>
+              <td class="num">+0.958 (t=+9.80)</td>
+              <td class="num">+1.748 / +1.202 / +0.990</td>
+              <td class="num">53.2% / 4.4% / 42.4%</td>
+              <td class="num">+0.113 (t=+1.91)</td>
+            </tr>
+            <tr>
+              <td>搜索模式（0.5s）</td>
+              <td class="num">+0.087 (t=+1.91)</td>
+              <td class="num">+0.945 (t=+9.79)</td>
+              <td class="num">+1.684 / +1.204 / +0.980</td>
+              <td class="num">53.9% / 5.1% / 41.0%</td>
+              <td class="num">+0.161 (t=+1.77)</td>
+            </tr>
+          </tbody>
+        </table>
+        <table class="lang-en">
+          <thead>
+            <tr>
+              <th>Mode</th>
+              <th>Doubling vs Base (t)</th>
+              <th>Doubling vs 1x (t)</th>
+              <th>Role Table ADP (LL / Down / Up)</th>
+              <th>1x / 2x / 4x Mix</th>
+              <th>Bidding Gain (t)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Fast (0s)</td>
+              <td class="num">+0.474 (t=+6.04)</td>
+              <td class="num">+0.958 (t=+9.80)</td>
+              <td class="num">+1.748 / +1.202 / +0.990</td>
+              <td class="num">53.2% / 4.4% / 42.4%</td>
+              <td class="num">+0.113 (t=+1.91)</td>
+            </tr>
+            <tr>
+              <td>Search (0.5s)</td>
+              <td class="num">+0.087 (t=+1.91)</td>
+              <td class="num">+0.945 (t=+9.79)</td>
+              <td class="num">+1.684 / +1.204 / +0.980</td>
+              <td class="num">53.9% / 5.1% / 41.0%</td>
+              <td class="num">+0.161 (t=+1.77)</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h4>
+        <span class="lang-zh">D. 搜索运行遥测（400 局留出测试，单核 1.0 秒预算）</span>
+        <span class="lang-en">D. Search Runtime Telemetry (400-Game Held-Out Test, 1.0s Single-Core Budget)</span>
+      </h4>
+      <div class="table-wrap" style="margin:8px 0 4px;">
+        <table class="lang-zh">
+          <thead>
+            <tr>
+              <th>版本</th>
+              <th>平均 PIMC 世界数</th>
+              <th>中盘平均耗时</th>
+              <th>推翻直觉率</th>
+              <th>残局精确步数</th>
+              <th>平均残局世界数</th>
+              <th>残局平均耗时</th>
+            </tr>
+          </thead>
+          <tbody><tr><td><code>v0.0</code></td><td class='num'>41.8</td><td class='num'>986.5 ms</td><td class='num'>4.2%</td><td class='num'>639</td><td class='num'>23.3</td><td class='num'>236.9 ms</td></tr><tr><td><code>v1.0</code></td><td class='num'>47.3</td><td class='num'>986.4 ms</td><td class='num'>4.4%</td><td class='num'>771</td><td class='num'>23.5</td><td class='num'>209.3 ms</td></tr><tr><td><code>v2.1</code></td><td class='num'>41.2</td><td class='num'>988.0 ms</td><td class='num'>4.6%</td><td class='num'>791</td><td class='num'>23.4</td><td class='num'>210.5 ms</td></tr><tr><td><code>v2.2</code></td><td class='num'>57.3</td><td class='num'>997.8 ms</td><td class='num'>5.5%</td><td class='num'>726</td><td class='num'>23.4</td><td class='num'>223.6 ms</td></tr><tr><td><code>v2.3</code></td><td class='num'>74.1</td><td class='num'>1002.1 ms</td><td class='num'>6.5%</td><td class='num'>841</td><td class='num'>23.8</td><td class='num'>88.0 ms</td></tr><tr><td><code>v2.5</code></td><td class='num'>69.5</td><td class='num'>1002.0 ms</td><td class='num'>5.9%</td><td class='num'>844</td><td class='num'>23.9</td><td class='num'>70.2 ms</td></tr><tr><td><code>v2.6</code></td><td class='num'>98.8</td><td class='num'>1005.1 ms</td><td class='num'>6.0%</td><td class='num'>888</td><td class='num'>27.8</td><td class='num'>98.0 ms</td></tr><tr><td><code>v2.7</code></td><td class='num'>97.9</td><td class='num'>1005.1 ms</td><td class='num'>6.5%</td><td class='num'>853</td><td class='num'>28.3</td><td class='num'>91.6 ms</td></tr><tr><td><code>v2.8</code></td><td class='num'>124.8</td><td class='num'>1007.4 ms</td><td class='num'>6.0%</td><td class='num'>881</td><td class='num'>29.1</td><td class='num'>89.7 ms</td></tr><tr><td><code>v2.9</code></td><td class='num'>115.2</td><td class='num'>1007.3 ms</td><td class='num'>5.7%</td><td class='num'>866</td><td class='num'>29.1</td><td class='num'>103.7 ms</td></tr><tr><td><code>v2.10</code></td><td class='num'>109.4</td><td class='num'>1006.8 ms</td><td class='num'>5.8%</td><td class='num'>896</td><td class='num'>28.6</td><td class='num'>99.8 ms</td></tr></tbody>
+        </table>
+        <table class="lang-en">
+          <thead>
+            <tr>
+              <th>Version</th>
+              <th>Avg PIMC Worlds</th>
+              <th>Mean PIMC Latency</th>
+              <th>Override Rate</th>
+              <th>Endgame Exact Turns</th>
+              <th>Avg Endgame Worlds</th>
+              <th>Mean Endgame Latency</th>
+            </tr>
+          </thead>
+          <tbody><tr><td><code>v0.0</code></td><td class='num'>41.8</td><td class='num'>986.5 ms</td><td class='num'>4.2%</td><td class='num'>639</td><td class='num'>23.3</td><td class='num'>236.9 ms</td></tr><tr><td><code>v1.0</code></td><td class='num'>47.3</td><td class='num'>986.4 ms</td><td class='num'>4.4%</td><td class='num'>771</td><td class='num'>23.5</td><td class='num'>209.3 ms</td></tr><tr><td><code>v2.1</code></td><td class='num'>41.2</td><td class='num'>988.0 ms</td><td class='num'>4.6%</td><td class='num'>791</td><td class='num'>23.4</td><td class='num'>210.5 ms</td></tr><tr><td><code>v2.2</code></td><td class='num'>57.3</td><td class='num'>997.8 ms</td><td class='num'>5.5%</td><td class='num'>726</td><td class='num'>23.4</td><td class='num'>223.6 ms</td></tr><tr><td><code>v2.3</code></td><td class='num'>74.1</td><td class='num'>1002.1 ms</td><td class='num'>6.5%</td><td class='num'>841</td><td class='num'>23.8</td><td class='num'>88.0 ms</td></tr><tr><td><code>v2.5</code></td><td class='num'>69.5</td><td class='num'>1002.0 ms</td><td class='num'>5.9%</td><td class='num'>844</td><td class='num'>23.9</td><td class='num'>70.2 ms</td></tr><tr><td><code>v2.6</code></td><td class='num'>98.8</td><td class='num'>1005.1 ms</td><td class='num'>6.0%</td><td class='num'>888</td><td class='num'>27.8</td><td class='num'>98.0 ms</td></tr><tr><td><code>v2.7</code></td><td class='num'>97.9</td><td class='num'>1005.1 ms</td><td class='num'>6.5%</td><td class='num'>853</td><td class='num'>28.3</td><td class='num'>91.6 ms</td></tr><tr><td><code>v2.8</code></td><td class='num'>124.8</td><td class='num'>1007.4 ms</td><td class='num'>6.0%</td><td class='num'>881</td><td class='num'>29.1</td><td class='num'>89.7 ms</td></tr><tr><td><code>v2.9</code></td><td class='num'>115.2</td><td class='num'>1007.3 ms</td><td class='num'>5.7%</td><td class='num'>866</td><td class='num'>29.1</td><td class='num'>103.7 ms</td></tr><tr><td><code>v2.10</code></td><td class='num'>109.4</td><td class='num'>1006.8 ms</td><td class='num'>5.8%</td><td class='num'>896</td><td class='num'>28.6</td><td class='num'>99.8 ms</td></tr></tbody>
+        </table>
+      </div>
     </div>
   </details>
 
   <footer>
-    <span><span class="lang-zh">doudizhu-ai 技术报告 &amp; Auto-Research · 基线 <code>63b12a6</code> → 当前 <code>v2.8-search-v4</code></span><span class="lang-en">doudizhu-ai Report &amp; Auto-Research · Baseline <code>63b12a6</code> → Current <code>v2.8-search-v4</code></span></span>
+    <span><span class="lang-zh">doudizhu-ai 技术报告 · 初版基线 <code>v0.0</code> → 当前最强 <code>v2.10</code>（<code>v2.10-belief-tf2</code>）</span><span class="lang-en">doudizhu-ai Report · Baseline <code>v0.0</code> → Current Best <code>v2.10</code> (<code>v2.10-belief-tf2</code>)</span></span>
     <span><a href="https://github.com/xingjian-zhang/doudizhu-ai-cli" target="_blank" rel="noopener">GitHub: xingjian-zhang/doudizhu-ai-cli</a></span>
   </footer>
 </main>
@@ -1721,6 +2197,53 @@
     updateLangBtn();
   });
   updateLangBtn();
+
+  // English interactive decision router simulator
+  var slTotalEn = document.getElementById("slTotalEn");
+  var slBudgetEn = document.getElementById("slBudgetEn");
+  var slGapEn = document.getElementById("slGapEn");
+  if (slTotalEn && slBudgetEn && slGapEn) {
+    var valTotalEn = document.getElementById("valTotalEn");
+    var valBudgetEn = document.getElementById("valBudgetEn");
+    var valGapEn = document.getElementById("valGapEn");
+    var simTagEn = document.getElementById("simTagEn");
+    var simPathEn = document.getElementById("simPathEn");
+    var simExplainEn = document.getElementById("simExplainEn");
+    function refreshSimEn() {
+      var total = parseInt(slTotalEn.value, 10);
+      var budget = parseFloat(slBudgetEn.value);
+      var gap = parseFloat(slGapEn.value);
+      valTotalEn.textContent = total + " cards";
+      valBudgetEn.textContent = budget.toFixed(1) + " s";
+      valGapEn.textContent = gap.toFixed(3);
+      simTagEn.className = "pill";
+      if (budget <= 0.05) {
+        simTagEn.classList.add("warn");
+        simTagEn.textContent = "Instant Intuition";
+        simPathEn.textContent = "Channel 2: Instant ResNet Intuition (~5 ms)";
+        simExplainEn.textContent = "Thinking budget is ≤ 0.05s, so the engine plays DouZero_ResNet's top-ranked move directly with zero search overhead.";
+      } else if (total <= 22) {
+        simTagEn.classList.add("purple");
+        simTagEn.textContent = "C++ Exact Endgame";
+        simPathEn.textContent = "Channel 3: C++17 Exact Alpha-Beta Endgame Solver";
+        simExplainEn.textContent = "Only " + total + " cards remain (≤ 22), triggering multi-threaded C++ Alpha-Beta across sampled worlds (with automatic PIMC fallback on timeouts).";
+      } else if (gap > 0.075) {
+        simTagEn.classList.add("accent");
+        simTagEn.textContent = "Confident Skip";
+        simPathEn.textContent = "Channel 2: Confident Intuition (Skip Midgame Search)";
+        simExplainEn.textContent = "ResNet #1 leads #2 by " + gap.toFixed(3) + " (> 0.075), so there is no close rival and the engine saves time by playing immediately.";
+      } else {
+        simTagEn.classList.add("good");
+        simTagEn.textContent = "Midgame PIMC";
+        simPathEn.textContent = "Channel 4: Midgame Lockstep Batched PIMC Search";
+        simExplainEn.textContent = total + " cards remain and top candidates are within " + gap.toFixed(3) + ". The engine spends " + budget.toFixed(1) + "s simulating shared worlds and checks 4 statistical guards before overriding ResNet #1.";
+      }
+    }
+    slTotalEn.addEventListener("input", refreshSimEn);
+    slBudgetEn.addEventListener("input", refreshSimEn);
+    slGapEn.addEventListener("input", refreshSimEn);
+    refreshSimEn();
+  }
 
   // Interactive decision router simulator
   var slTotal = document.getElementById("slTotal");
