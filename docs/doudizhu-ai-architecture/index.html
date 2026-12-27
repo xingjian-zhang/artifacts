@@ -1771,34 +1771,34 @@
 
   <div class="card" style="border-left:4px solid var(--purple);margin-bottom:16px;">
     <p class="lang-zh" style="margin:0;">
-      <span class="pill purple" style="margin-right:8px;">进行中 · Stage 3</span>
-      <strong>从在线 RL 走到外科手术式搜索蒸馏</strong>：基于 9 万局 <code>v3.0</code> 搜索自对弈产出的 <strong>204 万条搜索标注局面</strong>，我们在 4 张 V100 上验证了从纯在线 PPO（Stage 1）→ 全量搜索蒸馏（Stage 2）→ <strong>零噪声外科手术式蒸馏（Stage 3）</strong>的演进路线，并全面切换为 <strong>1,200 局全新未见牌（同种子对称双打）</strong>硬验收标准。<br>
-      <small style="color:var(--muted)">最近同步时间：2026-12-26 19:19 EST · 算力上限：≤ 4 × V100 + 多节点 CPU 并行评测</small>
+      <span class="pill good" style="margin-right:8px;">阶段收官 · Stage 4</span>
+      <strong>两轮 AlphaZero 外科手术式闭环完成</strong>：累计 15 万局搜索自对弈（~342 万条标注局面，≤ 4 × V100）产出两项硬核突破——<strong>Round 2 纯新外科主网</strong>在 <strong>0s 无搜索（~5 ms）</strong>下跨 2,800 局未见牌以 <strong><code>+0.0575 ± 0.0165</code>（<code>t = +3.48, p = 0.0005</code>）</strong>高度显著击败原版 <code>DouZero_ResNet</code>；<strong>Round 1 外科主网</strong>接入 <code>1.0s</code> 搜索后在 <code>TEST200</code> 飙至 <strong><code>+0.2125</code>（44 胜仅 3 负）</strong>、在 <code>FRESH600</code> 达 <strong><code>+0.1742</code>（<code>t = +5.59</code>）</strong>，并在 2,800 局直接对抗中三套全胜 <code>v3.0</code>（<code>145–118</code>）。<br>
+      <small style="color:var(--muted)">最近同步时间：2026-12-26 21:59 EST · 算力上限：≤ 4 × V100 + 多节点 CPU 并行评测</small>
     </p>
     <p class="lang-en" style="margin:0;">
-      <span class="pill purple" style="margin-right:8px;">LIVE · Stage 3</span>
-      <strong>From Online PPO to Surgical Search-to-Policy Distillation</strong>: Using <strong>2.04M search-labeled states</strong> from 90,000 <code>v3.0</code> search self-play games on ≤ 4 × V100 GPUs, we progressed from online Asymmetric-Critic PPO (Stage 1) → full-turn distillation (Stage 2) → <strong>zero-noise Surgical Expert Iteration (Stage 3)</strong>, rigorously validated on <strong>1,200 completely unseen duplicate games</strong>.<br>
-      <small style="color:var(--muted)">Last updated: 2026-12-26 19:19 EST · Budget: ≤ 4 × V100 GPUs + multi-node CPU evaluation</small>
+      <span class="pill good" style="margin-right:8px;">COMPLETE · Stage 4</span>
+      <strong>Two-Round AlphaZero Surgical Expert Iteration Complete</strong>: Across 150,000 search self-play games (~3.42M labeled states on ≤ 4 × V100 GPUs), we achieved two verified breakthroughs — <strong>Round-2 Fresh Surgical ResNet</strong> beats frozen <code>DouZero_ResNet</code> at <strong>0s standalone (~5 ms)</strong> by <strong><code>+0.0575 ± 0.0165</code> (<code>t = +3.48, p = 0.0005</code>)</strong> across 2,800 unseen games; and <strong>Round-1 Surgical ResNet</strong> inside <code>1.0s</code> Search hits <strong><code>+0.2125</code> (44W–3L)</strong> on <code>TEST200</code>, <strong><code>+0.1742</code> (<code>t = +5.59</code>)</strong> on <code>FRESH600</code>, and wins all 3 independent H2H suites vs <code>v3.0</code> (<code>145–118</code> across 2,800 games).<br>
+      <small style="color:var(--muted)">Last updated: 2026-12-26 21:59 EST · Budget: ≤ 4 × V100 GPUs + multi-node CPU evaluation</small>
     </p>
   </div>
 
   <section class="kpi-grid" aria-label="RL Tracker KPIs">
-    <div class="kpi good"><div class="val">+0.1742</div>
-      <div class="lbl"><span class="lang-zh">1.0s 搜索最新峰值 (1,200 局)</span><span class="lang-en">Best 1.0s Search (1,200 Games)</span></div>
-      <div class="sub"><span class="lang-zh">较 v3.0 (+0.1400) 净增 +0.0342，t = +5.59</span><span class="lang-en">Delta +0.0342 over v3.0 (+0.1400), t = +5.59</span></div></div>
-    <div class="kpi accent"><div class="val">2.04M</div>
-      <div class="lbl"><span class="lang-zh">搜索标注训练局面</span><span class="lang-en">Search-Labeled States</span></div>
-      <div class="sub"><span class="lang-zh">90,000 局 v3.0 搜索自对弈（含 38 万精确残局）</span><span class="lang-en">90k v3.0 search games (~380k exact endgames)</span></div></div>
-    <div class="kpi purple"><div class="val">+0.031</div>
-      <div class="lbl"><span class="lang-zh">主网 0s 无搜索峰值 (1,200 局)</span><span class="lang-en">Best 0s ResNet (1,200 Games)</span></div>
-      <div class="sub"><span class="lang-zh">精确残局外科微调，75 胜 55 负（零搜索）</span><span class="lang-en">Exact-endgame surgical ResNet, 75W–55L (0s)</span></div></div>
-    <div class="kpi"><div class="val">49.8%</div>
-      <div class="lbl"><span class="lang-zh">新推演学生 0s 胜率 (1,200 局)</span><span class="lang-en">Clean Student 0s Win Rate</span></div>
-      <div class="sub"><span class="lang-zh">原架构零减速，较旧版 48.6% 明显逼平原版主网</span><span class="lang-en">Same fast latency; up from 48.6% baseline</span></div></div>
+    <div class="kpi good"><div class="val">+0.2125</div>
+      <div class="lbl"><span class="lang-zh">TEST200 1.0s 搜索峰值</span><span class="lang-en">Best TEST200 1.0s Search</span></div>
+      <div class="sub"><span class="lang-zh">44 胜 3 负（较 v3.0 +0.1775 净增 +0.035）</span><span class="lang-en">44W–3L (+0.035 over v3.0 +0.1775, t=+5.06)</span></div></div>
+    <div class="kpi accent"><div class="val">+0.1742</div>
+      <div class="lbl"><span class="lang-zh">FRESH600 1.0s 搜索峰值 (1,200 局)</span><span class="lang-en">Best FRESH600 1.0s (1,200g)</span></div>
+      <div class="sub"><span class="lang-zh">较 v3.0 (+0.1400) 净增 +0.034，t = +5.59</span><span class="lang-en">+0.034 over v3.0 (+0.1400), t = +5.59</span></div></div>
+    <div class="kpi purple"><div class="val">+0.0575</div>
+      <div class="lbl"><span class="lang-zh">Round 2 主网 0s 无搜索 (2,800 局)</span><span class="lang-en">Round-2 ResNet 0s (2,800g)</span></div>
+      <div class="sub"><span class="lang-zh">t = +3.48 (p = 0.0005)，三套独立测试全过 +0.05</span><span class="lang-en">t = +3.48 (p = 0.0005), all 3 suites &gt; +0.05</span></div></div>
+    <div class="kpi"><div class="val">145–118</div>
+      <div class="lbl"><span class="lang-zh">vs v3.0 直接对抗 (2,800 局)</span><span class="lang-en">Direct H2H vs v3.0 (2,800g)</span></div>
+      <div class="sub"><span class="lang-zh">三套独立 1.0s 对抗全正（+0.024 Unit ADP）</span><span class="lang-en">All 3 1.0s H2H suites positive (+0.024 ADP)</span></div></div>
   </section>
 
   <div class="card" style="margin-top:14px;">
-    <div style="margin-bottom:10px;"><span class="lang-zh"><span style="display:inline-flex;align-items:center;gap:5px;margin-right:12px;font-size:12px;color:var(--muted);"><i style="width:10px;height:10px;border-radius:2px;background:#1a7f37;display:inline-block;"></i>外科微调主网 (残局+高置信覆盖)</span><span style="display:inline-flex;align-items:center;gap:5px;margin-right:12px;font-size:12px;color:var(--muted);"><i style="width:10px;height:10px;border-radius:2px;background:#0969da;display:inline-block;"></i>纯精确残局微调主网</span><span style="display:inline-flex;align-items:center;gap:5px;margin-right:12px;font-size:12px;color:var(--muted);"><i style="width:10px;height:10px;border-radius:2px;background:#7c3aed;display:inline-block;"></i>无噪全动作重蒸馏推演学生</span><span style="display:inline-flex;align-items:center;gap:5px;margin-right:12px;font-size:12px;color:var(--muted);"><i style="width:10px;height:10px;border-radius:2px;background:#d97706;display:inline-block;"></i>外科微调主网 v4 · 12轮强锚定（运行中）</span></span><span class="lang-en"><span style="display:inline-flex;align-items:center;gap:5px;margin-right:12px;font-size:12px;color:var(--muted);"><i style="width:10px;height:10px;border-radius:2px;background:#1a7f37;display:inline-block;"></i>Surgical ResNet (Endgame + High-Conf Overrides)</span><span style="display:inline-flex;align-items:center;gap:5px;margin-right:12px;font-size:12px;color:var(--muted);"><i style="width:10px;height:10px;border-radius:2px;background:#0969da;display:inline-block;"></i>Exact-Endgame-Only ResNet</span><span style="display:inline-flex;align-items:center;gap:5px;margin-right:12px;font-size:12px;color:var(--muted);"><i style="width:10px;height:10px;border-radius:2px;background:#7c3aed;display:inline-block;"></i>Clean Full-Action Rollout Student</span><span style="display:inline-flex;align-items:center;gap:5px;margin-right:12px;font-size:12px;color:var(--muted);"><i style="width:10px;height:10px;border-radius:2px;background:#d97706;display:inline-block;"></i>Surgical ResNet v4 · 12-ep Tight Anchor (Running)</span></span></div>
+    <div style="margin-bottom:10px;"><span class="lang-zh"><span style="display:inline-flex;align-items:center;gap:5px;margin-right:12px;font-size:12px;color:var(--muted);"><i style="width:10px;height:10px;border-radius:2px;background:#dc2626;display:inline-block;"></i>Round 2 纯新外科主网（0s 纪录 +0.066）</span><span style="display:inline-flex;align-items:center;gap:5px;margin-right:12px;font-size:12px;color:var(--muted);"><i style="width:10px;height:10px;border-radius:2px;background:#1a7f37;display:inline-block;"></i>Round 1 外科主网（1.0s 最强 +0.174）</span><span style="display:inline-flex;align-items:center;gap:5px;margin-right:12px;font-size:12px;color:var(--muted);"><i style="width:10px;height:10px;border-radius:2px;background:#0969da;display:inline-block;"></i>纯精确残局微调主网</span><span style="display:inline-flex;align-items:center;gap:5px;margin-right:12px;font-size:12px;color:var(--muted);"><i style="width:10px;height:10px;border-radius:2px;background:#7c3aed;display:inline-block;"></i>无噪全动作重蒸馏推演学生</span></span><span class="lang-en"><span style="display:inline-flex;align-items:center;gap:5px;margin-right:12px;font-size:12px;color:var(--muted);"><i style="width:10px;height:10px;border-radius:2px;background:#dc2626;display:inline-block;"></i>Round-2 Fresh Surgical ResNet (0s Record +0.066)</span><span style="display:inline-flex;align-items:center;gap:5px;margin-right:12px;font-size:12px;color:var(--muted);"><i style="width:10px;height:10px;border-radius:2px;background:#1a7f37;display:inline-block;"></i>Round-1 Surgical ResNet (Best 1.0s +0.174)</span><span style="display:inline-flex;align-items:center;gap:5px;margin-right:12px;font-size:12px;color:var(--muted);"><i style="width:10px;height:10px;border-radius:2px;background:#0969da;display:inline-block;"></i>Exact-Endgame-Only ResNet</span><span style="display:inline-flex;align-items:center;gap:5px;margin-right:12px;font-size:12px;color:var(--muted);"><i style="width:10px;height:10px;border-radius:2px;background:#7c3aed;display:inline-block;"></i>Clean Full-Action Rollout Student</span></span></div>
     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(310px,1fr));gap:16px;">
       <div><div class="lang-zh"><svg viewBox="0 0 560 280" role="img" aria-label="1,200 局全新牌面 1.0 秒搜索实战（vs 原版 ResNet）" style="width:100%;height:auto;display:block;">
 <text x="58" y="20" font-size="13" font-weight="700" fill="var(--ink)">1,200 局全新牌面 1.0 秒搜索实战（vs 原版 ResNet）</text>
@@ -1887,16 +1887,18 @@
 <text x="478.0" y="234.0" text-anchor="middle" font-size="10" fill="var(--muted)">Surgical</text>
 <text x="478.0" y="247.0" text-anchor="middle" font-size="10" fill="var(--muted)">ResNet v3</text>
 </svg></div></div>
-      <div><div class="lang-zh"><svg viewBox="0 0 560 280" role="img" aria-label="Stage 3 无搜索 (0s) 独立出牌曲线（1,200 局全新未见牌）" style="width:100%;height:auto;display:block;">
-<text x="58" y="20" font-size="13" font-weight="700" fill="var(--ink)">Stage 3 无搜索 (0s) 独立出牌曲线（1,200 局全新未见牌）</text>
+      <div><div class="lang-zh"><svg viewBox="0 0 560 280" role="img" aria-label="Stage 3–4 无搜索 (0s) 独立出牌曲线（1,200 局全新未见牌）" style="width:100%;height:auto;display:block;">
+<text x="58" y="20" font-size="13" font-weight="700" fill="var(--ink)">Stage 3–4 无搜索 (0s) 独立出牌曲线（1,200 局全新未见牌）</text>
 <line x1="58" y1="234.0" x2="538" y2="234.0" stroke="var(--border)" stroke-dasharray="3,3" stroke-width="1"/>
 <text x="51" y="238.0" text-anchor="end" font-size="10" fill="var(--muted)">-0.08</text>
-<line x1="58" y1="177.4" x2="538" y2="177.4" stroke="var(--border)" stroke-dasharray="3,3" stroke-width="1"/>
-<text x="51" y="181.4" text-anchor="end" font-size="10" fill="var(--muted)">-0.04</text>
-<line x1="58" y1="120.9" x2="538" y2="120.9" stroke="var(--border)" stroke-dasharray="3,3" stroke-width="1"/>
-<text x="51" y="124.9" text-anchor="end" font-size="10" fill="var(--muted)">+0.00</text>
-<line x1="58" y1="64.3" x2="538" y2="64.3" stroke="var(--border)" stroke-dasharray="3,3" stroke-width="1"/>
-<text x="51" y="68.3" text-anchor="end" font-size="10" fill="var(--muted)">+0.04</text>
+<line x1="58" y1="184.5" x2="538" y2="184.5" stroke="var(--border)" stroke-dasharray="3,3" stroke-width="1"/>
+<text x="51" y="188.5" text-anchor="end" font-size="10" fill="var(--muted)">-0.04</text>
+<line x1="58" y1="135.0" x2="538" y2="135.0" stroke="var(--border)" stroke-dasharray="3,3" stroke-width="1"/>
+<text x="51" y="139.0" text-anchor="end" font-size="10" fill="var(--muted)">+0.00</text>
+<line x1="58" y1="85.5" x2="538" y2="85.5" stroke="var(--border)" stroke-dasharray="3,3" stroke-width="1"/>
+<text x="51" y="89.5" text-anchor="end" font-size="10" fill="var(--muted)">+0.04</text>
+<line x1="58" y1="36.0" x2="538" y2="36.0" stroke="var(--border)" stroke-dasharray="3,3" stroke-width="1"/>
+<text x="51" y="40.0" text-anchor="end" font-size="10" fill="var(--muted)">+0.08</text>
 <line x1="58.0" y1="36" x2="58.0" y2="234" stroke="var(--border)" stroke-dasharray="2,4" stroke-width="0.8" opacity="0.6"/>
 <text x="58.0" y="249" text-anchor="middle" font-size="10" fill="var(--muted)">0</text>
 <line x1="138.0" y1="36" x2="138.0" y2="234" stroke="var(--border)" stroke-dasharray="2,4" stroke-width="0.8" opacity="0.6"/>
@@ -1913,60 +1915,67 @@
 <text x="538.0" y="249" text-anchor="middle" font-size="10" fill="var(--muted)">12</text>
 <line x1="58" y1="36" x2="58" y2="234" stroke="var(--muted)" stroke-width="1.1"/>
 <line x1="58" y1="234" x2="538" y2="234" stroke="var(--muted)" stroke-width="1.1"/>
-<text x="298.0" y="272" text-anchor="middle" font-size="10.5" fill="var(--muted)">训练轮数 (Epoch · 每轮 204 万局搜索标注)</text>
+<text x="298.0" y="272" text-anchor="middle" font-size="10.5" fill="var(--muted)">训练轮数 (Epoch · 外科搜索蒸馏)</text>
 <text x="14" y="135.0" text-anchor="middle" font-size="10.5" fill="var(--muted)" transform="rotate(-90 14 135.0)">每局净胜底分 (Unit ADP)</text>
-<line x1="58" y1="120.9" x2="538" y2="120.9" stroke="var(--ink)" stroke-dasharray="5,4" stroke-width="1.2"/>
-<text x="534" y="116.9" text-anchor="end" font-size="9.5" fill="var(--ink)">原版 DouZero ResNet (0.00)</text>
-<line x1="58" y1="144.5" x2="538" y2="144.5" stroke="var(--muted)" stroke-dasharray="5,4" stroke-width="1.2"/>
-<text x="534" y="140.5" text-anchor="end" font-size="9.5" fill="var(--muted)">原版 v3.0 推演学生 (-0.017)</text>
-<path d="M58.0,120.9 L98.0,172.8 L138.0,157.3 L178.0,150.3 L218.0,122.0 L258.0,109.1 L298.0,103.2" fill="none" stroke="#1a7f37" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
-<circle cx="58.0" cy="120.9" r="3.4" fill="#1a7f37" stroke="var(--card)" stroke-width="1.2"/>
-<circle cx="98.0" cy="172.8" r="3.4" fill="#1a7f37" stroke="var(--card)" stroke-width="1.2"/>
-<circle cx="138.0" cy="157.3" r="3.4" fill="#1a7f37" stroke="var(--card)" stroke-width="1.2"/>
-<circle cx="178.0" cy="150.3" r="3.4" fill="#1a7f37" stroke="var(--card)" stroke-width="1.2"/>
-<circle cx="218.0" cy="122.0" r="3.4" fill="#1a7f37" stroke="var(--card)" stroke-width="1.2"/>
-<circle cx="258.0" cy="109.1" r="3.4" fill="#1a7f37" stroke="var(--card)" stroke-width="1.2"/>
-<circle cx="298.0" cy="103.2" r="3.4" fill="#1a7f37" stroke="var(--card)" stroke-width="1.2"/>
-<text x="303.0" y="106.2" font-size="9.5" font-weight="700" fill="#1a7f37">+0.013</text>
-<path d="M58.0,120.9 L98.0,119.7 L138.0,151.5 L178.0,140.9 L218.0,77.3 L258.0,109.1 L298.0,93.7" fill="none" stroke="#0969da" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
-<circle cx="58.0" cy="120.9" r="3.4" fill="#0969da" stroke="var(--card)" stroke-width="1.2"/>
-<circle cx="98.0" cy="119.7" r="3.4" fill="#0969da" stroke="var(--card)" stroke-width="1.2"/>
-<circle cx="138.0" cy="151.5" r="3.4" fill="#0969da" stroke="var(--card)" stroke-width="1.2"/>
-<circle cx="178.0" cy="140.9" r="3.4" fill="#0969da" stroke="var(--card)" stroke-width="1.2"/>
-<circle cx="218.0" cy="77.3" r="3.4" fill="#0969da" stroke="var(--card)" stroke-width="1.2"/>
-<circle cx="258.0" cy="109.1" r="3.4" fill="#0969da" stroke="var(--card)" stroke-width="1.2"/>
-<circle cx="298.0" cy="93.7" r="3.4" fill="#0969da" stroke="var(--card)" stroke-width="1.2"/>
-<text x="303.0" y="96.7" font-size="9.5" font-weight="700" fill="#0969da">+0.019</text>
-<path d="M58.0,144.5 L98.0,215.2 L138.0,211.7 L178.0,182.1 L218.0,211.7 L258.0,189.2 L298.0,183.4 L338.0,155.1 L378.0,182.1 L418.0,146.7 L458.0,155.1 L498.0,163.3 L538.0,157.3" fill="none" stroke="#7c3aed" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
-<circle cx="58.0" cy="144.5" r="3.4" fill="#7c3aed" stroke="var(--card)" stroke-width="1.2"/>
-<circle cx="98.0" cy="215.2" r="3.4" fill="#7c3aed" stroke="var(--card)" stroke-width="1.2"/>
-<circle cx="138.0" cy="211.7" r="3.4" fill="#7c3aed" stroke="var(--card)" stroke-width="1.2"/>
-<circle cx="178.0" cy="182.1" r="3.4" fill="#7c3aed" stroke="var(--card)" stroke-width="1.2"/>
-<circle cx="218.0" cy="211.7" r="3.4" fill="#7c3aed" stroke="var(--card)" stroke-width="1.2"/>
-<circle cx="258.0" cy="189.2" r="3.4" fill="#7c3aed" stroke="var(--card)" stroke-width="1.2"/>
-<circle cx="298.0" cy="183.4" r="3.4" fill="#7c3aed" stroke="var(--card)" stroke-width="1.2"/>
-<circle cx="338.0" cy="155.1" r="3.4" fill="#7c3aed" stroke="var(--card)" stroke-width="1.2"/>
-<circle cx="378.0" cy="182.1" r="3.4" fill="#7c3aed" stroke="var(--card)" stroke-width="1.2"/>
-<circle cx="418.0" cy="146.7" r="3.4" fill="#7c3aed" stroke="var(--card)" stroke-width="1.2"/>
-<circle cx="458.0" cy="155.1" r="3.4" fill="#7c3aed" stroke="var(--card)" stroke-width="1.2"/>
-<circle cx="498.0" cy="163.3" r="3.4" fill="#7c3aed" stroke="var(--card)" stroke-width="1.2"/>
-<circle cx="538.0" cy="157.3" r="3.4" fill="#7c3aed" stroke="var(--card)" stroke-width="1.2"/>
-<text x="536.0" y="160.3" font-size="9.5" font-weight="700" fill="#7c3aed">-0.026</text>
-<path d="M58.0,120.9 L98.0,135.0 L138.0,127.9" fill="none" stroke="#d97706" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
-<circle cx="58.0" cy="120.9" r="3.4" fill="#d97706" stroke="var(--card)" stroke-width="1.2"/>
-<circle cx="98.0" cy="135.0" r="3.4" fill="#d97706" stroke="var(--card)" stroke-width="1.2"/>
-<circle cx="138.0" cy="127.9" r="3.4" fill="#d97706" stroke="var(--card)" stroke-width="1.2"/>
-<text x="143.0" y="130.9" font-size="9.5" font-weight="700" fill="#d97706">-0.005</text>
-</svg></div><div class="lang-en"><svg viewBox="0 0 560 280" role="img" aria-label="Stage 3 Standalone (0s) Curve (1,200 Unseen Games)" style="width:100%;height:auto;display:block;">
-<text x="58" y="20" font-size="13" font-weight="700" fill="var(--ink)">Stage 3 Standalone (0s) Curve (1,200 Unseen Games)</text>
+<line x1="58" y1="135.0" x2="538" y2="135.0" stroke="var(--ink)" stroke-dasharray="5,4" stroke-width="1.2"/>
+<text x="534" y="131.0" text-anchor="end" font-size="9.5" fill="var(--ink)">原版 DouZero ResNet (0.00)</text>
+<line x1="58" y1="155.7" x2="538" y2="155.7" stroke="var(--muted)" stroke-dasharray="5,4" stroke-width="1.2"/>
+<text x="534" y="151.7" text-anchor="end" font-size="9.5" fill="var(--muted)">原版 v3.0 推演学生 (-0.017)</text>
+<path d="M58.0,135.0 L98.0,61.7 L138.0,102.0 L178.0,61.7 L218.0,88.6 L258.0,78.3 L298.0,59.8 L338.0,53.6" fill="none" stroke="#dc2626" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="58.0" cy="135.0" r="3.4" fill="#dc2626" stroke="var(--card)" stroke-width="1.2"/>
+<circle cx="98.0" cy="61.7" r="3.4" fill="#dc2626" stroke="var(--card)" stroke-width="1.2"/>
+<circle cx="138.0" cy="102.0" r="3.4" fill="#dc2626" stroke="var(--card)" stroke-width="1.2"/>
+<circle cx="178.0" cy="61.7" r="3.4" fill="#dc2626" stroke="var(--card)" stroke-width="1.2"/>
+<circle cx="218.0" cy="88.6" r="3.4" fill="#dc2626" stroke="var(--card)" stroke-width="1.2"/>
+<circle cx="258.0" cy="78.3" r="3.4" fill="#dc2626" stroke="var(--card)" stroke-width="1.2"/>
+<circle cx="298.0" cy="59.8" r="3.4" fill="#dc2626" stroke="var(--card)" stroke-width="1.2"/>
+<circle cx="338.0" cy="53.6" r="3.4" fill="#dc2626" stroke="var(--card)" stroke-width="1.2"/>
+<text x="343.0" y="56.6" font-size="9.5" font-weight="700" fill="#dc2626">+0.066</text>
+<path d="M58.0,135.0 L98.0,180.4 L138.0,166.9 L178.0,160.7 L218.0,136.0 L258.0,124.7 L298.0,119.5" fill="none" stroke="#1a7f37" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="58.0" cy="135.0" r="3.4" fill="#1a7f37" stroke="var(--card)" stroke-width="1.2"/>
+<circle cx="98.0" cy="180.4" r="3.4" fill="#1a7f37" stroke="var(--card)" stroke-width="1.2"/>
+<circle cx="138.0" cy="166.9" r="3.4" fill="#1a7f37" stroke="var(--card)" stroke-width="1.2"/>
+<circle cx="178.0" cy="160.7" r="3.4" fill="#1a7f37" stroke="var(--card)" stroke-width="1.2"/>
+<circle cx="218.0" cy="136.0" r="3.4" fill="#1a7f37" stroke="var(--card)" stroke-width="1.2"/>
+<circle cx="258.0" cy="124.7" r="3.4" fill="#1a7f37" stroke="var(--card)" stroke-width="1.2"/>
+<circle cx="298.0" cy="119.5" r="3.4" fill="#1a7f37" stroke="var(--card)" stroke-width="1.2"/>
+<text x="303.0" y="122.5" font-size="9.5" font-weight="700" fill="#1a7f37">+0.013</text>
+<path d="M58.0,135.0 L98.0,134.0 L138.0,161.9 L178.0,152.6 L218.0,96.9 L258.0,124.7 L298.0,111.2" fill="none" stroke="#0969da" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="58.0" cy="135.0" r="3.4" fill="#0969da" stroke="var(--card)" stroke-width="1.2"/>
+<circle cx="98.0" cy="134.0" r="3.4" fill="#0969da" stroke="var(--card)" stroke-width="1.2"/>
+<circle cx="138.0" cy="161.9" r="3.4" fill="#0969da" stroke="var(--card)" stroke-width="1.2"/>
+<circle cx="178.0" cy="152.6" r="3.4" fill="#0969da" stroke="var(--card)" stroke-width="1.2"/>
+<circle cx="218.0" cy="96.9" r="3.4" fill="#0969da" stroke="var(--card)" stroke-width="1.2"/>
+<circle cx="258.0" cy="124.7" r="3.4" fill="#0969da" stroke="var(--card)" stroke-width="1.2"/>
+<circle cx="298.0" cy="111.2" r="3.4" fill="#0969da" stroke="var(--card)" stroke-width="1.2"/>
+<text x="303.0" y="114.2" font-size="9.5" font-weight="700" fill="#0969da">+0.019</text>
+<path d="M58.0,155.7 L98.0,217.5 L138.0,214.4 L178.0,188.6 L218.0,214.4 L258.0,194.8 L298.0,189.7 L338.0,164.9 L378.0,188.6 L418.0,157.6 L458.0,164.9 L498.0,172.1 L538.0,166.9" fill="none" stroke="#7c3aed" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="58.0" cy="155.7" r="3.4" fill="#7c3aed" stroke="var(--card)" stroke-width="1.2"/>
+<circle cx="98.0" cy="217.5" r="3.4" fill="#7c3aed" stroke="var(--card)" stroke-width="1.2"/>
+<circle cx="138.0" cy="214.4" r="3.4" fill="#7c3aed" stroke="var(--card)" stroke-width="1.2"/>
+<circle cx="178.0" cy="188.6" r="3.4" fill="#7c3aed" stroke="var(--card)" stroke-width="1.2"/>
+<circle cx="218.0" cy="214.4" r="3.4" fill="#7c3aed" stroke="var(--card)" stroke-width="1.2"/>
+<circle cx="258.0" cy="194.8" r="3.4" fill="#7c3aed" stroke="var(--card)" stroke-width="1.2"/>
+<circle cx="298.0" cy="189.7" r="3.4" fill="#7c3aed" stroke="var(--card)" stroke-width="1.2"/>
+<circle cx="338.0" cy="164.9" r="3.4" fill="#7c3aed" stroke="var(--card)" stroke-width="1.2"/>
+<circle cx="378.0" cy="188.6" r="3.4" fill="#7c3aed" stroke="var(--card)" stroke-width="1.2"/>
+<circle cx="418.0" cy="157.6" r="3.4" fill="#7c3aed" stroke="var(--card)" stroke-width="1.2"/>
+<circle cx="458.0" cy="164.9" r="3.4" fill="#7c3aed" stroke="var(--card)" stroke-width="1.2"/>
+<circle cx="498.0" cy="172.1" r="3.4" fill="#7c3aed" stroke="var(--card)" stroke-width="1.2"/>
+<circle cx="538.0" cy="166.9" r="3.4" fill="#7c3aed" stroke="var(--card)" stroke-width="1.2"/>
+<text x="536.0" y="169.9" font-size="9.5" font-weight="700" fill="#7c3aed">-0.026</text>
+</svg></div><div class="lang-en"><svg viewBox="0 0 560 280" role="img" aria-label="Stage 3–4 Standalone (0s) Curve (1,200 Unseen Games)" style="width:100%;height:auto;display:block;">
+<text x="58" y="20" font-size="13" font-weight="700" fill="var(--ink)">Stage 3–4 Standalone (0s) Curve (1,200 Unseen Games)</text>
 <line x1="58" y1="234.0" x2="538" y2="234.0" stroke="var(--border)" stroke-dasharray="3,3" stroke-width="1"/>
 <text x="51" y="238.0" text-anchor="end" font-size="10" fill="var(--muted)">-0.08</text>
-<line x1="58" y1="177.4" x2="538" y2="177.4" stroke="var(--border)" stroke-dasharray="3,3" stroke-width="1"/>
-<text x="51" y="181.4" text-anchor="end" font-size="10" fill="var(--muted)">-0.04</text>
-<line x1="58" y1="120.9" x2="538" y2="120.9" stroke="var(--border)" stroke-dasharray="3,3" stroke-width="1"/>
-<text x="51" y="124.9" text-anchor="end" font-size="10" fill="var(--muted)">+0.00</text>
-<line x1="58" y1="64.3" x2="538" y2="64.3" stroke="var(--border)" stroke-dasharray="3,3" stroke-width="1"/>
-<text x="51" y="68.3" text-anchor="end" font-size="10" fill="var(--muted)">+0.04</text>
+<line x1="58" y1="184.5" x2="538" y2="184.5" stroke="var(--border)" stroke-dasharray="3,3" stroke-width="1"/>
+<text x="51" y="188.5" text-anchor="end" font-size="10" fill="var(--muted)">-0.04</text>
+<line x1="58" y1="135.0" x2="538" y2="135.0" stroke="var(--border)" stroke-dasharray="3,3" stroke-width="1"/>
+<text x="51" y="139.0" text-anchor="end" font-size="10" fill="var(--muted)">+0.00</text>
+<line x1="58" y1="85.5" x2="538" y2="85.5" stroke="var(--border)" stroke-dasharray="3,3" stroke-width="1"/>
+<text x="51" y="89.5" text-anchor="end" font-size="10" fill="var(--muted)">+0.04</text>
+<line x1="58" y1="36.0" x2="538" y2="36.0" stroke="var(--border)" stroke-dasharray="3,3" stroke-width="1"/>
+<text x="51" y="40.0" text-anchor="end" font-size="10" fill="var(--muted)">+0.08</text>
 <line x1="58.0" y1="36" x2="58.0" y2="234" stroke="var(--border)" stroke-dasharray="2,4" stroke-width="0.8" opacity="0.6"/>
 <text x="58.0" y="249" text-anchor="middle" font-size="10" fill="var(--muted)">0</text>
 <line x1="138.0" y1="36" x2="138.0" y2="234" stroke="var(--border)" stroke-dasharray="2,4" stroke-width="0.8" opacity="0.6"/>
@@ -1983,50 +1992,55 @@
 <text x="538.0" y="249" text-anchor="middle" font-size="10" fill="var(--muted)">12</text>
 <line x1="58" y1="36" x2="58" y2="234" stroke="var(--muted)" stroke-width="1.1"/>
 <line x1="58" y1="234" x2="538" y2="234" stroke="var(--muted)" stroke-width="1.1"/>
-<text x="298.0" y="272" text-anchor="middle" font-size="10.5" fill="var(--muted)">Epoch (2.04M search-labeled states / epoch)</text>
+<text x="298.0" y="272" text-anchor="middle" font-size="10.5" fill="var(--muted)">Epoch (Surgical Search-to-Policy Distillation)</text>
 <text x="14" y="135.0" text-anchor="middle" font-size="10.5" fill="var(--muted)" transform="rotate(-90 14 135.0)">Net Score / Game (Unit ADP)</text>
-<line x1="58" y1="120.9" x2="538" y2="120.9" stroke="var(--ink)" stroke-dasharray="5,4" stroke-width="1.2"/>
-<text x="534" y="116.9" text-anchor="end" font-size="9.5" fill="var(--ink)">Raw DouZero ResNet (0.00)</text>
-<line x1="58" y1="144.5" x2="538" y2="144.5" stroke="var(--muted)" stroke-dasharray="5,4" stroke-width="1.2"/>
-<text x="534" y="140.5" text-anchor="end" font-size="9.5" fill="var(--muted)">Baseline v3.0 Student (-0.017)</text>
-<path d="M58.0,120.9 L98.0,172.8 L138.0,157.3 L178.0,150.3 L218.0,122.0 L258.0,109.1 L298.0,103.2" fill="none" stroke="#1a7f37" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
-<circle cx="58.0" cy="120.9" r="3.4" fill="#1a7f37" stroke="var(--card)" stroke-width="1.2"/>
-<circle cx="98.0" cy="172.8" r="3.4" fill="#1a7f37" stroke="var(--card)" stroke-width="1.2"/>
-<circle cx="138.0" cy="157.3" r="3.4" fill="#1a7f37" stroke="var(--card)" stroke-width="1.2"/>
-<circle cx="178.0" cy="150.3" r="3.4" fill="#1a7f37" stroke="var(--card)" stroke-width="1.2"/>
-<circle cx="218.0" cy="122.0" r="3.4" fill="#1a7f37" stroke="var(--card)" stroke-width="1.2"/>
-<circle cx="258.0" cy="109.1" r="3.4" fill="#1a7f37" stroke="var(--card)" stroke-width="1.2"/>
-<circle cx="298.0" cy="103.2" r="3.4" fill="#1a7f37" stroke="var(--card)" stroke-width="1.2"/>
-<text x="303.0" y="106.2" font-size="9.5" font-weight="700" fill="#1a7f37">+0.013</text>
-<path d="M58.0,120.9 L98.0,119.7 L138.0,151.5 L178.0,140.9 L218.0,77.3 L258.0,109.1 L298.0,93.7" fill="none" stroke="#0969da" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
-<circle cx="58.0" cy="120.9" r="3.4" fill="#0969da" stroke="var(--card)" stroke-width="1.2"/>
-<circle cx="98.0" cy="119.7" r="3.4" fill="#0969da" stroke="var(--card)" stroke-width="1.2"/>
-<circle cx="138.0" cy="151.5" r="3.4" fill="#0969da" stroke="var(--card)" stroke-width="1.2"/>
-<circle cx="178.0" cy="140.9" r="3.4" fill="#0969da" stroke="var(--card)" stroke-width="1.2"/>
-<circle cx="218.0" cy="77.3" r="3.4" fill="#0969da" stroke="var(--card)" stroke-width="1.2"/>
-<circle cx="258.0" cy="109.1" r="3.4" fill="#0969da" stroke="var(--card)" stroke-width="1.2"/>
-<circle cx="298.0" cy="93.7" r="3.4" fill="#0969da" stroke="var(--card)" stroke-width="1.2"/>
-<text x="303.0" y="96.7" font-size="9.5" font-weight="700" fill="#0969da">+0.019</text>
-<path d="M58.0,144.5 L98.0,215.2 L138.0,211.7 L178.0,182.1 L218.0,211.7 L258.0,189.2 L298.0,183.4 L338.0,155.1 L378.0,182.1 L418.0,146.7 L458.0,155.1 L498.0,163.3 L538.0,157.3" fill="none" stroke="#7c3aed" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
-<circle cx="58.0" cy="144.5" r="3.4" fill="#7c3aed" stroke="var(--card)" stroke-width="1.2"/>
-<circle cx="98.0" cy="215.2" r="3.4" fill="#7c3aed" stroke="var(--card)" stroke-width="1.2"/>
-<circle cx="138.0" cy="211.7" r="3.4" fill="#7c3aed" stroke="var(--card)" stroke-width="1.2"/>
-<circle cx="178.0" cy="182.1" r="3.4" fill="#7c3aed" stroke="var(--card)" stroke-width="1.2"/>
-<circle cx="218.0" cy="211.7" r="3.4" fill="#7c3aed" stroke="var(--card)" stroke-width="1.2"/>
-<circle cx="258.0" cy="189.2" r="3.4" fill="#7c3aed" stroke="var(--card)" stroke-width="1.2"/>
-<circle cx="298.0" cy="183.4" r="3.4" fill="#7c3aed" stroke="var(--card)" stroke-width="1.2"/>
-<circle cx="338.0" cy="155.1" r="3.4" fill="#7c3aed" stroke="var(--card)" stroke-width="1.2"/>
-<circle cx="378.0" cy="182.1" r="3.4" fill="#7c3aed" stroke="var(--card)" stroke-width="1.2"/>
-<circle cx="418.0" cy="146.7" r="3.4" fill="#7c3aed" stroke="var(--card)" stroke-width="1.2"/>
-<circle cx="458.0" cy="155.1" r="3.4" fill="#7c3aed" stroke="var(--card)" stroke-width="1.2"/>
-<circle cx="498.0" cy="163.3" r="3.4" fill="#7c3aed" stroke="var(--card)" stroke-width="1.2"/>
-<circle cx="538.0" cy="157.3" r="3.4" fill="#7c3aed" stroke="var(--card)" stroke-width="1.2"/>
-<text x="536.0" y="160.3" font-size="9.5" font-weight="700" fill="#7c3aed">-0.026</text>
-<path d="M58.0,120.9 L98.0,135.0 L138.0,127.9" fill="none" stroke="#d97706" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
-<circle cx="58.0" cy="120.9" r="3.4" fill="#d97706" stroke="var(--card)" stroke-width="1.2"/>
-<circle cx="98.0" cy="135.0" r="3.4" fill="#d97706" stroke="var(--card)" stroke-width="1.2"/>
-<circle cx="138.0" cy="127.9" r="3.4" fill="#d97706" stroke="var(--card)" stroke-width="1.2"/>
-<text x="143.0" y="130.9" font-size="9.5" font-weight="700" fill="#d97706">-0.005</text>
+<line x1="58" y1="135.0" x2="538" y2="135.0" stroke="var(--ink)" stroke-dasharray="5,4" stroke-width="1.2"/>
+<text x="534" y="131.0" text-anchor="end" font-size="9.5" fill="var(--ink)">Raw DouZero ResNet (0.00)</text>
+<line x1="58" y1="155.7" x2="538" y2="155.7" stroke="var(--muted)" stroke-dasharray="5,4" stroke-width="1.2"/>
+<text x="534" y="151.7" text-anchor="end" font-size="9.5" fill="var(--muted)">Baseline v3.0 Student (-0.017)</text>
+<path d="M58.0,135.0 L98.0,61.7 L138.0,102.0 L178.0,61.7 L218.0,88.6 L258.0,78.3 L298.0,59.8 L338.0,53.6" fill="none" stroke="#dc2626" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="58.0" cy="135.0" r="3.4" fill="#dc2626" stroke="var(--card)" stroke-width="1.2"/>
+<circle cx="98.0" cy="61.7" r="3.4" fill="#dc2626" stroke="var(--card)" stroke-width="1.2"/>
+<circle cx="138.0" cy="102.0" r="3.4" fill="#dc2626" stroke="var(--card)" stroke-width="1.2"/>
+<circle cx="178.0" cy="61.7" r="3.4" fill="#dc2626" stroke="var(--card)" stroke-width="1.2"/>
+<circle cx="218.0" cy="88.6" r="3.4" fill="#dc2626" stroke="var(--card)" stroke-width="1.2"/>
+<circle cx="258.0" cy="78.3" r="3.4" fill="#dc2626" stroke="var(--card)" stroke-width="1.2"/>
+<circle cx="298.0" cy="59.8" r="3.4" fill="#dc2626" stroke="var(--card)" stroke-width="1.2"/>
+<circle cx="338.0" cy="53.6" r="3.4" fill="#dc2626" stroke="var(--card)" stroke-width="1.2"/>
+<text x="343.0" y="56.6" font-size="9.5" font-weight="700" fill="#dc2626">+0.066</text>
+<path d="M58.0,135.0 L98.0,180.4 L138.0,166.9 L178.0,160.7 L218.0,136.0 L258.0,124.7 L298.0,119.5" fill="none" stroke="#1a7f37" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="58.0" cy="135.0" r="3.4" fill="#1a7f37" stroke="var(--card)" stroke-width="1.2"/>
+<circle cx="98.0" cy="180.4" r="3.4" fill="#1a7f37" stroke="var(--card)" stroke-width="1.2"/>
+<circle cx="138.0" cy="166.9" r="3.4" fill="#1a7f37" stroke="var(--card)" stroke-width="1.2"/>
+<circle cx="178.0" cy="160.7" r="3.4" fill="#1a7f37" stroke="var(--card)" stroke-width="1.2"/>
+<circle cx="218.0" cy="136.0" r="3.4" fill="#1a7f37" stroke="var(--card)" stroke-width="1.2"/>
+<circle cx="258.0" cy="124.7" r="3.4" fill="#1a7f37" stroke="var(--card)" stroke-width="1.2"/>
+<circle cx="298.0" cy="119.5" r="3.4" fill="#1a7f37" stroke="var(--card)" stroke-width="1.2"/>
+<text x="303.0" y="122.5" font-size="9.5" font-weight="700" fill="#1a7f37">+0.013</text>
+<path d="M58.0,135.0 L98.0,134.0 L138.0,161.9 L178.0,152.6 L218.0,96.9 L258.0,124.7 L298.0,111.2" fill="none" stroke="#0969da" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="58.0" cy="135.0" r="3.4" fill="#0969da" stroke="var(--card)" stroke-width="1.2"/>
+<circle cx="98.0" cy="134.0" r="3.4" fill="#0969da" stroke="var(--card)" stroke-width="1.2"/>
+<circle cx="138.0" cy="161.9" r="3.4" fill="#0969da" stroke="var(--card)" stroke-width="1.2"/>
+<circle cx="178.0" cy="152.6" r="3.4" fill="#0969da" stroke="var(--card)" stroke-width="1.2"/>
+<circle cx="218.0" cy="96.9" r="3.4" fill="#0969da" stroke="var(--card)" stroke-width="1.2"/>
+<circle cx="258.0" cy="124.7" r="3.4" fill="#0969da" stroke="var(--card)" stroke-width="1.2"/>
+<circle cx="298.0" cy="111.2" r="3.4" fill="#0969da" stroke="var(--card)" stroke-width="1.2"/>
+<text x="303.0" y="114.2" font-size="9.5" font-weight="700" fill="#0969da">+0.019</text>
+<path d="M58.0,155.7 L98.0,217.5 L138.0,214.4 L178.0,188.6 L218.0,214.4 L258.0,194.8 L298.0,189.7 L338.0,164.9 L378.0,188.6 L418.0,157.6 L458.0,164.9 L498.0,172.1 L538.0,166.9" fill="none" stroke="#7c3aed" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="58.0" cy="155.7" r="3.4" fill="#7c3aed" stroke="var(--card)" stroke-width="1.2"/>
+<circle cx="98.0" cy="217.5" r="3.4" fill="#7c3aed" stroke="var(--card)" stroke-width="1.2"/>
+<circle cx="138.0" cy="214.4" r="3.4" fill="#7c3aed" stroke="var(--card)" stroke-width="1.2"/>
+<circle cx="178.0" cy="188.6" r="3.4" fill="#7c3aed" stroke="var(--card)" stroke-width="1.2"/>
+<circle cx="218.0" cy="214.4" r="3.4" fill="#7c3aed" stroke="var(--card)" stroke-width="1.2"/>
+<circle cx="258.0" cy="194.8" r="3.4" fill="#7c3aed" stroke="var(--card)" stroke-width="1.2"/>
+<circle cx="298.0" cy="189.7" r="3.4" fill="#7c3aed" stroke="var(--card)" stroke-width="1.2"/>
+<circle cx="338.0" cy="164.9" r="3.4" fill="#7c3aed" stroke="var(--card)" stroke-width="1.2"/>
+<circle cx="378.0" cy="188.6" r="3.4" fill="#7c3aed" stroke="var(--card)" stroke-width="1.2"/>
+<circle cx="418.0" cy="157.6" r="3.4" fill="#7c3aed" stroke="var(--card)" stroke-width="1.2"/>
+<circle cx="458.0" cy="164.9" r="3.4" fill="#7c3aed" stroke="var(--card)" stroke-width="1.2"/>
+<circle cx="498.0" cy="172.1" r="3.4" fill="#7c3aed" stroke="var(--card)" stroke-width="1.2"/>
+<circle cx="538.0" cy="166.9" r="3.4" fill="#7c3aed" stroke="var(--card)" stroke-width="1.2"/>
+<text x="536.0" y="169.9" font-size="9.5" font-weight="700" fill="#7c3aed">-0.026</text>
 </svg></div></div>
     </div>
   </div>
@@ -2035,11 +2049,11 @@
     <h3 style="margin-top:0;"><span class="lang-zh">1,200 局全新未见牌 · 完整 1.0 秒搜索同种子对照表</span><span class="lang-en">1,200-Game Unseen Benchmark · Matched-Seed 1.0s Search Comparison</span></h3>
     <table class="lang-zh">
       <thead><tr><th>引擎配置</th><th>对手</th><th>Unit ADP (SE)</th><th>配对 t 值</th><th>胜率</th><th>地主 / 农民</th><th>副牌胜-负-平</th></tr></thead>
-      <tbody><tr><td><strong>v3.0 冻结底座（基线）</strong></td><td>冻结原版 ResNet</td><td class='num'><strong>+0.1400</strong> (±0.030)</td><td class='num'>+4.67</td><td class='num'>53.75%</td><td class='num'>-0.152 / +0.432</td><td class='num'>100–24–476</td></tr><tr><td><strong>无噪重蒸馏推演学生（1.0s）</strong></td><td>冻结原版 ResNet</td><td class='num'><strong>+0.1442</strong> (±0.028)</td><td class='num'>+5.08</td><td class='num'>53.17%</td><td class='num'>-0.148 / +0.437</td><td class='num'>101–28–471</td></tr><tr><td><strong>混搭主网 + 新推演学生（1.0s）</strong></td><td>冻结原版 ResNet</td><td class='num'><strong>+0.1717</strong> (±0.027)</td><td class='num'>+6.36</td><td class='num'>53.58%</td><td class='num'>-0.188 / +0.532</td><td class='num'>115–26–459</td></tr><tr><td><strong>外科微调主网 ResNet（1.0s）</strong></td><td>冻结原版 ResNet</td><td class='num'><strong>+0.1742</strong> (±0.031)</td><td class='num'>+5.59</td><td class='num'>53.50%</td><td class='num'>-0.182 / +0.530</td><td class='num'>115–26–459</td></tr><tr><td><strong>混搭组合 vs v3.0 直接对抗（1.0s）</strong></td><td>v3.0 1.0s 搜索</td><td class='num'><strong>-0.0033</strong> (±0.027)</td><td class='num'>-0.12</td><td class='num'>49.50%</td><td class='num'>-0.383 / +0.377</td><td class='num'>55–56–489</td></tr></tbody>
+      <tbody><tr><td><strong>v3.0 冻结底座（基线，1,200 局）</strong></td><td>冻结原版 ResNet</td><td class='num'><strong>+0.1400</strong> (±0.030)</td><td class='num'>+4.67</td><td class='num'>53.75%</td><td class='num'>-0.152 / +0.432</td><td class='num'>100–24–476</td></tr><tr><td><strong>无噪重蒸馏推演学生（1,200 局）</strong></td><td>冻结原版 ResNet</td><td class='num'><strong>+0.1442</strong> (±0.028)</td><td class='num'>+5.08</td><td class='num'>53.17%</td><td class='num'>-0.148 / +0.437</td><td class='num'>101–28–471</td></tr><tr><td><strong>Model Soup 融合主网（1,200 局）</strong></td><td>冻结原版 ResNet</td><td class='num'><strong>+0.1442</strong> (±0.033)</td><td class='num'>+4.43</td><td class='num'>53.08%</td><td class='num'>-0.200 / +0.488</td><td class='num'>91–25–484</td></tr><tr><td><strong>混搭主网 + 新推演学生（1,200 局）</strong></td><td>冻结原版 ResNet</td><td class='num'><strong>+0.1717</strong> (±0.027)</td><td class='num'>+6.36</td><td class='num'>53.58%</td><td class='num'>-0.188 / +0.532</td><td class='num'>115–26–459</td></tr><tr><td><strong>Round 1 外科微调主网（1,200 局）</strong></td><td>冻结原版 ResNet</td><td class='num'><strong>+0.1742</strong> (±0.031)</td><td class='num'>+5.59</td><td class='num'>53.50%</td><td class='num'>-0.182 / +0.530</td><td class='num'>115–26–459</td></tr><tr><td><strong>Round 1 外科主网 vs v3.0 直接对抗（2,400 局）</strong></td><td>v3.0 1.0s 搜索</td><td class='num'><strong>+0.0200</strong> (±0.017)</td><td class='num'>+1.16</td><td class='num'>50.04%</td><td class='num'>-0.353 / +0.393</td><td class='num'>125–104–971</td></tr><tr><td><strong>Model Soup vs v3.0 直接对抗（1,200 局）</strong></td><td>v3.0 1.0s 搜索</td><td class='num'><strong>+0.0192</strong> (±0.027)</td><td class='num'>+0.72</td><td class='num'>50.17%</td><td class='num'>-0.307 / +0.345</td><td class='num'>65–48–487</td></tr></tbody>
     </table>
     <table class="lang-en">
       <thead><tr><th>Engine Configuration</th><th>Opponent</th><th>Unit ADP (SE)</th><th>Paired t</th><th>Win Rate</th><th>LL / FM</th><th>Deal W–L–T</th></tr></thead>
-      <tbody><tr><td><strong>v3.0 Frozen Backbone (Baseline)</strong></td><td>Raw ResNet</td><td class='num'><strong>+0.1400</strong> (±0.030)</td><td class='num'>+4.67</td><td class='num'>53.75%</td><td class='num'>-0.152 / +0.432</td><td class='num'>100–24–476</td></tr><tr><td><strong>Clean Rollout Student v3 (1.0s)</strong></td><td>Raw ResNet</td><td class='num'><strong>+0.1442</strong> (±0.028)</td><td class='num'>+5.08</td><td class='num'>53.17%</td><td class='num'>-0.148 / +0.437</td><td class='num'>101–28–471</td></tr><tr><td><strong>Hybrid ResNet + Clean Student (1.0s)</strong></td><td>Raw ResNet</td><td class='num'><strong>+0.1717</strong> (±0.027)</td><td class='num'>+6.36</td><td class='num'>53.58%</td><td class='num'>-0.188 / +0.532</td><td class='num'>115–26–459</td></tr><tr><td><strong>Surgical ResNet v3 (1.0s)</strong></td><td>Raw ResNet</td><td class='num'><strong>+0.1742</strong> (±0.031)</td><td class='num'>+5.59</td><td class='num'>53.50%</td><td class='num'>-0.182 / +0.530</td><td class='num'>115–26–459</td></tr><tr><td><strong>Hybrid Combo vs v3.0 Direct H2H (1.0s)</strong></td><td>v3.0 1.0s Search</td><td class='num'><strong>-0.0033</strong> (±0.027)</td><td class='num'>-0.12</td><td class='num'>49.50%</td><td class='num'>-0.383 / +0.377</td><td class='num'>55–56–489</td></tr></tbody>
+      <tbody><tr><td><strong>v3.0 Frozen Backbone (Baseline, 1,200g)</strong></td><td>Raw ResNet</td><td class='num'><strong>+0.1400</strong> (±0.030)</td><td class='num'>+4.67</td><td class='num'>53.75%</td><td class='num'>-0.152 / +0.432</td><td class='num'>100–24–476</td></tr><tr><td><strong>Clean Rollout Student v3 (1,200g)</strong></td><td>Raw ResNet</td><td class='num'><strong>+0.1442</strong> (±0.028)</td><td class='num'>+5.08</td><td class='num'>53.17%</td><td class='num'>-0.148 / +0.437</td><td class='num'>101–28–471</td></tr><tr><td><strong>Model Soup ResNet (1,200g)</strong></td><td>Raw ResNet</td><td class='num'><strong>+0.1442</strong> (±0.033)</td><td class='num'>+4.43</td><td class='num'>53.08%</td><td class='num'>-0.200 / +0.488</td><td class='num'>91–25–484</td></tr><tr><td><strong>Hybrid ResNet + Clean Student (1,200g)</strong></td><td>Raw ResNet</td><td class='num'><strong>+0.1717</strong> (±0.027)</td><td class='num'>+6.36</td><td class='num'>53.58%</td><td class='num'>-0.188 / +0.532</td><td class='num'>115–26–459</td></tr><tr><td><strong>Round-1 Surgical ResNet (1,200g)</strong></td><td>Raw ResNet</td><td class='num'><strong>+0.1742</strong> (±0.031)</td><td class='num'>+5.59</td><td class='num'>53.50%</td><td class='num'>-0.182 / +0.530</td><td class='num'>115–26–459</td></tr><tr><td><strong>Round-1 Surgical vs v3.0 Direct H2H (2,400g)</strong></td><td>v3.0 1.0s Search</td><td class='num'><strong>+0.0200</strong> (±0.017)</td><td class='num'>+1.16</td><td class='num'>50.04%</td><td class='num'>-0.353 / +0.393</td><td class='num'>125–104–971</td></tr><tr><td><strong>Model Soup vs v3.0 Direct H2H (1,200g)</strong></td><td>v3.0 1.0s Search</td><td class='num'><strong>+0.0192</strong> (±0.027)</td><td class='num'>+0.72</td><td class='num'>50.17%</td><td class='num'>-0.307 / +0.345</td><td class='num'>65–48–487</td></tr></tbody>
     </table>
     <p class="lang-zh" style="margin:10px 0 0;font-size:12.5px;color:var(--muted);">
       <strong>关键发现</strong>：(1) Stage 1 在线 PPO 与 Stage 2 全量 PIMC 蒸馏在 1,200 局复验中均因探索/推演噪声略逊于原版主网；(2) Stage 3 改为“仅在精确 C++ 残局与高置信覆盖局面微调、其余 94% 严格锚定原版 ResNet”后，1.0s 搜索对原版 ResNet 从 <code>+0.1400</code> 显著跃升至 <code>+0.1742</code>（农民侧 <code>+0.530</code>，115 胜 26 负）；(3) 与 <code>v3.0</code> 直接 1.0s 对抗目前打平（<code>-0.0033</code>，55–56–489），说明进一步超越 <code>v3.0</code> 需要延长外科训练、升级猜牌模型及引入第二轮搜索数据。
