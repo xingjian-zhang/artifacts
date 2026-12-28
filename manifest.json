@@ -22,11 +22,11 @@
     "doudizhu-ai-architecture": {
       "title": "doudizhu-ai 算法与系统技术报告",
       "source_file": "live_report.html",
-      "source_sha256": "632493b40ccc3ceb4feb37deebe2b7e815a1e7b783099d2800ce04ffc7820182",
-      "published_sha256": "632493b40ccc3ceb4feb37deebe2b7e815a1e7b783099d2800ce04ffc7820182",
+      "source_sha256": "baa85523d46211bfbafc8e9860c024fe6c3d7b3713d4d1a52d25a14011d420ba",
+      "published_sha256": "baa85523d46211bfbafc8e9860c024fe6c3d7b3713d4d1a52d25a14011d420ba",
       "indexed": false,
       "created": "2026-12-26",
-      "updated": "2026-12-27"
+      "updated": "2026-12-28"
     },
     "flyaoc": {
       "title": "FlyAOC: Evaluating Agentic Ontology Curation of Drosophila Scientific Knowledge Bases",
