@@ -58,11 +58,11 @@
     "narrative-trace-tracker": {
       "title": "Chapter 5 Experiment Tracker",
       "source_file": "index.html",
-      "source_sha256": "3f5a041f3f291fd47b20818a8a85664369eacabe883c16134aef86f78e8f79ca",
-      "published_sha256": "c24ff89f0eb11df4d1a850e8403615c874a34251293e40880dd2db5ed5ebcf7f",
+      "source_sha256": "db818ec9334c08460b21d5b6da020879ab1e6f252402b52d040b2666ec8dbed7",
+      "published_sha256": "3051c56b944ff7fea12f3f2afb8ba3824eb26ce34443e3b9276627f86922d7d8",
       "indexed": false,
       "created": "2026-12-03",
-      "updated": "2026-12-24"
+      "updated": "2026-12-28"
     },
     "nll-sweet-spot-probe": {
       "title": "NLL Sweet-Spot Calibration & Thinking Surgery Probe",
