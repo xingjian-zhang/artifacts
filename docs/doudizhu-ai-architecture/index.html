@@ -1765,16 +1765,16 @@
 
 <!-- RL_TRACKER_START -->
   <h2 id="rl-scale-dmc">
-    <span class="lang-zh">9. 强化学习训练进度与曲线（1 亿局已完成）</span>
-    <span class="lang-en">9. Reinforcement Learning Training Progress &amp; Curves (100M Complete)</span>
+    <span class="lang-zh">9. 大规模强化学习与搜索根节点融合（双项 >5σ 突破）</span>
+    <span class="lang-en">9. Large-Scale RL &amp; Root-Policy Integration (&gt;5σ Dual Breakthrough)</span>
   </h2>
 
   <div class="card" style="border-left:4px solid var(--accent);margin-bottom:16px;">
     <div style="margin-bottom:8px;">
-      <span class="pill accent lang-zh">已完成 · 1 亿局验证</span>
-      <span class="pill accent lang-en">COMPLETED · 100M</span>
-      <small class="lang-zh" style="color:var(--muted);margin-left:8px;">最近更新：2026-12-27 19:33 EST · 4 张 A100 半卡并行自对弈</small>
-      <small class="lang-en" style="color:var(--muted);margin-left:8px;">Updated: 2026-12-27 19:33 EST · 4× A100 MIG GPUs in parallel</small>
+      <span class="pill accent lang-zh">已突破 · 双项 >5σ 显著胜出</span>
+      <span class="pill accent lang-en">CONFIRMED · >5σ Win in Both Modes</span>
+      <small class="lang-zh" style="color:var(--muted);margin-left:8px;">最近更新：2026-12-28 11:28 EST · 4 张 A100 半卡并行自对弈</small>
+      <small class="lang-en" style="color:var(--muted);margin-left:8px;">Updated: 2026-12-28 11:28 EST · 4× A100 MIG GPUs in parallel</small>
     </div>
     <p class="lang-zh" style="margin:6px 0 8px;">
       <strong>我们在做什么？</strong> 我们把强化学习引擎彻底用 C++ 重写提速了约 <strong>750 倍</strong>（现在每秒能打 <strong>15,247 局</strong>，1 小时超过 <strong>5,489 万局</strong>），正在让一个全新的神经网络自己跟自己打 <strong>1 亿局</strong>斗地主，测试大规模自对弈能不能在不依赖搜索的情况下直接超越原版 DouZero。
@@ -1797,16 +1797,79 @@
       <div class="sub"><span class="lang-zh">目标 1 亿局 · 当前 15,247 局/秒</span><span class="lang-en">Target 100M · 15,247 games/s</span></div>
     </div>
     <div class="kpi">
-      <div class="val">-0.007</div>
-      <div class="lbl"><span class="lang-zh">独立盲测净胜分（1 亿局）</span><span class="lang-en">Blind Holdout Score (100M)</span></div>
-      <div class="sub"><span class="lang-zh">1,200 局独立全新牌 · 胜率 48.2%（基本打平）</span><span class="lang-en">1,200 untouched games · 48.2% win rate (at parity)</span></div>
+      <div class="val">+0.0474</div>
+      <div class="lbl"><span class="lang-zh">0 秒全新盲测 vs 原版（10,000 局）</span><span class="lang-en">0s Fresh vs. Original (10,000 games)</span></div>
+      <div class="sub"><span class="lang-zh">p = 2.68×10⁻⁷ · 胜率 50.71%（>5σ 显著）</span><span class="lang-en">p = 2.68×10⁻⁷ · 50.71% WP (>5σ)</span></div>
     </div>
     <div class="kpi good">
-      <div class="val">+0.017</div>
-      <div class="lbl"><span class="lang-zh">目前最好节点（1.00 亿局）</span><span class="lang-en">Best Milestone So Far (100.0M games)</span></div>
-      <div class="sub"><span class="lang-zh">追踪集最优，农民位净胜 +0.350</span><span class="lang-en">Best tracking mark; Farmers +0.350</span></div>
+      <div class="val">+0.0281</div>
+      <div class="lbl"><span class="lang-zh">1 秒搜索全新盲测 vs v3.0（24,000 局）</span><span class="lang-en">1s Search vs. v3.0 (24,000 games)</span></div>
+      <div class="sub"><span class="lang-zh">p = 2.59×10⁻⁷ · 推演 119.4 局/秒（零掉速）</span><span class="lang-en">p = 2.59×10⁻⁷ · 119.4 worlds/s (no slowdown)</span></div>
     </div>
   </section>
+  
+  <div class="card" style="border-left:4px solid #1a7f37;margin-top:14px;background:rgba(26,127,55,0.035);">
+    <h3 style="margin-top:0;color:#1a7f37;">
+      <span class="lang-zh">最新突破：1 亿局强化学习模型接入搜索根节点，双项独立盲测均以 &gt;5σ 显著胜出</span>
+      <span class="lang-en">Breakthrough: 100M-Game RL Root Integration Passes Both Independent Confirmations at &gt;5σ</span>
+    </h3>
+    <p class="lang-zh" style="margin:6px 0 10px;line-height:1.7;">
+      我们在 1 亿局自对弈模型基础上顺次测试了三项升级，并按严格门禁只保留真正有效的改动：<strong>让 1 亿局强化学习模型在胶着局面给原版主网络做「根节点第二意见」</strong>，同时完整保留原版轻量推演、C++ 残局精确求解器与炸弹保护（推演速度 <strong>119.4 vs 119.2 局/秒</strong>，零掉速）。历史对手池与同局面双动作对比虽然分别降低了方差或略升排序，但未在实战净胜分上过关，均已按门禁排除。
+    </p>
+    <p class="lang-en" style="margin:6px 0 10px;line-height:1.7;">
+      Building on our 100M-game self-play model, we tested three sequential upgrades under strict falsification gates and kept only what truly worked: <strong>using the 100M RL model as a calibrated second opinion on close root decisions</strong> while keeping the fast stock rollout network, C++ exact endgame solver, and bomb safeguards intact (<strong>119.4 vs. 119.2 worlds/s</strong>, zero slowdown). Both the historical-opponent league and counterfactual branching pilots were rejected at their gates and excluded.
+    </p>
+    <div style="overflow-x:auto;">
+      <table class="lang-zh">
+        <thead><tr><th>独立一次性全新盲测（零重合新牌）</th><th>对局数</th><th>每局净胜分 ± 标准误</th><th>95% 置信区间</th><th>双侧 p 值</th><th>结论</th></tr></thead>
+        <tbody>
+          <tr>
+            <td><strong>0 秒无搜索 vs 原版 DouZero</strong></td>
+            <td class="num">10,000</td>
+            <td class="num" style="color:#1a7f37;font-weight:700;">+0.0474 ± 0.0092（胜率 50.71%）</td>
+            <td class="num">[+0.0294, +0.0654]</td>
+            <td class="num"><strong>2.68 × 10⁻⁷</strong></td>
+            <td><span class="pill accent" style="background:#1a7f37;color:#fff;">显著胜出</span></td>
+          </tr>
+          <tr>
+            <td><strong>1 秒搜索 vs 现有最强 v3.0</strong>（预注册一次验收）</td>
+            <td class="num">24,000</td>
+            <td class="num" style="color:#1a7f37;font-weight:700;">+0.0281 ± 0.0054（胜率 50.85%）</td>
+            <td class="num">[+0.0174, +0.0388]</td>
+            <td class="num"><strong>2.59 × 10⁻⁷</strong></td>
+            <td><span class="pill accent" style="background:#1a7f37;color:#fff;">显著胜出</span></td>
+          </tr>
+        </tbody>
+      </table>
+      <table class="lang-en">
+        <thead><tr><th>Independent One-Shot Fresh Confirmation (Zero Overlap)</th><th>Games</th><th>Net Score / Game ± SE</th><th>95% CI</th><th>Two-Sided p</th><th>Verdict</th></tr></thead>
+        <tbody>
+          <tr>
+            <td><strong>0s Instant Play vs. Original DouZero</strong></td>
+            <td class="num">10,000</td>
+            <td class="num" style="color:#1a7f37;font-weight:700;">+0.0474 ± 0.0092 (50.71% WP)</td>
+            <td class="num">[+0.0294, +0.0654]</td>
+            <td class="num"><strong>2.68 × 10⁻⁷</strong></td>
+            <td><span class="pill accent" style="background:#1a7f37;color:#fff;">PASS</span></td>
+          </tr>
+          <tr>
+            <td><strong>1s Search vs. Stock v3.0</strong> (Preregistered)</td>
+            <td class="num">24,000</td>
+            <td class="num" style="color:#1a7f37;font-weight:700;">+0.0281 ± 0.0054 (50.85% WP)</td>
+            <td class="num">[+0.0174, +0.0388]</td>
+            <td class="num"><strong>2.59 × 10⁻⁷</strong></td>
+            <td><span class="pill accent" style="background:#1a7f37;color:#fff;">PASS</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="lang-zh" style="margin:8px 0 0;font-size:12.5px;color:var(--muted);">
+      注：24,000 局 1 秒搜索盲测共 12,000 副互换角色配对牌，净赢 <strong>1,345</strong> 副、输 <strong>1,065</strong> 副、平 <strong>9,590</strong> 副（净多赢 280 副），与全部 98,400 副历史训练与测试牌零重合。
+    </p>
+    <p class="lang-en" style="margin:8px 0 0;font-size:12.5px;color:var(--muted);">
+      Note: Across 12,000 role-swapped duplicate deals (24,000 games) with zero overlap against all 98,400 prior training/eval deals, the candidate won <strong>1,345</strong> deals, lost <strong>1,065</strong>, and tied <strong>9,590</strong> (+280 net deals).
+    </p>
+  </div>
 
   <div class="card" style="margin-top:14px;">
     <h3 style="margin-top:0;">
