@@ -13,8 +13,8 @@
     "blind-story-read": {
       "title": "Story Blind Read",
       "source_file": "blind_read.html",
-      "source_sha256": "46707a56a5cacec43aa8bdf6a83611dc231fa9cba7aabb061dddddaa365531f0",
-      "published_sha256": "607afdb76214e49330d137a4a3ef4436b4f7d76ecb5ca6248249523dac65901a",
+      "source_sha256": "2887a69cb87d542ae1607fcc61c978497e31a51e8d3eb92803cc5d3158891a78",
+      "published_sha256": "c21764a592006af66a297a1e86648eca5ffe7ec0648c33d9cbaa76cf978dd0da",
       "indexed": false,
       "created": "2026-12-29",
       "updated": "2026-12-29"
