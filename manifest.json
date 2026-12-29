@@ -10,6 +10,15 @@
       "created": "2026-12-05",
       "updated": "2026-12-06"
     },
+    "blind-story-read": {
+      "title": "Story Blind Read",
+      "source_file": "blind_read.html",
+      "source_sha256": "46707a56a5cacec43aa8bdf6a83611dc231fa9cba7aabb061dddddaa365531f0",
+      "published_sha256": "607afdb76214e49330d137a4a3ef4436b4f7d76ecb5ca6248249523dac65901a",
+      "indexed": false,
+      "created": "2026-12-29",
+      "updated": "2026-12-29"
+    },
     "derivative-linear-map": {
       "title": "The Derivative Is a Linear Map",
       "source_file": "derivative-linear-map.html",
