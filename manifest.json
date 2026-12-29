@@ -22,8 +22,8 @@
     "doudizhu-ai-architecture": {
       "title": "doudizhu-ai 算法与系统技术报告",
       "source_file": "doudizhu_ai_report.html",
-      "source_sha256": "ba4729bf09d6c1ad88147dcea275732956e963c6f23b0f192d13a2884847db4e",
-      "published_sha256": "bdbee32671d11338ea58966345272bc7cecc82a1b04adc57927fe5e9f9b776aa",
+      "source_sha256": "e0fd2d72dab3e8fc968e5c28d682fd26ee40d067664158c58a884f4f0ff57289",
+      "published_sha256": "77de7d4f8648f22cd3c887a448718f8b0ff7efb87b45d27167e97bf9d9e06b88",
       "indexed": false,
       "created": "2026-12-26",
       "updated": "2026-12-29"
