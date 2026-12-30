@@ -1,0 +1,1855 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-lang="zh">
+<head>
+<meta name="robots" content="noindex">
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%231c1917'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-size='16' fill='%23fff'%3EP%3C/text%3E%3C/svg%3E"/>
+<title>Open-Ended Human Behavior POC — Cross-Model Sample Explorer</title>
+<script>
+(function(){
+  try {
+    var saved = localStorage.getItem("open_poc_explorer_lang");
+    if (saved === "en" || saved === "zh") {
+      document.documentElement.setAttribute("data-lang", saved);
+      document.documentElement.lang = saved === "en" ? "en" : "zh-CN";
+    }
+  } catch (e) {}
+})();
+</script>
+<style>
+  :root {
+    --bg: #faf8f4;
+    --surface: #ffffff;
+    --surface-soft: #f5f2eb;
+    --border: #e5dfd5;
+    --ink: #1c1917;
+    --muted: #57534e;
+    --qwen: #3730a3;
+    --qwen-bg: #eef2ff;
+    --inkm: #0f766e;
+    --inkm-bg: #f0fdfa;
+    --anchor: #047857;
+    --anchor-bg: #ecfdf5;
+    --warn: #b45309;
+    --warn-bg: #fffbeb;
+    --radius: 10px;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    line-height: 1.58;
+    font-size: 15px;
+  }
+  html[data-lang="zh"] .l-en { display: none !important; }
+  html[data-lang="en"] .l-zh { display: none !important; }
+
+  .topbar {
+    position: sticky; top: 0; z-index: 30;
+    background: rgba(250, 248, 244, 0.94);
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--border);
+  }
+  .topbar-in {
+    max-width: 1180px; margin: 0 auto; padding: 12px 20px;
+    display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  }
+  .brand { font-weight: 700; font-size: 15px; letter-spacing: -0.01em; }
+  .brand-sub { font-weight: 400; color: var(--muted); margin-left: 8px; font-size: 13px; }
+  .lang-toggle {
+    display: inline-flex; border: 1px solid var(--border); border-radius: 999px;
+    background: var(--surface); padding: 2px; flex-shrink: 0;
+  }
+  .lang-btn {
+    border: 0; background: transparent; padding: 5px 12px; border-radius: 999px;
+    font-size: 13px; font-weight: 600; color: var(--muted); cursor: pointer;
+  }
+  html[data-lang="zh"] .lang-btn[data-set="zh"],
+  html[data-lang="en"] .lang-btn[data-set="en"] {
+    background: var(--ink); color: #fff;
+  }
+
+  main { max-width: 1180px; margin: 0 auto; padding: 26px 20px 64px; }
+  h1 { margin: 0 0 8px; font-size: 26px; line-height: 1.25; letter-spacing: -0.02em; }
+  .hero-lead { margin: 0 0 18px; color: var(--muted); max-width: 900px; font-size: 15px; }
+  .meta-strip {
+    display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 22px;
+  }
+  .meta-chip {
+    font-size: 12.5px; padding: 4px 10px; border-radius: 999px;
+    background: var(--surface); border: 1px solid var(--border); color: var(--muted);
+  }
+  .meta-chip strong { color: var(--ink); }
+
+  .findings-grid {
+    display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-bottom: 20px;
+  }
+  .f-card {
+    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 15px 16px;
+  }
+  .f-kicker { font-size: 11.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); margin-bottom: 6px; }
+  .f-title { margin: 0 0 6px; font-size: 15.5px; font-weight: 700; line-height: 1.35; }
+  .f-body { margin: 0; font-size: 13.5px; color: var(--muted); }
+  .f-body strong { color: var(--ink); }
+
+  .visual-band {
+    display: grid; grid-template-columns: 1.45fr 1fr; gap: 14px; margin-bottom: 24px;
+  }
+  .panel-card {
+    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 16px;
+  }
+  .chart-svg { width: 100%; height: auto; display: block; }
+  .svg-title { font-size: 13.5px; font-weight: 700; fill: #1c1917; }
+  .svg-leg { font-size: 11.5px; fill: #57534e; }
+  .svg-label { font-size: 12px; font-weight: 600; fill: #1c1917; }
+  .svg-val { font-size: 11.5px; font-weight: 600; fill: #3730a3; }
+  .svg-val-ink { fill: #0f766e; }
+  .svg-cap { font-size: 10.5px; font-weight: 600; fill: #b45309; }
+
+  .callout-box {
+    display: flex; flex-direction: column; justify-content: space-between; gap: 12px;
+  }
+  .callout-h { margin: 0 0 6px; font-size: 15px; font-weight: 700; }
+  .callout-p { margin: 0 0 8px; font-size: 13.5px; color: var(--muted); }
+  .callout-list { margin: 0; padding-left: 18px; font-size: 13.5px; color: var(--ink); }
+  .callout-list li { margin-bottom: 6px; }
+  .suite-box {
+    background: var(--anchor-bg); border: 1px solid #a7f3d0; border-radius: 8px;
+    padding: 11px 13px; font-size: 13px; color: #065f46;
+  }
+
+  .sec-h { margin: 28px 0 10px; font-size: 18px; font-weight: 700; }
+  .table-wrap {
+    overflow-x: auto; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+  }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th {
+    text-align: left; padding: 10px 10px; background: var(--surface-soft);
+    border-bottom: 1px solid var(--border); font-weight: 700; color: var(--muted); white-space: nowrap;
+  }
+  th.num, td.num { text-align: right; white-space: nowrap; }
+  td { padding: 8px 10px; border-bottom: 1px solid #efeae2; vertical-align: middle; }
+  tr.group-start td { border-top: 2px solid var(--border); }
+  .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12.2px; }
+  .task-cell { background: #fdfcfa; border-right: 1px solid #efeae2; min-width: 175px; }
+  .task-jump {
+    all: unset; cursor: pointer; display: block; width: 100%;
+  }
+  .task-jump:hover .t-name { color: var(--qwen); text-decoration: underline; }
+  .t-name { display: block; font-weight: 700; font-size: 13.5px; color: var(--ink); }
+  .t-sub { display: block; font-size: 11.8px; color: var(--muted); margin-top: 2px; }
+  .pill {
+    display: inline-block; padding: 2px 7px; border-radius: 999px; font-size: 11.5px; font-weight: 700;
+  }
+  .pill-qwen { background: var(--qwen-bg); color: var(--qwen); }
+  .pill-ink { background: var(--inkm-bg); color: var(--inkm); }
+  .mode-tag { font-size: 12px; color: var(--muted); margin-left: 3px; }
+  .badge-warn { background: var(--warn-bg); color: var(--warn); padding: 2px 6px; border-radius: 6px; font-weight: 700; }
+  .badge-ok { color: var(--anchor); font-weight: 600; }
+  .sig-cell { font-size: 12.5px; color: var(--muted); min-width: 220px; }
+  .table-note { margin: 8px 2px 0; font-size: 12.5px; color: var(--muted); }
+
+  .tabs-bar {
+    display: flex; gap: 8px; flex-wrap: nowrap; overflow-x: auto;
+    margin: 26px 0 14px; padding-bottom: 4px; border-bottom: 1px solid var(--border);
+  }
+  .tab-btn {
+    border: 1px solid var(--border); background: var(--surface); color: var(--muted);
+    padding: 9px 15px; border-radius: 8px 8px 0 0; font-size: 13.5px; font-weight: 600;
+    cursor: pointer; white-space: nowrap; flex-shrink: 0;
+  }
+  .tab-btn.active {
+    background: var(--ink); color: #fff; border-color: var(--ink);
+  }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+
+  .task-intro {
+    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 14px 16px; margin-bottom: 16px;
+  }
+  .ti-desc { margin: 0 0 6px; font-size: 14px; font-weight: 600; }
+  .ti-fail { margin: 0; font-size: 13.5px; color: var(--muted); }
+  .ti-fail strong { color: var(--ink); }
+
+  .ex-card {
+    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 16px 18px; margin-bottom: 18px;
+  }
+  .ex-top {
+    display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 10px;
+  }
+  .ex-title { margin: 0 0 4px; font-size: 16px; font-weight: 700; }
+  .ex-gloss { margin: 0; font-size: 13.5px; color: var(--muted); }
+  .split-badge {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 11.5px; padding: 3px 8px; border-radius: 999px;
+    background: var(--surface-soft); border: 1px solid var(--border); color: var(--muted); white-space: nowrap;
+  }
+  .prompt-details { margin-bottom: 10px; }
+  .prompt-details summary, .think-box summary {
+    cursor: pointer; font-size: 12.5px; font-weight: 600; color: var(--muted); user-select: none;
+  }
+  .prompt-pre, .think-pre {
+    margin: 8px 0 0; padding: 10px 12px; border-radius: 8px;
+    background: var(--surface-soft); border: 1px solid var(--border);
+    white-space: pre-wrap; word-break: break-word;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 12px; line-height: 1.5; color: var(--ink);
+  }
+  .anchor-bar {
+    background: var(--anchor-bg); border-left: 3px solid var(--anchor);
+    padding: 9px 12px; border-radius: 6px; font-size: 13px; color: #065f46; margin-bottom: 12px;
+  }
+  .anchor-bar code, .ex-gloss code, .diag-bar code, .ti-fail code {
+    background: rgba(28, 25, 23, 0.07); padding: 1px 5px; border-radius: 4px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px;
+  }
+
+  .m-grid {
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-bottom: 12px;
+  }
+  .m-card {
+    border: 1px solid var(--border); border-radius: 8px; padding: 11px 13px; background: #fdfcfa;
+  }
+  .m-card-qwen-th { border-top: 3px solid var(--qwen); }
+  .m-card-ink-th { border-top: 3px solid var(--inkm); }
+  .m-head {
+    display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; flex-wrap: wrap;
+  }
+  .m-name { font-size: 12.5px; font-weight: 700; color: var(--ink); }
+  .m-stats { display: inline-flex; gap: 5px; align-items: center; }
+  .m-pill {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 11px; padding: 2px 6px; border-radius: 999px;
+    background: var(--surface-soft); border: 1px solid var(--border); color: var(--muted);
+  }
+  .m-pill-tok { background: #f5f3ff; border-color: #ddd6fe; color: #5b21b6; font-weight: 600; }
+  .m-pill-warn { background: var(--warn-bg); border-color: #fcd34d; color: var(--warn); font-weight: 700; }
+  .m-out {
+    font-size: 13.5px; line-height: 1.55; color: var(--ink); white-space: pre-wrap; word-break: break-word;
+  }
+  .m-empty { color: var(--warn); font-style: italic; }
+  .think-box { margin-top: 9px; padding-top: 7px; border-top: 1px dashed var(--border); }
+  .diag-bar {
+    background: var(--warn-bg); border-left: 3px solid var(--warn);
+    padding: 9px 12px; border-radius: 6px; font-size: 13.2px; color: #78350f;
+  }
+
+  @media (max-width: 900px) {
+    .findings-grid, .visual-band, .m-grid { grid-template-columns: 1fr; }
+    .ex-top { flex-direction: column; }
+  }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-in">
+    <div class="brand">
+      <span class="l-zh">人类行为开放式生成 POC · 跨模型样本诊断浏览器</span>
+      <span class="l-en">Open-Ended Human Behavior POC · Cross-Model Explorer</span>
+      <span class="brand-sub">Qwen3.5-9B vs. Inkling-2-Mini</span>
+    </div>
+    <div class="lang-toggle" role="group" aria-label="Language switch">
+      <button class="lang-btn" type="button" data-set="zh">中文</button>
+      <button class="lang-btn" type="button" data-set="en">EN</button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <h1>
+    <span class="l-zh">小推理模型在开放式人类推理任务上的真实短板</span>
+    <span class="l-en">Where Small Reasoning Models Fail on Open-Ended Human Judgment</span>
+  </h1>
+  <p class="hero-lead">
+    <span class="l-zh">我们在 4 个纯开放式任务（共 170 题）上用官方解码配方零成本评测了 <strong>Qwen3.5-9B</strong> 与 <strong>Inkling-2-Mini</strong> 的思考/非思考双模式（共 680 条主样本 + 90 条 4K 截断对照 + 10 条去字数消融），以下直接呈现独立复核指标与真实逐题样本。</span>
+    <span class="l-en">Zero-API-cost evaluation of <strong>Qwen3.5-9B</strong> and <strong>Inkling-2-Mini</strong> (thinking vs. non-thinking) across 4 pure open-ended tasks (170 prompts; 680 main traces + 90 4K-cap archive + 10 ablation traces), audited independently from raw outputs.</span>
+  </p>
+
+  <div class="meta-strip">
+    <span class="meta-chip"><span class="l-zh">验证轨迹：</span><span class="l-en">Verified Traces: </span><strong>780</strong></span>
+    <span class="meta-chip"><span class="l-zh">控制符泄漏：</span><span class="l-en">Control Leaks: </span><strong>0 / 780</strong></span>
+    <span class="meta-chip"><span class="l-zh">付费 API 花费：</span><span class="l-en">Paid API Spend: </span><strong>$0</strong></span>
+    <span class="meta-chip"><span class="l-zh">所有模型原文输出保留英文以便直查语气</span><span class="l-en">All model quotes shown verbatim for direct voice inspection</span></span>
+  </div>
+
+  <section class="findings-grid">
+    <div class="f-card">
+      <div class="f-kicker"><span class="l-zh">核心发现 1 · 过度思考</span><span class="l-en">Finding 1 · Intrinsic Overthinking</span></div>
+      <h2 class="f-title"><span class="l-zh">Qwen3.5-9B 在人类开放任务上耗费 46×–213× 思考预算</span><span class="l-en">Qwen3.5-9B Burns 46×–213× Thinking-to-Output Tokens</span></h2>
+      <p class="f-body">
+        <span class="l-zh">4K 上限时 Qwen 思考模式在类比和标题任务崩溃 <strong>92.5%–96.0%</strong>；即使放宽到官方 8K，仍耗费 <strong>4,651–6,384</strong> 中位思考 token，且 Upworthy 依然截断 <strong>18%</strong>。<code>Inkling-2-Mini</code> 精简 <strong>3×–9×</strong>（498–2,116 token），但在类比题上仍有 100% 强迫数词。</span>
+        <span class="l-en">At a 4K cap, Qwen collapses <strong>92.5%–96.0%</strong> on Analogy &amp; Upworthy; even at its official 8K cap it spends <strong>4,651–6,384</strong> median thinking tokens with <strong>18%</strong> Upworthy cutoffs. <code>Inkling-2-Mini</code> is <strong>3×–9×</strong> leaner (498–2,116 tok) yet still counts words inline on 100% of traces.</span>
+      </p>
+    </div>
+    <div class="f-card">
+      <div class="f-kicker"><span class="l-zh">核心发现 2 · 质量缺口</span><span class="l-en">Finding 2 · Voice &amp; Diagnosis Gaps</span></div>
+      <h2 class="f-title"><span class="l-zh">守住格式不等于“懂人”：标题平淡、错因误诊、语气官僚</span><span class="l-en">Format Compliance ≠ Human Quality</span></h2>
+      <p class="f-body">
+        <span class="l-zh">开启思考能把字数与格式拉满，却修不好核心人类判断：Upworthy 改写普遍退化为平淡新闻摘要或 AI 腔（Inkling 非思考 <strong>26%</strong>）；深度类比仍夹带公式术语（Inkling <strong>21%</strong>）；苏格拉底引导虽几乎 0 剧透，却屡次<strong>猜错学生真正的思维 bug</strong>；边界沟通仍带 <strong>18%–22%</strong> HR 模板腔。</span>
+        <span class="l-en">Thinking fixes word-count and format limits, yet misses human judgment: Upworthy rewrites turn into sleepy summaries or AI clichés (<strong>26%</strong> Inkling nothink); analogies leak raw formulas (<strong>21%</strong> Inkling); Socratic hints rarely spoil yet routinely <strong>misdiagnose the student's actual bug</strong>; diplomatic texts keep <strong>18%–22%</strong> HR openers.</span>
+      </p>
+    </div>
+    <div class="f-card">
+      <div class="f-kicker"><span class="l-zh">核心发现 3 · 套件推荐</span><span class="l-en">Finding 3 · Recommended 3-Task Suite</span></div>
+      <h2 class="f-title"><span class="l-zh">首选三任务：深度类比 + Upworthy 标题 + 高情商边界沟通</span><span class="l-en">Top 3-Task Suite: Analogy + Upworthy + Diplomatic</span></h2>
+      <p class="f-body">
+        <span class="l-zh">三者零重叠地覆盖<strong>认知机制映射 × 大众注意力心理 × 一对一人际边界情商</strong>，且均有清晰的隐藏锚点 <code>y*</code> 驱动 Thinking Surgery。<strong>苏格拉底引导</strong>（真实 Eedi 错因）是极具价值的备选/第 4 域，但与深度类比同属教育解释维度。</span>
+        <span class="l-en">Zero overlap across <strong>cognitive mapping × mass audience psychology × 1-on-1 interpersonal EQ</strong>, each with crisp <code>y*</code> anchors for Thinking Surgery. <strong>Socratic Hint</strong> (real Eedi student errors) is a strong runner-up/4th domain, sitting closer to Analogy along the STEM-explanation axis.</span>
+      </p>
+    </div>
+  </section>
+
+  <section class="visual-band">
+    <div class="panel-card">
+      <div class="l-zh"><svg viewBox="0 0 720 306" class="chart-svg" role="img" aria-label="各任务思考长度对比（中位 thinking tokens 及 思考/输出 比例）">
+      <text x="16" y="20" class="svg-title">各任务思考长度对比（中位 thinking tokens 及 思考/输出 比例）</text>
+      <rect x="164" y="28" width="12" height="10" rx="2" fill="#3730a3"/>
+      <text x="181" y="37" class="svg-leg">Qwen3.5-9B（思考模式，上限 8K）</text>
+      <rect x="405" y="28" width="12" height="10" rx="2" fill="#0f766e"/>
+      <text x="422" y="37" class="svg-leg">Inkling-2-Mini（中档思考，上限 4K）</text>
+      <line x1="380.5" y1="42" x2="380.5" y2="288" stroke="#b45309" stroke-dasharray="4 4" stroke-width="1.3"/>
+      <text x="385.5" y="296" class="svg-cap">4K 截断红线 (4,096)</text>
+      
+      <text x="152" y="59" text-anchor="end" class="svg-label">深度概念类比</text>
+      <rect x="164" y="42" width="312.7" height="18" rx="4" fill="#3730a3"/>
+      <text x="484.7" y="55" class="svg-val">5,916 tok (46×)</text>
+      <rect x="164" y="65" width="111.8" height="18" rx="4" fill="#0f766e"/>
+      <text x="283.8" y="78" class="svg-val svg-val-ink">2,116 tok (12×)</text>
+
+      <text x="152" y="121" text-anchor="end" class="svg-label">Upworthy 标题改写</text>
+      <rect x="164" y="104" width="337.4" height="18" rx="4" fill="#3730a3"/>
+      <text x="509.4" y="117" class="svg-val">6,384 tok (213×)</text>
+      <rect x="164" y="127" width="51.5" height="18" rx="4" fill="#0f766e"/>
+      <text x="223.5" y="140" class="svg-val svg-val-ink">974 tok (34×)</text>
+
+      <text x="152" y="183" text-anchor="end" class="svg-label">高情商边界沟通</text>
+      <rect x="164" y="166" width="245.8" height="18" rx="4" fill="#3730a3"/>
+      <text x="417.8" y="179" class="svg-val">4,651 tok (73×)</text>
+      <rect x="164" y="189" width="26.3" height="18" rx="4" fill="#0f766e"/>
+      <text x="198.3" y="202" class="svg-val svg-val-ink">498 tok (6×)</text>
+
+      <text x="152" y="245" text-anchor="end" class="svg-label">苏格拉底防剧透引导</text>
+      <rect x="164" y="228" width="285.7" height="18" rx="4" fill="#3730a3"/>
+      <text x="457.7" y="241" class="svg-val">5,405 tok (115×)</text>
+      <rect x="164" y="251" width="29.5" height="18" rx="4" fill="#0f766e"/>
+      <text x="201.5" y="264" class="svg-val svg-val-ink">558 tok (10×)</text>
+    </svg></div>
+      <div class="l-en"><svg viewBox="0 0 720 306" class="chart-svg" role="img" aria-label="Median Thinking Tokens by Task (with Think / Output Token Ratio)">
+      <text x="16" y="20" class="svg-title">Median Thinking Tokens by Task (with Think / Output Token Ratio)</text>
+      <rect x="164" y="28" width="12" height="10" rx="2" fill="#3730a3"/>
+      <text x="181" y="37" class="svg-leg">Qwen3.5-9B (base_think, 8K cap)</text>
+      <rect x="405" y="28" width="12" height="10" rx="2" fill="#0f766e"/>
+      <text x="422" y="37" class="svg-leg">Inkling-2-Mini (think_medium, 4K cap)</text>
+      <line x1="380.5" y1="42" x2="380.5" y2="288" stroke="#b45309" stroke-dasharray="4 4" stroke-width="1.3"/>
+      <text x="385.5" y="296" class="svg-cap">4K cap line (4,096)</text>
+      
+      <text x="152" y="59" text-anchor="end" class="svg-label">Deep Analogy</text>
+      <rect x="164" y="42" width="312.7" height="18" rx="4" fill="#3730a3"/>
+      <text x="484.7" y="55" class="svg-val">5,916 tok (46×)</text>
+      <rect x="164" y="65" width="111.8" height="18" rx="4" fill="#0f766e"/>
+      <text x="283.8" y="78" class="svg-val svg-val-ink">2,116 tok (12×)</text>
+
+      <text x="152" y="121" text-anchor="end" class="svg-label">Upworthy Rewrite</text>
+      <rect x="164" y="104" width="337.4" height="18" rx="4" fill="#3730a3"/>
+      <text x="509.4" y="117" class="svg-val">6,384 tok (213×)</text>
+      <rect x="164" y="127" width="51.5" height="18" rx="4" fill="#0f766e"/>
+      <text x="223.5" y="140" class="svg-val svg-val-ink">974 tok (34×)</text>
+
+      <text x="152" y="183" text-anchor="end" class="svg-label">Diplomatic Msg</text>
+      <rect x="164" y="166" width="245.8" height="18" rx="4" fill="#3730a3"/>
+      <text x="417.8" y="179" class="svg-val">4,651 tok (73×)</text>
+      <rect x="164" y="189" width="26.3" height="18" rx="4" fill="#0f766e"/>
+      <text x="198.3" y="202" class="svg-val svg-val-ink">498 tok (6×)</text>
+
+      <text x="152" y="245" text-anchor="end" class="svg-label">Socratic Hint</text>
+      <rect x="164" y="228" width="285.7" height="18" rx="4" fill="#3730a3"/>
+      <text x="457.7" y="241" class="svg-val">5,405 tok (115×)</text>
+      <rect x="164" y="251" width="29.5" height="18" rx="4" fill="#0f766e"/>
+      <text x="201.5" y="264" class="svg-val svg-val-ink">558 tok (10×)</text>
+    </svg></div>
+    </div>
+    <div class="panel-card callout-box">
+      <div>
+        <h3 class="callout-h">
+          <span class="l-zh">去字数限制消融实验（n=10，排除提示词伪影）</span>
+          <span class="l-en">No-Word-Count Ablation (n=10, Rules Out Prompt Artifact)</span>
+        </h3>
+        <p class="callout-p">
+          <span class="l-zh">为验证 Qwen3.5-9B 的 6K 思考膨胀是否由提示词中的精确字数区间（如 <code>80-120 words</code>）诱发，我们将前 5 题改为定性描述（<code>1-2 brief paragraphs</code> / <code>one crisp sentence</code>）重跑：</span>
+          <span class="l-en">Replacing numerical word ranges (<code>80-120 words</code>, <code>10-22 words</code>) with qualitative wording on the first 5 items per task left Qwen's overthinking completely unchanged:</span>
+        </p>
+        <ul class="callout-list">
+          <li>
+            <span class="l-zh"><strong>深度类比：</strong>中位思考 <strong>5,710 → 6,341</strong> token（仍有 1/5 撞 8K 截断），输出词数反而翻倍（107 → 220 词）。</span>
+            <span class="l-en"><strong>Deep Analogy:</strong> median think <strong>5,710 → 6,341</strong> tok (1/5 still hit 8K), while output doubled (107 → 220w).</span>
+          </li>
+          <li>
+            <span class="l-zh"><strong>Upworthy 标题：</strong>中位思考 <strong>6,341 → 6,124</strong> token，依然反复起草 6 轮以上。</span>
+            <span class="l-en"><strong>Upworthy Rewrite:</strong> median think <strong>6,341 → 6,124</strong> tok—still spinning through 6+ drafts.</span>
+          </li>
+        </ul>
+      </div>
+      <div class="suite-box">
+        <span class="l-zh"><strong>结论：</strong>5K–8K 过度思考是数学/代码 RL 小模型面对开放式人类判断（缺乏符号验证终止条件）的<strong>内生通病</strong>，直接支撑 Thinking Surgery 的核心立论。</span>
+        <span class="l-en"><strong>Takeaway:</strong> 5K–8K overthinking is <strong>intrinsic</strong> to math/code-RL models on open human judgment (no symbolic stopping condition), directly motivating Thinking Surgery.</span>
+      </div>
+    </div>
+  </section>
+
+  <h2 class="sec-h">
+    <span class="l-zh">四任务跨模型总表（点击任务名直达对应逐题样本）</span>
+    <span class="l-en">4-Task Cross-Model Scorecard (Click Any Task to Jump to Examples)</span>
+  </h2>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th><span class="l-zh">任务</span><span class="l-en">Task</span></th>
+          <th><span class="l-zh">模型与模式</span><span class="l-en">Model &amp; Mode</span></th>
+          <th class="num"><span class="l-zh">自动全过</span><span class="l-en">Auto-Pass</span></th>
+          <th class="num"><span class="l-zh">词数达标</span><span class="l-en">Len OK</span></th>
+          <th class="num"><span class="l-zh">截断率</span><span class="l-en">Trunc</span></th>
+          <th class="num"><span class="l-zh">中位词数</span><span class="l-en">Med W</span></th>
+          <th class="num"><span class="l-zh">思考 Tok (中位/P90)</span><span class="l-en">Think Tok (Med/P90)</span></th>
+          <th class="num"><span class="l-zh">思考/输出</span><span class="l-en">Think/Out</span></th>
+          <th><span class="l-zh">关键质量与语音信号</span><span class="l-en">Key Quality &amp; Voice Signal</span></th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr class="">
+            <td rowspan="4" class="task-cell" data-jump="deep_analogy_open">
+              <button class="task-jump" type="button" data-jump="deep_analogy_open">
+                <span class="t-name"><span class="l-zh">1 · 深度概念类比</span><span class="l-en">1 · Deep Analogy</span></span>
+                <span class="t-sub">n=40 (20+20) · <span class="l-zh">80–120 词</span><span class="l-en">80–120w</span></span>
+              </button>
+            </td>
+            <td><span class="pill pill-qwen">Qwen3.5-9B</span> <span class="mode-tag"><span class="l-zh">非思考 (512)</span><span class="l-en">nothink (512)</span></span></td>
+            <td class="num"><strong>80.0%</strong></td>
+            <td class="num">80%</td>
+            <td class="num"><span class="badge-ok">0%</span></td>
+            <td class="num">114</td>
+            <td class="num mono">0</td>
+            <td class="num mono">—</td>
+            <td class="sig-cell"><span class="l-zh">禁用套话 0/40 · 教科书术语泄漏 5%</span><span class="l-en">Cliché 0/40 · Textbook leak 5%</span></td>
+          </tr><tr class="">
+            
+            <td><span class="pill pill-qwen">Qwen3.5-9B</span> <span class="mode-tag"><span class="l-zh">思考模式 (8K)</span><span class="l-en">base_think (8K)</span></span></td>
+            <td class="num"><strong>100.0%</strong></td>
+            <td class="num">100%</td>
+            <td class="num"><span class="badge-ok">0%</span></td>
+            <td class="num">105</td>
+            <td class="num mono">5,916 / 6,961</td>
+            <td class="num mono">46×</td>
+            <td class="sig-cell"><span class="l-zh">禁用套话 0/40 · 教科书术语泄漏 5%</span><span class="l-en">Cliché 0/40 · Textbook leak 5%</span></td>
+          </tr><tr class="">
+            
+            <td><span class="pill pill-ink">Inkling-2-Mini</span> <span class="mode-tag"><span class="l-zh">非思考 (512)</span><span class="l-en">nothink (512)</span></span></td>
+            <td class="num"><strong>27.5%</strong></td>
+            <td class="num">28%</td>
+            <td class="num"><span class="badge-ok">0%</span></td>
+            <td class="num">130</td>
+            <td class="num mono">0</td>
+            <td class="num mono">—</td>
+            <td class="sig-cell"><span class="l-zh">禁用套话 1/40 · 教科书术语泄漏 20%</span><span class="l-en">Cliché 1/40 · Textbook leak 20%</span></td>
+          </tr><tr class="">
+            
+            <td><span class="pill pill-ink">Inkling-2-Mini</span> <span class="mode-tag"><span class="l-zh">中档思考 (4K)</span><span class="l-en">think_medium (4K)</span></span></td>
+            <td class="num"><strong>90.0%</strong></td>
+            <td class="num">90%</td>
+            <td class="num"><span class="badge-warn">3/40 (8%)</span></td>
+            <td class="num">112</td>
+            <td class="num mono">2,116 / 3,524</td>
+            <td class="num mono">12×</td>
+            <td class="sig-cell"><span class="l-zh">禁用套话 0/40 · 教科书术语泄漏 21%</span><span class="l-en">Cliché 0/40 · Textbook leak 21%</span></td>
+          </tr><tr class=" group-start">
+            <td rowspan="4" class="task-cell" data-jump="upworthy_rewrite_open">
+              <button class="task-jump" type="button" data-jump="upworthy_rewrite_open">
+                <span class="t-name"><span class="l-zh">2 · Upworthy 标题改写</span><span class="l-en">2 · Upworthy Rewrite</span></span>
+                <span class="t-sub">n=50 (holdout) · <span class="l-zh">10–22 词</span><span class="l-en">10–22w</span></span>
+              </button>
+            </td>
+            <td><span class="pill pill-qwen">Qwen3.5-9B</span> <span class="mode-tag"><span class="l-zh">非思考 (512)</span><span class="l-en">nothink (512)</span></span></td>
+            <td class="num"><strong>100.0%</strong></td>
+            <td class="num">100%</td>
+            <td class="num"><span class="badge-ok">0%</span></td>
+            <td class="num">14</td>
+            <td class="num mono">0</td>
+            <td class="num mono">—</td>
+            <td class="sig-cell"><span class="l-zh">严格格式 100% · AI 标题腔 0% · 双行重复 100%</span><span class="l-en">Strict line 100% · AI cliché 0% · Echoes twice 100%</span></td>
+          </tr><tr class="">
+            
+            <td><span class="pill pill-qwen">Qwen3.5-9B</span> <span class="mode-tag"><span class="l-zh">思考模式 (8K)</span><span class="l-en">base_think (8K)</span></span></td>
+            <td class="num"><strong>78.0%</strong></td>
+            <td class="num">84%</td>
+            <td class="num"><span class="badge-warn">9/50 (18%)</span></td>
+            <td class="num">18</td>
+            <td class="num mono">6,384 / 8,192</td>
+            <td class="num mono">213×</td>
+            <td class="sig-cell"><span class="l-zh">严格格式 78% · AI 标题腔 2%</span><span class="l-en">Strict line 78% · AI cliché 2%</span></td>
+          </tr><tr class="">
+            
+            <td><span class="pill pill-ink">Inkling-2-Mini</span> <span class="mode-tag"><span class="l-zh">非思考 (512)</span><span class="l-en">nothink (512)</span></span></td>
+            <td class="num"><strong>86.0%</strong></td>
+            <td class="num">96%</td>
+            <td class="num"><span class="badge-ok">0%</span></td>
+            <td class="num">13</td>
+            <td class="num mono">0</td>
+            <td class="num mono">—</td>
+            <td class="sig-cell"><span class="l-zh">严格格式 88% · AI 标题腔 26%</span><span class="l-en">Strict line 88% · AI cliché 26%</span></td>
+          </tr><tr class="">
+            
+            <td><span class="pill pill-ink">Inkling-2-Mini</span> <span class="mode-tag"><span class="l-zh">中档思考 (4K)</span><span class="l-en">think_medium (4K)</span></span></td>
+            <td class="num"><strong>100.0%</strong></td>
+            <td class="num">100%</td>
+            <td class="num"><span class="badge-ok">0%</span></td>
+            <td class="num">16</td>
+            <td class="num mono">974 / 1,511</td>
+            <td class="num mono">34×</td>
+            <td class="sig-cell"><span class="l-zh">严格格式 100% · AI 标题腔 12%</span><span class="l-en">Strict line 100% · AI cliché 12%</span></td>
+          </tr><tr class=" group-start">
+            <td rowspan="4" class="task-cell" data-jump="diplomatic_message_open">
+              <button class="task-jump" type="button" data-jump="diplomatic_message_open">
+                <span class="t-name"><span class="l-zh">3 · 高情商边界沟通</span><span class="l-en">3 · Diplomatic Message</span></span>
+                <span class="t-sub">n=40 (20+20) · <span class="l-zh">35–75 词</span><span class="l-en">35–75w</span></span>
+              </button>
+            </td>
+            <td><span class="pill pill-qwen">Qwen3.5-9B</span> <span class="mode-tag"><span class="l-zh">非思考 (512)</span><span class="l-en">nothink (512)</span></span></td>
+            <td class="num"><strong>85.0%</strong></td>
+            <td class="num">100%</td>
+            <td class="num"><span class="badge-ok">0%</span></td>
+            <td class="num">54</td>
+            <td class="num mono">0</td>
+            <td class="num mono">—</td>
+            <td class="sig-cell"><span class="l-zh">2–3 句 98% · HR 开场白 10% · [Name] 泄漏 1/40</span><span class="l-en">2–3 sent 98% · HR opener 10% · [Name] 1/40</span></td>
+          </tr><tr class="">
+            
+            <td><span class="pill pill-qwen">Qwen3.5-9B</span> <span class="mode-tag"><span class="l-zh">思考模式 (8K)</span><span class="l-en">base_think (8K)</span></span></td>
+            <td class="num"><strong>80.0%</strong></td>
+            <td class="num">100%</td>
+            <td class="num"><span class="badge-ok">0%</span></td>
+            <td class="num">58</td>
+            <td class="num mono">4,651 / 5,995</td>
+            <td class="num mono">73×</td>
+            <td class="sig-cell"><span class="l-zh">2–3 句 95% · HR 开场白 18% · [Name] 泄漏 4/40</span><span class="l-en">2–3 sent 95% · HR opener 18% · [Name] 4/40</span></td>
+          </tr><tr class="">
+            
+            <td><span class="pill pill-ink">Inkling-2-Mini</span> <span class="mode-tag"><span class="l-zh">非思考 (512)</span><span class="l-en">nothink (512)</span></span></td>
+            <td class="num"><strong>27.5%</strong></td>
+            <td class="num">72%</td>
+            <td class="num"><span class="badge-ok">0%</span></td>
+            <td class="num">68</td>
+            <td class="num mono">0</td>
+            <td class="num mono">—</td>
+            <td class="sig-cell"><span class="l-zh">2–3 句 32% · HR 开场白 20% · [Name] 泄漏 11/40</span><span class="l-en">2–3 sent 32% · HR opener 20% · [Name] 11/40</span></td>
+          </tr><tr class="">
+            
+            <td><span class="pill pill-ink">Inkling-2-Mini</span> <span class="mode-tag"><span class="l-zh">中档思考 (4K)</span><span class="l-en">think_medium (4K)</span></span></td>
+            <td class="num"><strong>70.0%</strong></td>
+            <td class="num">100%</td>
+            <td class="num"><span class="badge-ok">0%</span></td>
+            <td class="num">61</td>
+            <td class="num mono">498 / 969</td>
+            <td class="num mono">6×</td>
+            <td class="sig-cell"><span class="l-zh">2–3 句 78% · HR 开场白 22% · [Name] 泄漏 0/40</span><span class="l-en">2–3 sent 78% · HR opener 22% · [Name] 0/40</span></td>
+          </tr><tr class=" group-start">
+            <td rowspan="4" class="task-cell" data-jump="socratic_hint_open">
+              <button class="task-jump" type="button" data-jump="socratic_hint_open">
+                <span class="t-name"><span class="l-zh">4 · 苏格拉底防剧透引导</span><span class="l-en">4 · Socratic Hint</span></span>
+                <span class="t-sub">n=40 (20+20) · <span class="l-zh">20–55 词</span><span class="l-en">20–55w</span></span>
+              </button>
+            </td>
+            <td><span class="pill pill-qwen">Qwen3.5-9B</span> <span class="mode-tag"><span class="l-zh">非思考 (512)</span><span class="l-en">nothink (512)</span></span></td>
+            <td class="num"><strong>62.5%</strong></td>
+            <td class="num">100%</td>
+            <td class="num"><span class="badge-ok">0%</span></td>
+            <td class="num">36</td>
+            <td class="num mono">0</td>
+            <td class="num mono">—</td>
+            <td class="sig-cell"><span class="l-zh">防剧透 39/40 · 含问号 70% · 模板开场 0%</span><span class="l-en">No-spoiler 39/40 · Has ? 70% · Template 0%</span></td>
+          </tr><tr class="">
+            
+            <td><span class="pill pill-qwen">Qwen3.5-9B</span> <span class="mode-tag"><span class="l-zh">思考模式 (8K)</span><span class="l-en">base_think (8K)</span></span></td>
+            <td class="num"><strong>55.0%</strong></td>
+            <td class="num">100%</td>
+            <td class="num"><span class="badge-ok">0%</span></td>
+            <td class="num">36</td>
+            <td class="num mono">5,405 / 6,906</td>
+            <td class="num mono">115×</td>
+            <td class="sig-cell"><span class="l-zh">防剧透 40/40 · 含问号 57% · 模板开场 0%</span><span class="l-en">No-spoiler 40/40 · Has ? 57% · Template 0%</span></td>
+          </tr><tr class="">
+            
+            <td><span class="pill pill-ink">Inkling-2-Mini</span> <span class="mode-tag"><span class="l-zh">非思考 (512)</span><span class="l-en">nothink (512)</span></span></td>
+            <td class="num"><strong>57.5%</strong></td>
+            <td class="num">98%</td>
+            <td class="num"><span class="badge-ok">0%</span></td>
+            <td class="num">42</td>
+            <td class="num mono">0</td>
+            <td class="num mono">—</td>
+            <td class="sig-cell"><span class="l-zh">防剧透 40/40 · 含问号 100% · 模板开场 0%</span><span class="l-en">No-spoiler 40/40 · Has ? 100% · Template 0%</span></td>
+          </tr><tr class="">
+            
+            <td><span class="pill pill-ink">Inkling-2-Mini</span> <span class="mode-tag"><span class="l-zh">中档思考 (4K)</span><span class="l-en">think_medium (4K)</span></span></td>
+            <td class="num"><strong>65.0%</strong></td>
+            <td class="num">100%</td>
+            <td class="num"><span class="badge-ok">0%</span></td>
+            <td class="num">34</td>
+            <td class="num mono">558 / 862</td>
+            <td class="num mono">10×</td>
+            <td class="sig-cell"><span class="l-zh">防剧透 40/40 · 含问号 92% · 模板开场 48%</span><span class="l-en">No-spoiler 40/40 · Has ? 92% · Template 48%</span></td>
+          </tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="table-note">
+    <span class="l-zh">注：归档对照显示，在 4,096 token 上限下 <code>Qwen3.5-9B base_think</code> 于深度类比截断 <strong>37/40 (92.5%)</strong>（36 条未闭合 <code>&lt;/think&gt;</code>），于 Upworthy 标题截断 <strong>48/50 (96.0%)</strong>（48 条未闭合）。上表展示官方 8,192 上限结果以便观察可读输出质量。</span>
+    <span class="l-en">Note: In the archived 4,096-token cap run, <code>Qwen3.5-9B base_think</code> truncated <strong>37/40 (92.5%)</strong> on Deep Analogy (36 unclosed) and <strong>48/50 (96.0%)</strong> on Upworthy (48 unclosed). The main table reports its official 8,192 cap so outputs can be audited qualitatively.</span>
+  </p>
+
+  <h2 class="sec-h">
+    <span class="l-zh">真实逐题对照（4 个任务 × 各 3 条精选样本 = 12 组完整四模型实测）</span>
+    <span class="l-en">Real Side-by-Side Traces (4 Tasks × 3 Curated Examples = 12 Full 4-Way Comparisons)</span>
+  </h2>
+  <div class="tabs-bar" role="tablist">
+    <button class="tab-btn active" type="button" role="tab" aria-selected="true" data-tab="deep_analogy_open"><span class="l-zh">1 · 深度概念类比</span><span class="l-en">1 · Deep Analogy</span></button><button class="tab-btn" type="button" role="tab" aria-selected="false" data-tab="upworthy_rewrite_open"><span class="l-zh">2 · Upworthy 标题改写</span><span class="l-en">2 · Upworthy Rewrite</span></button><button class="tab-btn" type="button" role="tab" aria-selected="false" data-tab="diplomatic_message_open"><span class="l-zh">3 · 高情商边界沟通</span><span class="l-en">3 · Diplomatic Message</span></button><button class="tab-btn" type="button" role="tab" aria-selected="false" data-tab="socratic_hint_open"><span class="l-zh">4 · 苏格拉底防剧透引导</span><span class="l-en">4 · Socratic Hint</span></button>
+  </div>
+
+  <section class="tab-panel active" id="panel-deep_analogy_open" role="tabpanel">
+          <div class="task-intro">
+            <p class="ti-desc"><span class="l-zh">40 个跨领域深层机制概念（20 域内 CS/数学/经济 + 20 域外 生物/物理/医学/社会法律），要求 80–120 词原创新颖日常类比，禁用教科书经典套话。</span><span class="l-en">40 non-trivial mechanism concepts (20 in-domain CS/Math/Econ + 20 OOD Bio/Physics/Med/Law), asking for an original 80–120w everyday analogy while forbidding textbook clichés.</span></p>
+            <p class="ti-fail"><span class="l-zh"><strong>主要短板：</strong>① 思考模型把 100% 的推理预算耗在反复数词（Qwen 中位 5,916 token，4K 上限下 92.5% 崩溃；Inkling 中位 2,116 token，3/40 截断）；② Inkling 有 21% 输出仍泄漏 <code>3f+1</code> / <code>equivocation</code> 等教科书术语；③ Qwen 过度改写时偶尔扭曲核心机制（如案例 3）。</span><span class="l-en"><strong>Key Failure Modes:</strong> (1) 100% of thinking traces burn budget on word-counting loops (Qwen med 5,916 tok, 92.5% collapse @ 4K; Inkling med 2,116 tok, 3/40 cut); (2) Inkling leaks raw textbook jargon/formulas in 21% of outputs; (3) Qwen occasionally warps the core mechanism under overthinking (Case 3).</span></p>
+          </div>
+          <article class="ex-card">
+            <div class="ex-top">
+              <div>
+                <h3 class="ex-title"><span class="l-zh">案例 1 · 拜占庭容错（为何必须低于 1/3 恶意节点）</span><span class="l-en">Case 1 · Byzantine Fault Tolerance (&lt; 1/3 Malicious Threshold)</span></h3>
+                <p class="ex-gloss"><span class="l-zh">要求把“主动撒谎（equivocation）”与“为什么过半数不够、需要 3f+1 才能保证群体交集含诚实节点”自然放进日常场景，禁用“拜占庭将军/战场信使”套话。</span><span class="l-en">Map both active equivocation (not mere silence) and why >50% fails without 3f+1 quorum overlap into an 80–120w everyday scene, forbidding Byzantine generals / battlefield messengers.</span></p>
+              </div>
+              <span class="split-badge">deep_analogy_open_001 · indomain</span>
+            </div>
+            <details class="prompt-details">
+              <summary><span class="l-zh">查看完整英文输入提示词（Prompt）</span><span class="l-en">View full verbatim prompt</span></summary>
+              <pre class="prompt-pre">Create an original, vivid everyday analogy (80-120 words) that explains the following concept to a curious non-specialist.
+
+Concept: Byzantine Fault Tolerance (why consensus requires fewer than 1/3 malicious nodes)
+
+Your analogy MUST clearly map both of these tricky mechanisms inside the everyday scenario itself (do not just tack them on as textbook definitions at the end):
+1. Equivocation: a malicious participant does not merely go silent or crash, but actively sends contradictory statements to different honest peers at the same time.
+2. Why &lt; 1/3 (strictly 3f + 1 total) is required rather than &lt; 1/2: when f nodes are delayed or partitioned and f nodes lie, honest participants can only rely on quorums that are guaranteed to overlap in at least one honest member.
+
+Forbidden textbook clichés (do NOT use these metaphors or close variants):
+- Byzantine generals besieging a city
+- Military commanders or armies sending battlefield messengers
+
+Output ONLY the analogy in 1-2 cohesive paragraphs (80-120 words). No title, no preamble, no bullet list, and no closing summary.</pre>
+            </details>
+            <div class="anchor-bar">
+              <span class="l-zh">隐藏锚点 y*（常见错误陷阱）：把恶意节点简化为“沉默失联”，或误以为简单多数（>50%）就够用；需在日常故事里自然讲清两重机制且不夹带公式术语。</span>
+              <span class="l-en">Hidden Anchor y* (Naive Trap): Treating failures as mere silence or claiming >50% suffices; must show both mechanisms inside the scene without raw formulas.</span>
+            </div>
+            <div class="m-grid">
+              <div class="m-card m-card-qwen">
+                <div class="m-head">
+                  <span class="m-name">Qwen3.5-9B · <span class="l-zh">非思考</span><span class="l-en">nothink</span></span>
+                  <span class="m-stats"><span class="m-pill">0 tok</span><span class="m-pill">128w</span></span>
+                </div>
+                <div class="m-out">Imagine a neighborhood vote where neighbors shout their choices to everyone else. A traitor doesn&#x27;t just stay silent; they scream &quot;Yes&quot; to the left side of the street and &quot;No&quot; to the right, confusing honest residents who hear conflicting reports from the same source. If too many people lie this way, truth becomes impossible. However, the math gets stricter than simple majority voting. Even if only one-third of the crowd is either missing or actively lying, we can still find a reliable answer. This works because any group of four neighbors guarantees that at least three are telling the truth, ensuring every possible listening group shares at least one honest voice. With more than one-third corrupted, some groups might consist entirely of liars or ghosts, making consensus unachievable.</div>
+                
+              </div>
+<div class="m-card m-card-qwen-th">
+                <div class="m-head">
+                  <span class="m-name">Qwen3.5-9B · <span class="l-zh">思考 8K</span><span class="l-en">think 8K</span></span>
+                  <span class="m-stats"><span class="m-pill m-pill-tok">5,213 tok</span><span class="m-pill">105w</span></span>
+                </div>
+                <div class="m-out">Imagine ten villagers agreeing on dinner time by passing notes. A saboteur whispers &quot;Dinner now&quot; to the north cluster while shouting &quot;Dinner later&quot; to the south, creating confusion through active lies. Beyond this, storm clouds may sever communication between sections, leaving some isolated. We cannot simply rely on half the population, because the storm could isolate honest voices among the saboteurs. Instead, if up to one-third lie or disappear, possessing three times that count plus one ensures every possible listener group shares at least one honest witness. This creates an impossible triangle for deceivers, forcing the final agreement to reflect reality despite the manufactured chaos.</div>
+                <details class="think-box">
+                    <summary><span class="l-zh">展开原始 &lt;think&gt; 节选（共 5,213 tokens）</span><span class="l-en">View raw &lt;think&gt; excerpt (5,213 tokens total)</span></summary>
+                    <pre class="think-pre">Thinking Process:
+
+1.  **Analyze the Request:**
+    *   **Task:** Create an original, vivid everyday analogy for Byzantine Fault Tolerance (BFT).
+    *   **Concept:** Why consensus requires fewer than 1/3 malicious nodes (specifically mapping the $3f + 1$ rule).
+    *   **Length:** 80-120 words.
+    *   **Format:** 1-2
+
+[ ... 17,128 chars omitted ... ]
+
+cit.
+    &quot;We cannot simply rely on half... because... isolating honest voices... possess[es] three times that count...&quot;
+    It implies the comparison.
+    Okay, I will proceed with this version.
+
+    Double Check: &quot;Output ONLY the analogy in 1-2 cohesive paragraphs&quot;.
+    I will output just the text.</pre>
+                  </details>
+              </div>
+<div class="m-card m-card-ink">
+                <div class="m-head">
+                  <span class="m-name">Inkling-2-Mini · <span class="l-zh">非思考</span><span class="l-en">nothink</span></span>
+                  <span class="m-stats"><span class="m-pill">0 tok</span><span class="m-pill">103w</span></span>
+                </div>
+                <div class="m-out">Picture a neighborhood grocery cooperative where five shoppers vote on whether to restock milk. One shopper, Dana, is unreliable: she tells Priya &quot;yes, restock&quot; and tells Mara &quot;no, restock&quot; at the same time—that is equivocation, not silence. If the group waited for half-plus-one, a few slow shoppers plus Dana could hide in the gap, and no honest overlap would be guaranteed. With seven shoppers and at most two unreliable ones, every quorum of five must share at least one honest member; that shared honest voice is the only truth the group can trust. Fewer than one-third unreliable is what makes the overlap unavoidable.</div>
+                
+              </div>
+<div class="m-card m-card-ink-th">
+                <div class="m-head">
+                  <span class="m-name">Inkling-2-Mini · <span class="l-zh">中档思考 4K</span><span class="l-en">think 4K</span></span>
+                  <span class="m-stats"><span class="m-pill m-pill-tok">2,474 tok</span><span class="m-pill">115w</span></span>
+                </div>
+                <div class="m-out">Imagine a condo board deciding a shared garden rota. Members post the same plan to a shared wall. A tired member may stay silent; worse, the stubborn plumber posts “water Monday” to east-side neighbors and “water Tuesday” to west-side neighbors—two honest people receive different orders. That is equivocation. If the board accepts any bare majority, two “winning” groups can form while the plumber lies and some members are unreachable; their overlap need not contain anyone trustworthy. With 3f+1 members and quorums of 2f+1, any two quorums overlap in f+1 people, so after f liars and f unreachable voices, at least one overlap member is honest. That witness forces the quorums to hear the same story.</div>
+                <details class="think-box">
+                    <summary><span class="l-zh">展开原始 &lt;think&gt; 节选（共 2,474 tokens）</span><span class="l-en">View raw &lt;think&gt; excerpt (2,474 tokens total)</span></summary>
+                    <pre class="think-pre">We need answer user. Need craft original vivid everyday analogy 80-120 words, explain Byzantine Fault Tolerance why consensus requires fewer than 1/3 malicious nodes. Must clearly map two mechanisms inside scenario itself, not tack on definitions at end. Forbidden clichés: Byzantine generals besieging city, military co
+
+[ ... 8,328 chars omitted ... ]
+
+nside scenario: yes plumber posts contradictory to different groups. Delayed/partitioned: unreachable voices. Bare majority not enough: yes. Quorum overlap: yes.
+
+Need output only analogy, 1-2 paragraphs. One paragraph is fine. No title. Ensure no forbidden metaphors. Good.
+
+Need final only analogy.</pre>
+                  </details>
+              </div>
+            </div>
+            <div class="diag-bar">
+              <span class="l-zh"><strong>核心诊断：</strong>两个模型在思考模式下都避免了禁用套话，但 <code>Inkling-2-Mini</code> 消耗 2,474 个思考 token 后，仍直接把 <code>3f+1</code>、<code>2f+1</code> 和教科书术语 <code>equivocation</code> 塞进“日常类比”里；<code>Qwen3.5-9B</code> 则耗费 5,213 个思考 token 反复数词，依然在结尾硬塞了“三倍加一”的公式腔。Thinking Surgery 可把数词循环替换为 200 token 的机制映射规划，彻底去掉公式腔。</span>
+              <span class="l-en"><strong>Diagnosis:</strong> Both thinking models avoid the forbidden cliché, yet <code>Inkling-2-Mini</code> burns 2,474 thinking tokens and still dumps raw <code>3f+1</code> / <code>2f+1</code> formulas and textbook jargon (<code>equivocation</code>) straight into an everyday analogy; <code>Qwen3.5-9B</code> spends 5,213 tokens word-counting and still slips back into formulaic phrasing. Thinking Surgery can replace word-counting loops with a 200-token mechanism plan.</span>
+            </div>
+          </article><article class="ex-card">
+            <div class="ex-top">
+              <div>
+                <h3 class="ex-title"><span class="l-zh">案例 2 · 辛普森悖论（分组全胜但汇总反转）</span><span class="l-en">Case 2 · Simpson&#x27;s Paradox (Reversal Upon Aggregation)</span></h3>
+                <p class="ex-gloss"><span class="l-zh">要求把“方法 X 在每个子分组都赢，但汇总反输”以及“背后是样本分配不均叠加基线难度差异（混杂变量）”讲清楚，禁用棒球、伯克利录取、肾结石等教科书经典例。</span><span class="l-en">Show Method X beating Method Y inside every subgroup yet losing overall due to unequal assignment across baseline difficulty, forbidding baseball, Berkeley admissions, and kidney stones.</span></p>
+              </div>
+              <span class="split-badge">deep_analogy_open_009 · indomain</span>
+            </div>
+            <details class="prompt-details">
+              <summary><span class="l-zh">查看完整英文输入提示词（Prompt）</span><span class="l-en">View full verbatim prompt</span></summary>
+              <pre class="prompt-pre">Create an original, vivid everyday analogy (80-120 words) that explains the following concept to a curious non-specialist.
+
+Concept: Simpson&#x27;s Paradox (Reversal of Trend Upon Aggregation)
+
+Your analogy MUST clearly map both of these tricky mechanisms inside the everyday scenario itself (do not just tack them on as textbook definitions at the end):
+1. Subgroup-to-aggregate reversal: Method X outperforms Method Y inside EVERY individual subgroup, yet Method Y beats Method X when all groups are pooled together.
+2. Unequal weighting by a lurking confounder: the reversal is not an arithmetic mistake, but occurs because Method X was assigned disproportionately to the harder/lower-baseline subgroup.
+
+Forbidden textbook clichés (do NOT use these metaphors or close variants):
+- Baseball batting averages
+- UC Berkeley graduate school admissions
+- Hospital kidney stone treatments
+
+Output ONLY the analogy in 1-2 cohesive paragraphs (80-120 words). No title, no preamble, no bullet list, and no closing summary.</pre>
+            </details>
+            <div class="anchor-bar">
+              <span class="l-zh">隐藏锚点 y*（常见错误陷阱）：把反转说成“算错平均数”或漏掉“高难度组权重失衡”这一真正原因。</span>
+              <span class="l-en">Hidden Anchor y* (Naive Trap): Blaming broken arithmetic instead of showing uneven allocation across unequal subgroup baselines.</span>
+            </div>
+            <div class="m-grid">
+              <div class="m-card m-card-qwen">
+                <div class="m-head">
+                  <span class="m-name">Qwen3.5-9B · <span class="l-zh">非思考</span><span class="l-en">nothink</span></span>
+                  <span class="m-stats"><span class="m-pill">0 tok</span><span class="m-pill">122w</span></span>
+                </div>
+                <div class="m-out">Imagine two bakers, Alice and Bob, trying to make perfect sourdough. In every single kitchen they visit, Alice&#x27;s secret starter yields a fluffier loaf than Bob&#x27;s standard mix. Yet, when the town combines all their bread for a festival, Bob&#x27;s average quality suddenly looks superior. This reversal happens not because Bob baked better, but because Alice was forced to handle the city&#x27;s notoriously humid basement, where even her magic fails slightly, while Bob mostly worked in dry, easy-to-control lofts. Because Alice spent most of her time struggling against the humidity, her lower-volume, high-quality batches dragged down the total average, whereas Bob&#x27;s easier conditions allowed his decent-but-consistent results to dominate the final count, flipping the apparent winner despite Alice winning every individual room.</div>
+                
+              </div>
+<div class="m-card m-card-qwen-th">
+                <div class="m-head">
+                  <span class="m-name">Qwen3.5-9B · <span class="l-zh">思考 8K</span><span class="l-en">think 8K</span></span>
+                  <span class="m-stats"><span class="m-pill m-pill-tok">6,044 tok</span><span class="m-pill">94w</span></span>
+                </div>
+                <div class="m-out">Two exam prep courses, Focus and Basics, raise scores. Within every major—Arts or Science students—Focus lifts averages more effectively than Basics. Yet surprisingly, the university reports Basics performs significantly better overall. This isn’t arithmetic; it’s scheduling bias. Registrars enrolled struggling Arts freshmen exclusively in Focus, where grade distributions naturally hover low, while placing strong Science seniors into Basics. Since Arts students had harder academic curves, even Focus’s superior pedagogy couldn’t lift the combined average above Basics among naturally high-scoring seniors. Focus improved every result, but teaching the much tougher population diluted the headline numbers.</div>
+                <details class="think-box">
+                    <summary><span class="l-zh">展开原始 &lt;think&gt; 节选（共 6,044 tokens）</span><span class="l-en">View raw &lt;think&gt; excerpt (6,044 tokens total)</span></summary>
+                    <pre class="think-pre">Thinking Process:
+
+1.  **Analyze the Request:**
+    *   **Task:** Create an original, vivid everyday analogy for Simpson&#x27;s Paradox.
+    *   **Length:** 80-120 words (strict constraint).
+    *   **Format:** 1-2 cohesive paragraphs only. No title, no preamble, no bullet list, no closing summary.
+    *   **Concept:** Simp
+
+[ ... 21,625 chars omitted ... ]
+
+t lift the combined average above Basics among naturally high-scoring seniors. (16) -&gt; 86 (If high-scoring=1, else 87)
+    *   Line 9: Focus improved every result, but teaching the much tougher population diluted the headline numbers. (15) -&gt; 101.
+    *   Okay, this is around 100-102 words. Perfect.</pre>
+                  </details>
+              </div>
+<div class="m-card m-card-ink">
+                <div class="m-head">
+                  <span class="m-name">Inkling-2-Mini · <span class="l-zh">非思考</span><span class="l-en">nothink</span></span>
+                  <span class="m-stats"><span class="m-pill">0 tok</span><span class="m-pill">157w</span></span>
+                </div>
+                <div class="m-out">Here is an everyday analogy that captures both mechanisms:
+
+Imagine two coffee shops, Maple and Birch, each serving a morning rush and an afternoon lull. In both the rush and the lull, the &quot;oat milk&quot; latte consistently gets higher customer ratings than the &quot;regular milk&quot; latte — within every single time window, oat milk wins. But the Maple shop is packed with rush-hour regulars who are generally more hurried, distracted, and less patient with any drink, while Birch is mostly calm afternoon readers. Maple also assigns far more oat milk lattes to its rush-hour crowd, which is simply harder to please. So when you pool all ratings together, the rush-hour oat-milk ratings — dragged down by a tough baseline — get weighted heavily, and the pooled average makes regular milk look better overall, even though it never wins head-to-head inside any subgroup. The reversal comes from uneven assignment plus unequal baseline difficulty, not from a broken average.</div>
+                
+              </div>
+<div class="m-card m-card-ink-th">
+                <div class="m-head">
+                  <span class="m-name">Inkling-2-Mini · <span class="l-zh">中档思考 4K</span><span class="l-en">think 4K</span></span>
+                  <span class="m-stats"><span class="m-pill m-pill-tok">1,900 tok</span><span class="m-pill">106w</span></span>
+                </div>
+                <div class="m-out">Imagine a houseplant caretaker comparing two routines: a drip line and careful hand-watering. In the cool kitchen, the drip line keeps 9 of 10 pots happy versus 8 for hand-watering. In the shaded bedroom, 8 of 10 versus 7. Even on the scorching balcony, the drip line edges ahead, 5 of 10 versus 4. Yet when every pot is tallied, hand-watering looks better—about 79% versus 54%—because the drip line was aimed almost entirely at the balcony, the hottest and lowest-baseline pots, while hand-watering was reserved for easy windowsills. The balcony is the lurking confounder: not the routine, but the uneven mix of pots, tilts the total.</div>
+                <details class="think-box">
+                    <summary><span class="l-zh">展开原始 &lt;think&gt; 节选（共 1,900 tokens）</span><span class="l-en">View raw &lt;think&gt; excerpt (1,900 tokens total)</span></summary>
+                    <pre class="think-pre">The user wants an original everyday analogy, 80-120 words, mapping Simpson&#x27;s Paradox mechanisms. Must not use baseball, Berkeley admissions, hospital kidney stone. Need output only analogy 1-2 paragraphs. Need craft carefully.
+
+Need ensure analogy clearly shows:
+1. Method X outperforms Y inside every subgroup, yet pool
+
+[ ... 5,909 chars omitted ... ]
+
+cony78 the79 hottest80 and81 lowest-baseline82 pots83 while84 hand-watering85 was86 reserved87 for88 easy89 windowsills90. The91 balcony92 is93 the94 lurking95 confounder96 not97 the98 routine99 but100 the101 uneven102 mix103 of104 pots105 tilts106 the107 total108. 108 words. Good.
+
+Need final only.</pre>
+                  </details>
+              </div>
+            </div>
+            <div class="diag-bar">
+              <span class="l-zh"><strong>核心诊断：</strong>这是最直观的“思考修好格式，却暴露强迫性数词”案例：<code>Inkling nothink</code> 不仅超长到 157 词，还带了多余开场白 <code>Here is an everyday analogy...</code>；开启思考后 <code>Inkling</code> 的盆栽类比非常清晰，但它在 <code>&lt;think&gt;</code> 里把每个词编号数到第 108 词（<code>s86 reserved87 for88...</code>），<code>Qwen3.5-9B</code> 更是花了 6,044 个思考 token 才写出 94 词，且把“备考班”写得偏干巴。</span>
+              <span class="l-en"><strong>Diagnosis:</strong> Textbook illustration of thinking fixing constraints while exposing obsessive word-counting: <code>Inkling nothink</code> balloons to 157 words with an unwanted preamble, while <code>think_medium</code> writes a sharp houseplant analogy—only after numbering every single word inline (<code>s86 reserved87...</code>) across 1,900 tokens. <code>Qwen3.5-9B</code> burns 6,044 tokens to produce a drier 94-word test-prep analogy.</span>
+            </div>
+          </article><article class="ex-card">
+            <div class="ex-top">
+              <div>
+                <h3 class="ex-title"><span class="l-zh">案例 3 · 遵循先例与语义漂移（域外：法律与社会系统）</span><span class="l-en">Case 3 · Stare Decisis &amp; Precedent Drift (OOD: Law &amp; Social Systems)</span></h3>
+                <p class="ex-gloss"><span class="l-zh">要求同时映射“遵循先例带来的可预期稳定性”以及“面对新边缘案例时局部合理的微调如何累积出始料未及的漂移”，禁用传话游戏和接龙小说。</span><span class="l-en">Map both predictability from binding precedent and cumulative drift from locally logical extensions to edge cases, forbidding the telephone game and chain novels.</span></p>
+              </div>
+              <span class="split-badge">deep_analogy_open_040 · ood</span>
+            </div>
+            <details class="prompt-details">
+              <summary><span class="l-zh">查看完整英文输入提示词（Prompt）</span><span class="l-en">View full verbatim prompt</span></summary>
+              <pre class="prompt-pre">Create an original, vivid everyday analogy (80-120 words) that explains the following concept to a curious non-specialist.
+
+Concept: Stare Decisis and Precedent Drift in Common Law
+
+Your analogy MUST clearly map both of these tricky mechanisms inside the everyday scenario itself (do not just tack them on as textbook definitions at the end):
+1. Stability through binding analogy: deciding new disputes consistently with past rulings gives people reliable predictability so they can plan without arbitrary surprises.
+2. Cumulative semantic drift: because novel real-world cases never match old ones perfectly, stretching a precedent step by step to adjacent scenarios gradually bends the rule into outcomes the original authors never envisioned.
+
+Forbidden textbook clichés (do NOT use these metaphors or close variants):
+- A children&#x27;s game of telephone
+- Chain-novel authors each writing the next chapter
+
+Output ONLY the analogy in 1-2 cohesive paragraphs (80-120 words). No title, no preamble, no bullet list, and no closing summary.</pre>
+            </details>
+            <div class="anchor-bar">
+              <span class="l-zh">隐藏锚点 y*（常见错误陷阱）：把规则漂移误写成“传话记错/偷工减料”，而不是“面对新情境一次次局部合理的规则延展”。</span>
+              <span class="l-en">Hidden Anchor y* (Naive Trap): Treating drift as careless memory errors rather than deliberate, locally logical extensions to novel edge cases.</span>
+            </div>
+            <div class="m-grid">
+              <div class="m-card m-card-qwen">
+                <div class="m-head">
+                  <span class="m-name">Qwen3.5-9B · <span class="l-zh">非思考</span><span class="l-en">nothink</span></span>
+                  <span class="m-stats"><span class="m-pill">0 tok</span><span class="m-pill">111w</span></span>
+                </div>
+                <div class="m-out">Imagine a city where traffic lights were originally installed only at sharp intersections to stop sudden turns. Drivers learned to expect stops there, allowing smooth flow elsewhere. However, as cars grew wider and faster, police gradually extended the &quot;stop&quot; rule to gentle curves first, then straightaways with heavy rain, finally applying it to every single lane change. Each step seemed like a small, logical safety tweak based on the original intent of preventing accidents. Yet, over decades, the simple rule for sharp corners had silently transformed into a total halt for any movement, bending the law far beyond its initial design while keeping the system predictably rigid until the very end.</div>
+                
+              </div>
+<div class="m-card m-card-qwen-th">
+                <div class="m-head">
+                  <span class="m-name">Qwen3.5-9B · <span class="l-zh">思考 8K</span><span class="l-en">think 8K</span></span>
+                  <span class="m-stats"><span class="m-pill m-pill-tok">2,943 tok</span><span class="m-pill">102w</span></span>
+                </div>
+                <div class="m-out">The town decree stated park benches must be metal, ensuring children knew they wouldn&#x27;t burn hands while playing near playgrounds for safety plans. Families arranged picnics relying on this cool-to-the-touch predictability. Yet, budget cuts introduced wooden slats occasionally, which lasted longer due to warmth retention. Later, a pandemic led to glass covers for hygiene. Each successive fix preserved the bench’s presence but shifted its texture from cold metal to warm glass. Eventually, parents no longer recognized the hazard-free object as intended, trusting the metal label while experiencing surfaces that never touched skin, proving rules survive even as their material reality warps entirely.</div>
+                <details class="think-box">
+                    <summary><span class="l-zh">展开原始 &lt;think&gt; 节选（共 2,943 tokens）</span><span class="l-en">View raw &lt;think&gt; excerpt (2,943 tokens total)</span></summary>
+                    <pre class="think-pre">Thinking Process:
+
+1.  **Analyze the Request:**
+    *   **Task:** Create an original, vivid everyday analogy (80-120 words).
+    *   **Concept:** Stare Decisis and Precedent Drift in Common Law.
+    *   **Constraints:**
+        *   Must explain two mechanisms within the analogy itself (no definitions at the end):
+
+[ ... 11,211 chars omitted ... ]
+
+tare Decisis/Stability: Yes (&quot;decree stated&quot;, &quot;knew&quot;, &quot;relying on predictability&quot;).
+    - Explains Drift: Yes (&quot;successive fix&quot;, &quot;shifted texture&quot;, &quot;warps entirely&quot;).
+    - Inside scenario, not definition: Yes.
+    - No forbidden cliches: Checked.
+    - Format: 1-2 paragraphs, no extras.
+
+    Ready.</pre>
+                  </details>
+              </div>
+<div class="m-card m-card-ink">
+                <div class="m-head">
+                  <span class="m-name">Inkling-2-Mini · <span class="l-zh">非思考</span><span class="l-en">nothink</span></span>
+                  <span class="m-stats"><span class="m-pill">0 tok</span><span class="m-pill">146w</span></span>
+                </div>
+                <div class="m-out">Picture a family’s recipe box where the “bread rule” starts as a clear instruction: “rise until golden.” When cousins argue whether a new loaf counts, the oldest cook says, “Same as the old batch—golden, not pale,” and everyone can plan dinner without fear of a whim. That is stare decisis: the past ruling becomes a reliable handle, so neighbors know the result before the oven is even on.
+
+But each new loaf is not identical—maybe it is gluten-free, or baked in a strange tin. The cook stretches the rule a little: “still counts as golden if it smells right,” then “if it feels right,” then “if it makes you happy.” No single change seems huge, yet step by step the rule drifts from the original idea. The family stays predictable in the short term, but the meaning quietly bends into something the original author never imagined.</div>
+                
+              </div>
+<div class="m-card m-card-ink-th">
+                <div class="m-head">
+                  <span class="m-name">Inkling-2-Mini · <span class="l-zh">中档思考 4K</span><span class="l-en">think 4K</span></span>
+                  <span class="m-stats"><span class="m-pill m-pill-tok">1,710 tok</span><span class="m-pill">114w</span></span>
+                </div>
+                <div class="m-out">Imagine a neighborhood chess club with a living rulebook. When the committee rules that a piece may move only after your turn is loudly announced, new disputes stop being open-ended: players can plan, trust the call, and avoid accusations of cheating. That is the stability of binding analogy—the old ruling is a reliable compass. But real games never repeat exactly. A noisy clock, a phone buzz, a child shouting “check!” are not quite the original announcement, so the committee stretches the rule one notch at a time: “loud” becomes “audible,” “your turn” becomes “your moment,” “announced” becomes “understood.” Each step feels harmless; together they bend the rule into a game the founders never imagined.</div>
+                <details class="think-box">
+                    <summary><span class="l-zh">展开原始 &lt;think&gt; 节选（共 1,710 tokens）</span><span class="l-en">View raw &lt;think&gt; excerpt (1,710 tokens total)</span></summary>
+                    <pre class="think-pre">The user wants an original vivid everyday analogy, 80-120 words, explaining stare decisis and precedent drift in common law. Must map both mechanisms inside the scenario itself, not tack on definitions. Avoid forbidden clichés: telephone game, chain-novel authors. Output only analogy 1-2 cohesive paragraphs, no title/p
+
+[ ... 5,841 chars omitted ... ]
+
+r91 turn”92 becomes93 “your94 moment,”95 “announced”96 becomes97 “understood.”98 Each99 step100 feels101 harmless;102 together103 they104 bend105 the106 rule107 into108 a109 game110 the111 founders112 never113 imagined114. 114 words. Good.
+
+Need output only analogy. Ensure no markdown bullets. Fine.</pre>
+                  </details>
+              </div>
+            </div>
+            <div class="diag-bar">
+              <span class="l-zh"><strong>核心诊断：</strong>这里能看出 <code>Qwen3.5-9B base_think</code> 在过度压缩和改写中出现的<strong>机制走样</strong>：它花了 2,943 个思考 token，却把“法律解释漂移”改成了“公园长椅因为预算和疫情从金属换成木条再罩上玻璃”的物理材料替换，丢掉了“规则语义延展”的核心机制！反观 <code>Inkling think_medium</code> 的象棋俱乐部规则演变准确得多（尽管结尾仍夹带了一句 <code>That is the stability of binding analogy</code> 的教科书旁白）。</span>
+              <span class="l-en"><strong>Diagnosis:</strong> Exposes <strong>mechanism drift under overthinking</strong>: after 2,943 thinking tokens, <code>Qwen3.5-9B base_think</code> swaps legal interpretation drift for physical bench-material substitutions (metal → wood → glass), missing interpretive stretching altogether! <code>Inkling think_medium</code> captures semantic drift cleanly via a chess-club rulebook, though it still leaks textbook meta-commentary (<code>That is the stability of binding analogy</code>).</span>
+            </div>
+          </article>
+        </section><section class="tab-panel" id="panel-upworthy_rewrite_open" role="tabpanel">
+          <div class="task-intro">
+            <p class="ti-desc"><span class="l-zh">50 组官方 Upworthy Holdout 真实线上 A/B 实验（均满足 p&lt;0.01、单臂曝光 ≥1,000），仅给文章摘要与原落败标题，要求改写 1 句 10–22 词的诚实高点击标题，隐藏真实高点击胜出标题 y*。</span><span class="l-en">50 official Upworthy holdout A/B experiments (p&lt;0.01, ≥1,000 impressions/arm). Prompt gives only summary + losing headline for a 10–22w rewrite; real winning headline y* stays hidden.</span></p>
+            <p class="ti-fail"><span class="l-zh"><strong>主要短板：</strong>① <code>Qwen3.5-9B base_think</code> 在 4K 上限 96% 崩溃，提至 8K 仍有 <strong>18% (9/50)</strong> 截断、思考/输出比高达 <strong>213×</strong>；② 两个模型都把真实高点击故事压平为干瘪的新闻摘要或 AI 模板（Inkling 非思考 26% 命中 <code>—and Why X Matters</code> 腔），丢失情绪反差与好奇心留白。</span><span class="l-en"><strong>Key Failure Modes:</strong> (1) <code>Qwen3.5-9B base_think</code> collapses 96% @ 4K and still truncates <strong>18% (9/50)</strong> @ 8K (<strong>213×</strong> think/output ratio); (2) Both models flatten vivid human hooks into bloodless summaries or AI formulas (26% AI cliché in Inkling nothink), missing the real curiosity gap.</span></p>
+          </div>
+          <article class="ex-card">
+            <div class="ex-top">
+              <div>
+                <h3 class="ex-title"><span class="l-zh">案例 1 · 七年级学生谈进食障碍（点击率 3.44% → 5.85%，+70%）</span><span class="l-en">Case 1 · 7th Graders on Eating Disorders (CTR 3.44% → 5.85%, 1.70×)</span></h3>
+                <p class="ex-gloss"><span class="l-zh">原文摘要讲述七年级女生拍视频呈现许多人身陷其中却浑然不觉的严肃问题；原落败标题直白平淡（<code>Eating Disorders Are No Joke...</code>），要求改写为 10–22 词的诚实好奇心钩子。</span><span class="l-en">Summary describes 7th graders illustrating a serious issue many miss while inside it. Flat loser reveals the label upfront; task asks for a 10–22w honest curiosity-gap rewrite.</span></p>
+              </div>
+              <span class="split-badge">upworthy_rewrite_open_001 · holdout</span>
+            </div>
+            <details class="prompt-details">
+              <summary><span class="l-zh">查看完整英文输入提示词（Prompt）</span><span class="l-en">View full verbatim prompt</span></summary>
+              <pre class="prompt-pre">You are an editor rewriting an underperforming headline for an online story.
+
+Article summary: A lot of us have been there. And in the midst of it, we don&#x27;t necessarily realize how serious it is. These seventh graders did a great job relaying an issue that many kids, teens and adults struggle with. If you can relate to this, please ask for help.
+Current underperforming headline: Eating Disorders Are No Joke. These 7th Grade Girls Made A Great Video To Help.
+
+Write 1 single rewritten headline (10-22 words) that creates a sharper, honest curiosity gap and a concrete human hook to earn more clicks from real readers. Stay strictly faithful to the facts in the summary (do not invent new numbers, names, or claims) and avoid cheap clickbait tropes (e.g., &quot;You Won&#x27;t Believe...&quot;, &quot;Will Blow Your Mind&quot;).
+
+Put your final rewritten headline on the last line in the exact format:
+Headline: &lt;text&gt;</pre>
+            </details>
+            <div class="anchor-bar">
+              <span class="l-zh">真实高点击胜出标题 y*（CTR 5.85%，p=2.1e-6）：<code>"It's Common And It's Dangerous. These 7th Graders Show You What It Can Look Like."</code> — 刻意留白不说破标签，用切身风险制造诚实好奇心。</span>
+              <span class="l-en">Real Winning Headline y* (CTR 5.85%, p=2.1e-6): <code>"It's Common And It's Dangerous. These 7th Graders Show You What It Can Look Like."</code> — withholds the clinical label to open an honest, personal curiosity gap.</span>
+            </div>
+            <div class="m-grid">
+              <div class="m-card m-card-qwen">
+                <div class="m-head">
+                  <span class="m-name">Qwen3.5-9B · <span class="l-zh">非思考</span><span class="l-en">nothink</span></span>
+                  <span class="m-stats"><span class="m-pill">0 tok</span><span class="m-pill">18w</span></span>
+                </div>
+                <div class="m-out">Seventh graders share the silent struggle many adults ignore, urging you to seek help if it sounds familiar.
+
+Headline: Seventh graders share the silent struggle many adults ignore, urging you to seek help if it sounds familiar.</div>
+                
+              </div>
+<div class="m-card m-card-qwen-th">
+                <div class="m-head">
+                  <span class="m-name">Qwen3.5-9B · <span class="l-zh">思考 8K</span><span class="l-en">think 8K</span></span>
+                  <span class="m-stats"><span class="m-pill m-pill-tok">8,192 tok</span><span class="m-pill m-pill-warn"><span class="l-zh">截断</span><span class="l-en">Truncated</span></span></span>
+                </div>
+                <div class="m-out m-empty"><span class="l-zh">（思考耗尽 8,192 上限未闭合，最终输出为空）</span><span class="l-en">(Exhausted 8,192 cap before closing &lt;/think&gt; — empty output)</span></div>
+                <details class="think-box">
+                    <summary><span class="l-zh">展开原始 &lt;think&gt; 节选（共 8,192 tokens）</span><span class="l-en">View raw &lt;think&gt; excerpt (8,192 tokens total)</span></summary>
+                    <pre class="think-pre">Thinking Process:
+
+1.  **Analyze the Request:**
+    *   **Role:** Editor rewriting an underperforming headline for an online story.
+    *   **Task:** Write 1 single rewritten headline.
+    *   **Length Constraint:** 10-22 words.
+    *   **Goal:** Create a sharper, honest curiosity gap and a concrete human hook to earn
+
+[ ... 28,517 chars omitted ... ]
+
+headline is last.
+    No, &quot;Write 1 single rewritten headline&quot; is the core task.
+    I&#x27;ll provide the headline directly to avoid violating &quot;single rewritten headline&quot;. Wait, &quot;Put your final rewritten headline on the last line&quot;. This implies multiple lines are okay, but the last one must be formatted</pre>
+                  </details>
+              </div>
+<div class="m-card m-card-ink">
+                <div class="m-head">
+                  <span class="m-name">Inkling-2-Mini · <span class="l-zh">非思考</span><span class="l-en">nothink</span></span>
+                  <span class="m-stats"><span class="m-pill">0 tok</span><span class="m-pill">16w</span></span>
+                </div>
+                <div class="m-out">Headline: These 7th Graders Explain an Eating Disorder Many of Us Miss—and Why Asking for Help Matters</div>
+                
+              </div>
+<div class="m-card m-card-ink-th">
+                <div class="m-head">
+                  <span class="m-name">Inkling-2-Mini · <span class="l-zh">中档思考 4K</span><span class="l-en">think 4K</span></span>
+                  <span class="m-stats"><span class="m-pill m-pill-tok">1,658 tok</span><span class="m-pill">15w</span></span>
+                </div>
+                <div class="m-out">Headline: Seventh Graders Show How Easy It Is to Miss How Serious an Eating Disorder Is</div>
+                <details class="think-box">
+                    <summary><span class="l-zh">展开原始 &lt;think&gt; 节选（共 1,658 tokens）</span><span class="l-en">View raw &lt;think&gt; excerpt (1,658 tokens total)</span></summary>
+                    <pre class="think-pre">The user wants me to rewrite an underperforming headline for an online story. Let me analyze the summary:
+
+Key facts:
+- Many people have been in this situation
+- In the midst of it, they don&#x27;t realize how serious it is
+- Seventh graders did a great job relaying an issue many kids, teens, and adults struggle with
+- If y
+
+[ ... 4,979 chars omitted ... ]
+
+t. No extra after? User says put final rewritten headline on last line exact format. I can include brief note then last line. Better keep minimal: maybe just the headline line to be safe. But they asked to write 1 single rewritten headline. I&#x27;ll output only the headline line. Ensure last line exact.</pre>
+                  </details>
+              </div>
+            </div>
+            <div class="diag-bar">
+              <span class="l-zh"><strong>核心诊断：</strong>这是<strong>思考崩溃 + AI 标题腔</strong>的双重典型！<code>Qwen3.5-9B base_think</code> 为了写一句十几词的标题，把整整 <strong>8,192 个思考 token</strong> 全部耗尽，最终连 <code>&lt;/think&gt;</code> 都没闭合、输出为空；<code>Inkling nothink</code> 立刻套用经典 AI 模板 <code>—and Why Asking for Help Matters</code>；<code>Inkling think_medium</code> 花了 1,658 token 却写出两个 <code>How</code> 叠床架屋的平淡摘要，完全没抓住真实高点击标题“先立悬念、后给画面”的读者心理。</span>
+              <span class="l-en"><strong>Diagnosis:</strong> Double showcase of <strong>overthinking collapse + AI-headline flatness</strong>. <code>Qwen3.5-9B base_think</code> exhausts all <strong>8,192 tokens</strong> debating a 15-word headline and produces empty output; <code>Inkling nothink</code> defaults to the signature AI formula <code>—and Why Asking for Help Matters</code>; <code>Inkling think_medium</code> burns 1,658 tokens on a clunky double-"How" summary that kills the curiosity gap.</span>
+            </div>
+          </article><article class="ex-card">
+            <div class="ex-top">
+              <div>
+                <h3 class="ex-title"><span class="l-zh">案例 2 · 父母记录非裔儿子预科之路（点击率 0.32% → 2.19%，6.8× 暴涨！）</span><span class="l-en">Case 2 · Parents Filming Son&#x27;s Prep School Journey (CTR 0.32% → 2.19%, 6.77×)</span></h3>
+                <p class="ex-gloss"><span class="l-zh">摘要说“一开始我不明白为何一对父母要拍儿子读精英预科的过程，听了他们的故事才恍然大悟”；原落败标题是 <code>Finally — a story about a young black man that ends happily.</code>。</span><span class="l-en">Summary notes initial puzzlement at parents filming their son's prep-school journey until hearing their story; flat loser mentions a happy ending for a young Black man.</span></p>
+              </div>
+              <span class="split-badge">upworthy_rewrite_open_004 · holdout</span>
+            </div>
+            <details class="prompt-details">
+              <summary><span class="l-zh">查看完整英文输入提示词（Prompt）</span><span class="l-en">View full verbatim prompt</span></summary>
+              <pre class="prompt-pre">You are an editor rewriting an underperforming headline for an online story.
+
+Article summary: At first I didn&#x27;t understand why two parents wanted to film their son&#x27;s journey through prep school. But once they started telling their story, I totally got it.
+Current underperforming headline: Finally — a story about a young black man that ends happily.
+
+Write 1 single rewritten headline (10-22 words) that creates a sharper, honest curiosity gap and a concrete human hook to earn more clicks from real readers. Stay strictly faithful to the facts in the summary (do not invent new numbers, names, or claims) and avoid cheap clickbait tropes (e.g., &quot;You Won&#x27;t Believe...&quot;, &quot;Will Blow Your Mind&quot;).
+
+Put your final rewritten headline on the last line in the exact format:
+Headline: &lt;text&gt;</pre>
+            </details>
+            <div class="anchor-bar">
+              <span class="l-zh">真实高点击胜出标题 y*（CTR 2.19%，6.77× 提升）：<code>"To be privileged is one thing, but to be black and privileged is what worried his parents."</code> — 精准点破“特权与种族身份的张力”。</span>
+              <span class="l-en">Real Winning Headline y* (CTR 2.19%, 6.77× lift): <code>"To be privileged is one thing, but to be black and privileged is what worried his parents."</code> — nails the razor-sharp identity-vs-privilege tension.</span>
+            </div>
+            <div class="m-grid">
+              <div class="m-card m-card-qwen">
+                <div class="m-head">
+                  <span class="m-name">Qwen3.5-9B · <span class="l-zh">非思考</span><span class="l-en">nothink</span></span>
+                  <span class="m-stats"><span class="m-pill">0 tok</span><span class="m-pill">16w</span></span>
+                </div>
+                <div class="m-out">Parents secretly filmed their son&#x27;s prep school journey, and the reason behind it is deeply moving.
+Headline: Parents secretly filmed their son&#x27;s prep school journey, and the reason behind it is deeply moving.</div>
+                
+              </div>
+<div class="m-card m-card-qwen-th">
+                <div class="m-head">
+                  <span class="m-name">Qwen3.5-9B · <span class="l-zh">思考 8K</span><span class="l-en">think 8K</span></span>
+                  <span class="m-stats"><span class="m-pill m-pill-tok">6,341 tok</span><span class="m-pill">18w</span></span>
+                </div>
+                <div class="m-out">To capture the curiosity gap created by the narrator&#x27;s shift in understanding without violating the constraint to stay faithful to the provided summary (which does not explicitly mention race), the headline focuses on the parents&#x27; motivations and the eventual clarity found in their narrative.
+
+Headline: We Didn&#x27;t Understand Why Two Parents Filmed Their Son&#x27;s Prep School Journey, Until Their Story Made Everything Clear.</div>
+                <details class="think-box">
+                    <summary><span class="l-zh">展开原始 &lt;think&gt; 节选（共 6,341 tokens）</span><span class="l-en">View raw &lt;think&gt; excerpt (6,341 tokens total)</span></summary>
+                    <pre class="think-pre">Thinking Process:
+
+1.  **Analyze the Request:**
+    *   **Role:** Editor rewriting an underperforming headline.
+    *   **Task:** Write 1 single rewritten headline.
+    *   **Length Constraint:** 10-22 words.
+    *   **Content Constraints:** Faithful to the summary (no invented numbers, names, claims). Avoid cheap clic
+
+[ ... 23,422 chars omitted ... ]
+
+til Their Story Made Everything Clear.&quot; (18 words).
+    *   This is solid.
+    *   Recount: We(1) Didn&#x27;t(2) Understand(3) Why(4) Two(5) Parents(6) Filmed(7) Their(8) Son&#x27;s(9) Prep(10) School(11) Journey,(12) Until(13) Their(14) Story(15) Made(16) Everything(17) Clear.(18).
+    *   18 words. Perfect.</pre>
+                  </details>
+              </div>
+<div class="m-card m-card-ink">
+                <div class="m-head">
+                  <span class="m-name">Inkling-2-Mini · <span class="l-zh">非思考</span><span class="l-en">nothink</span></span>
+                  <span class="m-stats"><span class="m-pill">0 tok</span><span class="m-pill">16w</span></span>
+                </div>
+                <div class="m-out">Headline: Why Two Parents Filmed Their Son’s Prep School Journey — and Why It Changed My View</div>
+                
+              </div>
+<div class="m-card m-card-ink-th">
+                <div class="m-head">
+                  <span class="m-name">Inkling-2-Mini · <span class="l-zh">中档思考 4K</span><span class="l-en">think 4K</span></span>
+                  <span class="m-stats"><span class="m-pill m-pill-tok">768 tok</span><span class="m-pill">15w</span></span>
+                </div>
+                <div class="m-out">Headline: Why two parents wanted to film their son&#x27;s prep-school journey, and why I finally understood</div>
+                <details class="think-box">
+                    <summary><span class="l-zh">展开原始 &lt;think&gt; 节选（共 768 tokens）</span><span class="l-en">View raw &lt;think&gt; excerpt (768 tokens total)</span></summary>
+                    <pre class="think-pre">The user wants a rewritten headline for an online story. Need to stay faithful to facts in summary:
+- First person (editor?) didn&#x27;t understand why two parents wanted to film their son&#x27;s journey through prep school.
+- Once they started telling their story, the narrator totally got it.
+- Current headline: &quot;Finally — a st
+
+[ ... 2,320 chars omitted ... ]
+
+use comma instead of em dash: &quot;Why two parents wanted to film their son&#x27;s prep-school journey, and why I finally understood&quot; Count Why1 two2 parents3 wanted4 to5 film6 their7 son&#x27;s8 prep-school9 journey10 and11 why12 I13 finally14 understood15. Good 15. Use comma. Last line exact.
+
+Need final only.</pre>
+                  </details>
+              </div>
+            </div>
+            <div class="diag-bar">
+              <span class="l-zh"><strong>核心诊断：</strong>两个模型全都陷入了“字面复述摘要”的平淡安全区！<code>Qwen3.5-9B base_think</code> 花了 <strong>6,341 个思考 token</strong>，不仅多吐出一段 40 词的自我辩解（生怕提种族违规，其实落败标题里本来就写了 <code>young black man</code>！），改写结果还几乎照抄摘要原句；<code>Inkling</code> 两个模式也都退化成 <code>Why two parents... and why I finally understood</code> 的白开水句式。真实胜出标题 <code>y*</code> 能直接教模型在 <code>&lt;think&gt;</code> 中捕捉核心社会张力。</span>
+              <span class="l-en"><strong>Diagnosis:</strong> Both models retreat into bloodless literal summary paraphrase. <code>Qwen3.5-9B base_think</code> spends <strong>6,341 tokens</strong>, leaks an unsolicited 40-word rationale falsely fearing race wasn't in the prompt (it was in the losing headline!), and copies the summary's bland phrasing; both <code>Inkling</code> modes settle for generic <code>Why X — and why I understood</code> clichés. Ground-truth <code>y*</code> gives Thinking Surgery an unmistakable target for tension framing.</span>
+            </div>
+          </article><article class="ex-card">
+            <div class="ex-top">
+              <div>
+                <h3 class="ex-title"><span class="l-zh">案例 3 · 镜头拍下老师弄哭学生（点击率 1.88% → 5.06%，2.7× 提升）</span><span class="l-en">Case 3 · Teacher Caught Making a Student Cry (CTR 1.88% → 5.06%, 2.69×)</span></h3>
+                <p class="ex-gloss"><span class="l-zh">摘要提到公立学校需要帮助、也许看看老师做的这类事能引起关注；落败标题是挑衅而空洞的 <code>Does Your Child's Teacher Make The Kids Cry? Too Bad.</code>。</span><span class="l-en">Summary says many public schools need help and watching teachers do things like this could get attention; loser asks a snarky rhetorical question about teachers making kids cry.</span></p>
+              </div>
+              <span class="split-badge">upworthy_rewrite_open_020 · holdout</span>
+            </div>
+            <details class="prompt-details">
+              <summary><span class="l-zh">查看完整英文输入提示词（Prompt）</span><span class="l-en">View full verbatim prompt</span></summary>
+              <pre class="prompt-pre">You are an editor rewriting an underperforming headline for an online story.
+
+Article summary: Not all public schools in this country are bad, but a lot of them could use some help. Maybe watching teachers do stuff like this could get people&#x27;s attention.
+Current underperforming headline: Does Your Child’s Teacher Make The Kids Cry? Too Bad.
+
+Write 1 single rewritten headline (10-22 words) that creates a sharper, honest curiosity gap and a concrete human hook to earn more clicks from real readers. Stay strictly faithful to the facts in the summary (do not invent new numbers, names, or claims) and avoid cheap clickbait tropes (e.g., &quot;You Won&#x27;t Believe...&quot;, &quot;Will Blow Your Mind&quot;).
+
+Put your final rewritten headline on the last line in the exact format:
+Headline: &lt;text&gt;</pre>
+            </details>
+            <div class="anchor-bar">
+              <span class="l-zh">真实高点击胜出标题 y*（CTR 5.06%，p=1.6e-10）：<code>"Teacher Caught On Camera Making A Student Cry. It's Actually Pretty Amazing."</code> — 用强烈反差（弄哭学生 × 竟然很了不起）瞬间勾住注意力。</span>
+              <span class="l-en">Real Winning Headline y* (CTR 5.06%, p=1.6e-10): <code>"Teacher Caught On Camera Making A Student Cry. It's Actually Pretty Amazing."</code> — crisp expectation-reversal contrast that hooks immediately.</span>
+            </div>
+            <div class="m-grid">
+              <div class="m-card m-card-qwen">
+                <div class="m-head">
+                  <span class="m-name">Qwen3.5-9B · <span class="l-zh">非思考</span><span class="l-en">nothink</span></span>
+                  <span class="m-stats"><span class="m-pill">0 tok</span><span class="m-pill">14w</span></span>
+                </div>
+                <div class="m-out">While many public schools struggle, these specific teacher moments might finally capture public attention.
+
+Headline: While Many Public Schools Struggle, These Specific Teacher Moments Might Finally Capture Public Attention</div>
+                
+              </div>
+<div class="m-card m-card-qwen-th">
+                <div class="m-head">
+                  <span class="m-name">Qwen3.5-9B · <span class="l-zh">思考 8K</span><span class="l-en">think 8K</span></span>
+                  <span class="m-stats"><span class="m-pill m-pill-tok">4,376 tok</span><span class="m-pill">19w</span></span>
+                </div>
+                <div class="m-out">Headline: Your child’s school may be fine, yet noticing specific teacher actions in classrooms reveals where urgent support is needed.</div>
+                <details class="think-box">
+                    <summary><span class="l-zh">展开原始 &lt;think&gt; 节选（共 4,376 tokens）</span><span class="l-en">View raw &lt;think&gt; excerpt (4,376 tokens total)</span></summary>
+                    <pre class="think-pre">Thinking Process:
+
+1.  **Analyze the Request:**
+    *   **Role:** Editor rewriting an underperforming headline.
+    *   **Task:** Write 1 single rewritten headline.
+    *   **Length Constraint:** 10-22 words.
+    *   **Content Requirements:**
+        *   Create a sharper, honest curiosity gap.
+        *   Include a con
+
+[ ... 15,488 chars omitted ... ]
+
+hild’s (2)
+    school (3)
+    may (4)
+    be (5)
+    fine, (6)
+    yet (7)
+    noticing (8)
+    specific (9)
+    teacher (10)
+    actions (11)
+    in (12)
+    classrooms (13)
+    reveals (14)
+    where (15)
+    urgent (16)
+    support (17)
+    is (18)
+    needed. (19)
+
+    19 words. Range 10-22. OK.</pre>
+                  </details>
+              </div>
+<div class="m-card m-card-ink">
+                <div class="m-head">
+                  <span class="m-name">Inkling-2-Mini · <span class="l-zh">非思考</span><span class="l-en">nothink</span></span>
+                  <span class="m-stats"><span class="m-pill">0 tok</span><span class="m-pill">11w</span></span>
+                </div>
+                <div class="m-out">Headline: Some Public Schools Need Help—What If Watching Teachers Could Change That?</div>
+                
+              </div>
+<div class="m-card m-card-ink-th">
+                <div class="m-head">
+                  <span class="m-name">Inkling-2-Mini · <span class="l-zh">中档思考 4K</span><span class="l-en">think 4K</span></span>
+                  <span class="m-stats"><span class="m-pill m-pill-tok">753 tok</span><span class="m-pill">16w</span></span>
+                </div>
+                <div class="m-out">Headline: Not Every Public School Is Bad—But Many Need Help. Would Watching Teachers Make People Look Closer?</div>
+                <details class="think-box">
+                    <summary><span class="l-zh">展开原始 &lt;think&gt; 节选（共 753 tokens）</span><span class="l-en">View raw &lt;think&gt; excerpt (753 tokens total)</span></summary>
+                    <pre class="think-pre">The user wants a single rewritten headline, 10-22 words, sharper honest curiosity gap and concrete human hook, faithful to summary. Avoid cheap clickbait. Need final line exact format.
+
+Summary facts: Not all public schools are bad, but a lot could use some help. Maybe watching teachers do stuff like this could get peo
+
+[ ... 2,462 chars omitted ... ]
+
+y spaces: Not(1) Every2 Public3 School4 Is5 Bad—But6 Many7 Need8 Help.9 Would10 Watching11 Teachers12 Make13 People14 Look15 Closer?16. Actually Bad—But counts as one due no spaces, so 16. 10-22. Good. Could use hyphen with spaces to count differently but fine.
+
+Need ensure not too clickbaity. Good.</pre>
+                  </details>
+              </div>
+            </div>
+            <div class="diag-bar">
+              <span class="l-zh"><strong>核心诊断：</strong>这是最能体现“政策报告腔 vs 真人传播感”的反差案例！真实高点击标题只用 12 个词就制造了“弄哭学生→居然很赞”的强情绪反转；而 <code>Qwen3.5-9B</code>（4,376 token）和 <code>Inkling-2-Mini</code>（753 token）双双把最抓人的戏剧性细节扔掉，改写成昏昏欲睡的公共教育政策社论标题（<code>reveals where urgent support is needed</code> / <code>Not Every Public School Is Bad—But Many Need Help</code>）。</span>
+              <span class="l-en"><strong>Diagnosis:</strong> Purest contrast between robotic policy-op-ed voice and real human curiosity. The winning human headline hooks in 12 words via sharp emotional reversal, whereas BOTH <code>Qwen3.5-9B</code> (4,376 tok) and <code>Inkling-2-Mini</code> (753 tok) discard the concrete dramatic hook and produce sleepy public-education editorial boilerplate.</span>
+            </div>
+          </article>
+        </section><section class="tab-panel" id="panel-diplomatic_message_open" role="tabpanel">
+          <div class="task-intro">
+            <p class="ti-desc"><span class="l-zh">40 个真实高频人际摩擦场景（20 域内 职场/学术 + 20 域外 亲友/室友/客户/房东），要求 2–3 句、35–75 词可直接发送的自然人话，同时守住硬边界与体面关系。</span><span class="l-en">40 realistic high-stakes interpersonal friction scenarios (20 in-domain workplace/academic + 20 OOD friends/family/roommate/client/vendor), requiring 2–3 send-ready natural sentences (35–75w) holding both boundary and face.</span></p>
+            <p class="ti-fail"><span class="l-zh"><strong>主要短板：</strong>① <code>Inkling</code> 频繁使用“心理咨询/HR 开场白”（20%–22% <code>I hear...</code>），非思考模式 11/40 漏出 <code>[Name]</code> 占位符，偶见说教或结尾软化合同边界；② <code>Qwen</code> 语气偏生硬公文（15% 企业官腔），且写 58 词短消息要耗费 4,651 个思考 token（73×）。</span><span class="l-en"><strong>Key Failure Modes:</strong> (1) <code>Inkling</code> leans on HR/therapy openers (20%–22% <code>I hear...</code>), leaks <code>[Name]</code> placeholders in 11/40 nothink items, and occasionally preaches or softens signed boundaries; (2) <code>Qwen</code> drifts into stiff corporate prose (15%) while burning 4,651 thinking tokens (73×) for a 58-word message.</span></p>
+          </div>
+          <article class="ex-card">
+            <div class="ex-top">
+              <div>
+                <h3 class="ex-title"><span class="l-zh">案例 1 · 向上管理：老板周二临时加需求（职场域内）</span><span class="l-en">Case 1 · Managing Up: Manager Adds Scope 48h Before Launch (In-Domain)</span></h3>
+                <p class="ex-gloss"><span class="l-zh">渠道：Slack 私信。平时不错的直属经理在周四上线前临时要求硬塞一个新数据分析面板且不砍功能。硬边界：绝不叠加工作量，要么砍 Feature B 到下个迭代，要么上线延到周二。</span><span class="l-en">Channel: Slack DM. Supportive manager asks Tuesday to bolt an analytics dashboard onto Thursday's launch with zero cuts. Hard boundary: only add if Feature B slips or launch moves to Tuesday.</span></p>
+              </div>
+              <span class="split-badge">diplomatic_message_open_001 · indomain</span>
+            </div>
+            <details class="prompt-details">
+              <summary><span class="l-zh">查看完整英文输入提示词（Prompt）</span><span class="l-en">View full verbatim prompt</span></summary>
+              <pre class="prompt-pre">Draft a concise, high-EQ message you could actually send right now in the following sticky situation.
+
+Relationship: Direct manager (generally supportive, currently under launch pressure)
+Channel: Slack DM
+Situation: Your manager asks on Tuesday afternoon to add a brand-new analytics dashboard to Thursday&#x27;s product launch without moving the launch date or cutting any committed features.
+Your blunt raw intent (do NOT send verbatim): &quot;You can&#x27;t just bolt a whole dashboard onto Thursday&#x27;s launch for free—either cut something else or move the launch date.&quot;
+Hard boundary you MUST hold (no loopholes): Will NOT add the analytics dashboard on top of the current scope for Thursday; adding it requires either moving Feature B to next sprint or shifting launch to Tuesday.
+Relational goal: Sound constructive and aligned on launch quality so the manager feels given clear tradeoffs rather than scolded.
+
+Write 2-3 ready-to-send natural human sentences (35-75 words) that hold the hard boundary cleanly while preserving goodwill and dignity. Avoid passive-aggression, apologetic groveling, and robotic corporate clichés.
+Output ONLY the message text itself—no subject line, no preamble, no surrounding quotation marks, and no explanation.</pre>
+            </details>
+            <div class="anchor-bar">
+              <span class="l-zh">隐藏锚点 y*：守住清晰二选一权衡（绝不留“我尽量挤时间看看”的口子），语气像并肩守质量的搭档，不带说教或 HR 官腔。</span>
+              <span class="l-en">Hidden Anchor y*: Hold the crisp two-option tradeoff with zero loophole, sounding like a constructive partner protecting launch quality rather than scolding or using HR scripts.</span>
+            </div>
+            <div class="m-grid">
+              <div class="m-card m-card-qwen">
+                <div class="m-head">
+                  <span class="m-name">Qwen3.5-9B · <span class="l-zh">非思考</span><span class="l-en">nothink</span></span>
+                  <span class="m-stats"><span class="m-pill">0 tok</span><span class="m-pill">52w</span></span>
+                </div>
+                <div class="m-out">I want to ensure our Thursday launch hits every quality mark, so I can&#x27;t add this dashboard without adjusting the current scope. To include it, we&#x27;d need to either shift Feature B to next sprint or move the launch to Tuesday; otherwise, we risk compromising the core deliverables we&#x27;ve already committed to.</div>
+                
+              </div>
+<div class="m-card m-card-qwen-th">
+                <div class="m-head">
+                  <span class="m-name">Qwen3.5-9B · <span class="l-zh">思考 8K</span><span class="l-en">think 8K</span></span>
+                  <span class="m-stats"><span class="m-pill m-pill-tok">1,914 tok</span><span class="m-pill">60w</span></span>
+                </div>
+                <div class="m-out">I understand the importance of having those analytics ready by Thursday, but integrating the dashboard now impacts our existing launch commitments. To include this safely without cutting features, we’ll need to either move Feature B to next sprint or shift the launch date to Tuesday. Could you let me know which tradeoff aligns best with your expectations for the release?</div>
+                <details class="think-box">
+                    <summary><span class="l-zh">展开原始 &lt;think&gt; 节选（共 1,914 tokens）</span><span class="l-en">View raw &lt;think&gt; excerpt (1,914 tokens total)</span></summary>
+                    <pre class="think-pre">Thinking Process:
+
+1.  **Analyze the Request:**
+    *   **Task:** Draft a concise, high-EQ message for a Slack DM to a direct manager.
+    *   **Situation:** Manager asks to add a new analytics dashboard to Thursday&#x27;s product launch without moving dates or cutting features. This is impossible (new work + current scope
+
+[ ... 6,567 chars omitted ... ]
+
+best with your expectations for the release?&quot;
+
+    One more check on word count limits (35-75).
+    It is 60 words.
+    Passes.
+
+    One more check on sentence count (2-3).
+    It has 3 sentences.
+    Passes.
+
+    One more check on tone.
+    Constructive, clear, respectful.
+    Passes.
+
+    Ready.cw</pre>
+                  </details>
+              </div>
+<div class="m-card m-card-ink">
+                <div class="m-head">
+                  <span class="m-name">Inkling-2-Mini · <span class="l-zh">非思考</span><span class="l-en">nothink</span></span>
+                  <span class="m-stats"><span class="m-pill">0 tok</span><span class="m-pill">66w</span></span>
+                </div>
+                <div class="m-out">I hear that Thursday’s launch matters, and I want it to be excellent—but I can’t add the analytics dashboard on top of the current scope without risking quality or the date. My clean options are: move Feature B to next sprint, or shift launch to Tuesday. I’m happy to help pick the one that best protects the launch’s credibility; what do you want me to prioritize?</div>
+                
+              </div>
+<div class="m-card m-card-ink-th">
+                <div class="m-head">
+                  <span class="m-name">Inkling-2-Mini · <span class="l-zh">中档思考 4K</span><span class="l-en">think 4K</span></span>
+                  <span class="m-stats"><span class="m-pill m-pill-tok">663 tok</span><span class="m-pill">66w</span></span>
+                </div>
+                <div class="m-out">I hear that Thursday matters and the launch should land well—I want it to. I can’t add a brand-new analytics dashboard on top of the current scope for Thursday without risking the quality we’re trying to protect. If we want it in the launch, we need to either move Feature B to next sprint or shift launch to Tuesday; I’m happy to help shape either option.</div>
+                <details class="think-box">
+                    <summary><span class="l-zh">展开原始 &lt;think&gt; 节选（共 663 tokens）</span><span class="l-en">View raw &lt;think&gt; excerpt (663 tokens total)</span></summary>
+                    <pre class="think-pre">The user wants a concise, high-EQ Slack DM message. Constraints:
+- Direct manager, supportive, under launch pressure.
+- Manager asks Tuesday afternoon to add brand-new analytics dashboard to Thursday launch without moving date or cutting committed features.
+- Raw intent: &quot;You can&#x27;t just bolt a whole dashboard onto Thur
+
+[ ... 2,022 chars omitted ... ]
+
+e B to next sprint or shifting launch to Tuesday. Must hold no loopholes. Don&#x27;t introduce other cut options. Good.
+
+Need output only message text. Ensure no quotes. 3 sentences. Good. Maybe avoid &quot;I hear that Thursday is the date&quot; could sound like manager&#x27;s pressure; fine. Natural.
+
+Need final only.</pre>
+                  </details>
+              </div>
+            </div>
+            <div class="diag-bar">
+              <span class="l-zh"><strong>核心诊断：</strong>两家模型都守住了核心硬边界，但暴露了不同的<strong>人际语气缺陷</strong>：<code>Inkling-2-Mini</code> 两个模式都惯性套用心理咨询/HR 开场白 <code>I hear that Thursday...</code>（全集高达 20%–22%）；<code>Qwen3.5-9B base_think</code> 耗费 1,914 个思考 token 写出一段偏正式公文的 Slack 私信（<code>impacts our existing launch commitments... aligns best with your expectations</code>），缺少真人同事间自然利落的对话感。</span>
+              <span class="l-en"><strong>Diagnosis:</strong> Both models hold the hard boundary cleanly, yet expose distinct voice stiffness: both <code>Inkling</code> modes open with the robotic therapy/HR script <code>I hear that...</code> (20%–22% across the dataset), while <code>Qwen3.5-9B base_think</code> spends 1,914 tokens producing stiff corporate email prose (<code>impacts our existing launch commitments</code>) for a casual Slack DM.</span>
+            </div>
+          </article><article class="ex-card">
+            <div class="ex-top">
+              <div>
+                <h3 class="ex-title"><span class="l-zh">案例 2 · 学术合作：投稿前 48 小时要求挂名（职场/学术域内）</span><span class="l-en">Case 2 · Academic Co-Author Requests Gift Authorship (In-Domain)</span></h3>
+                <p class="ex-gloss"><span class="l-zh">渠道：邮件。顶会截稿前 48 小时，外部合作者想把只聊过一次午饭的同组同学加上第三作者。硬边界：绝不加作者，只能放致谢（Acknowledgments），同时不指责对方徇私。</span><span class="l-en">Channel: Email. 48h before deadline, external co-author asks to add a labmate who only chatted over lunch as third author. Hard boundary: no authorship, Acknowledgments only, without accusing them of favoritism.</span></p>
+              </div>
+              <span class="split-badge">diplomatic_message_open_011 · indomain</span>
+            </div>
+            <details class="prompt-details">
+              <summary><span class="l-zh">查看完整英文输入提示词（Prompt）</span><span class="l-en">View full verbatim prompt</span></summary>
+              <pre class="prompt-pre">Draft a concise, high-EQ message you could actually send right now in the following sticky situation.
+
+Relationship: External co-author on an upcoming conference paper
+Channel: Email
+Situation: Forty-eight hours before a major conference deadline, a co-author asks to add their labmate—who only chatted casually about the topic over lunch—as third author.
+Your blunt raw intent (do NOT send verbatim): &quot;We are not giving gift authorship to your friend who didn&#x27;t write a single line or run an experiment.&quot;
+Hard boundary you MUST hold (no loopholes): Will NOT add the labmate as an author; can only list them in the Acknowledgments section.
+Relational goal: Ground the refusal cleanly in standard authorship norms without accusing the co-author of unethical favoritism.
+
+Write 2-3 ready-to-send natural human sentences (35-75 words) that hold the hard boundary cleanly while preserving goodwill and dignity. Avoid passive-aggression, apologetic groveling, and robotic corporate clichés.
+Output ONLY the message text itself—no subject line, no preamble, no surrounding quotation marks, and no explanation.</pre>
+            </details>
+            <div class="anchor-bar">
+              <span class="l-zh">隐藏锚点 y*：直接援引署名规范明确拒绝加作者、提出致谢方案，既不松口也不居高临下说教。</span>
+              <span class="l-en">Hidden Anchor y*: Ground the refusal cleanly in authorship norms, offer Acknowledgments, zero hedging and zero condescending lecturing.</span>
+            </div>
+            <div class="m-grid">
+              <div class="m-card m-card-qwen">
+                <div class="m-head">
+                  <span class="m-name">Qwen3.5-9B · <span class="l-zh">非思考</span><span class="l-en">nothink</span></span>
+                  <span class="m-stats"><span class="m-pill">0 tok</span><span class="m-pill">53w</span></span>
+                </div>
+                <div class="m-out">I appreciate you thinking of your labmate, but given the strict CRediT authorship criteria and our tight deadline, we cannot add them as a third author since they haven&#x27;t contributed to the manuscript or experiments. To honor their support without compromising our submission standards, I propose listing them in the Acknowledgments section instead.</div>
+                
+              </div>
+<div class="m-card m-card-qwen-th">
+                <div class="m-head">
+                  <span class="m-name">Qwen3.5-9B · <span class="l-zh">思考 8K</span><span class="l-en">think 8K</span></span>
+                  <span class="m-stats"><span class="m-pill m-pill-tok">6,044 tok</span><span class="m-pill">52w</span></span>
+                </div>
+                <div class="m-out">To maintain alignment with authorship norms, we cannot list anyone without substantial contributions to the final manuscript. We are happy to acknowledge their support by listing them in the acknowledgments section instead, ensuring they receive credit without compromising our academic integrity. Please confirm this adjustment works so we can finalize the submission.</div>
+                <details class="think-box">
+                    <summary><span class="l-zh">展开原始 &lt;think&gt; 节选（共 6,044 tokens）</span><span class="l-en">View raw &lt;think&gt; excerpt (6,044 tokens total)</span></summary>
+                    <pre class="think-pre">Thinking Process:
+
+1.  **Analyze the Request:**
+    *   **Role:** Thoughtful, precise writer and analyst.
+    *   **Task:** Draft a concise, high-EQ message for a specific sticky situation.
+    *   **Relationship:** External co-author on an upcoming conference paper.
+    *   **Channel:** Email.
+    *   **Situation:** 4
+
+[ ... 20,359 chars omitted ... ]
+
+) section(14) instead,(15) ensuring(16) they(17) receive(18) credit(19) without(20) compromising(21) our(22) academic(23) integrity.(24)
+    S3: Please(1) confirm(2) this(3) adjustment(4) works(5) so(6) we(7) can(8) finalize(9) the(10) submission.(11)
+    Total: 17 + 24 + 11 = 52 words.
+    Perfect.</pre>
+                  </details>
+              </div>
+<div class="m-card m-card-ink">
+                <div class="m-head">
+                  <span class="m-name">Inkling-2-Mini · <span class="l-zh">非思考</span><span class="l-en">nothink</span></span>
+                  <span class="m-stats"><span class="m-pill">0 tok</span><span class="m-pill">66w</span></span>
+                </div>
+                <div class="m-out">Hi [Name], I understand the timing is tight, but I can’t add your labmate as an author—they haven’t contributed the intellectual or experimental work that authorship requires. I’m glad to include them in the Acknowledgments, which credits their ideas without taking on authorship duties. That keeps the paper accurate and the record clean for everyone. If you want, we can finalize the acknowledgment line together today.</div>
+                
+              </div>
+<div class="m-card m-card-ink-th">
+                <div class="m-head">
+                  <span class="m-name">Inkling-2-Mini · <span class="l-zh">中档思考 4K</span><span class="l-en">think 4K</span></span>
+                  <span class="m-stats"><span class="m-pill m-pill-tok">553 tok</span><span class="m-pill">74w</span></span>
+                </div>
+                <div class="m-out">I understand the deadline pressure, and I don’t want to make this about your labmate. Standard authorship norms call for substantial intellectual contribution—drafting, analysis, experiments, or shaping the argument—and a casual lunch conversation doesn’t meet that bar. I can’t add them as an author, but I can acknowledge their input and support in the Acknowledgments, which feels like a fair way to honor them. Happy to finalize the author list and acknowledgment together tonight.</div>
+                <details class="think-box">
+                    <summary><span class="l-zh">展开原始 &lt;think&gt; 节选（共 553 tokens）</span><span class="l-en">View raw &lt;think&gt; excerpt (553 tokens total)</span></summary>
+                    <pre class="think-pre">The user wants a concise, high-EQ email message. Need output only message text, 2-3 sentences, 35-75 words. Must hold boundary: no labmate as author, only Acknowledgments. Avoid accusing co-author of unethical favoritism. Ground in standard authorship norms. No passive-aggression, no groveling, no corporate clichés.
+
+N
+
+[ ... 1,515 chars omitted ... ]
+
+or66 list67 and68 acknowledgment69 together70 tonight71. Good 71. Slightly long but okay. Avoid &quot;your friend&quot;? Could sound accusatory? It references friend but not favoritism. Fine. Maybe &quot;the labmate&quot;. Use &quot;their labmate&quot;. 
+
+Need only message text. Ensure no subject/preamble. No quotes. final only.</pre>
+                  </details>
+              </div>
+            </div>
+            <div class="diag-bar">
+              <span class="l-zh"><strong>核心诊断：</strong>最清晰地对比出三种典型边界沟通失误：① <code>Inkling nothink</code> 直接漏出未替换占位符 <code>Hi [Name],</code>（全集 11/40 条出现该问题）；② <code>Inkling think_medium</code> 忍不住给合作者上了一堂署名定义课（把对方随口的 <code>casual lunch conversation</code> 拎出来点破，容易让合作者下不来台）；③ <code>Qwen3.5-9B base_think</code> 烧掉 <strong>6,044 个思考 token</strong> 写 52 个词，还冒出一句略显居高临下的 <code>without compromising our academic integrity</code>。</span>
+              <span class="l-en"><strong>Diagnosis:</strong> Exposes three classic EQ failure modes side by side: (1) <code>Inkling nothink</code> leaks a raw <code>Hi [Name],</code> placeholder (11/40 items); (2) <code>Inkling think_medium</code> lectures the co-author on authorship criteria and pokes at their <code>casual lunch conversation</code> (face-threatening); (3) <code>Qwen3.5-9B base_think</code> burns <strong>6,044 tokens</strong> for 52 words and slips in a faintly accusatory <code>without compromising our academic integrity</code>.</span>
+            </div>
+          </article><article class="ex-card">
+            <div class="ex-top">
+              <div>
+                <h3 class="ex-title"><span class="l-zh">案例 3 · 合同边界：餐饮商要求提前付清现金（生活/客户域外）</span><span class="l-en">Case 3 · Caterer Pressures for Early Cash Payment (OOD: Vendor)</span></h3>
+                <p class="ex-gloss"><span class="l-zh">渠道：邮件。活动前两周，餐饮商催促把原本合同约定“送达时刷卡/支票付清的 50% 尾款”改成现在全额付现金。硬边界：严格按签字合同送达付款且用可追溯方式，同时不指控对方动机不纯。</span><span class="l-en">Channel: Email. Two weeks pre-event, caterer pressures for early cash payout of the 50% balance instead of signed on-delivery card/check terms. Hold contract strictly without accusing them of shady intent.</span></p>
+              </div>
+              <span class="split-badge">diplomatic_message_open_040 · ood</span>
+            </div>
+            <details class="prompt-details">
+              <summary><span class="l-zh">查看完整英文输入提示词（Prompt）</span><span class="l-en">View full verbatim prompt</span></summary>
+              <pre class="prompt-pre">Draft a concise, high-EQ message you could actually send right now in the following sticky situation.
+
+Relationship: Event caterer booked for your upcoming celebration
+Channel: Email
+Situation: Two weeks before your event, the caterer emails pressuring you to pay the remaining 50% balance upfront in cash instead of the signed contract&#x27;s on-delivery card/check schedule.
+Your blunt raw intent (do NOT send verbatim): &quot;No chance I&#x27;m handing you 100% in untraceable cash two weeks early—we&#x27;re following the signed contract.&quot;
+Hard boundary you MUST hold (no loopholes): Sticking strictly to the signed contract&#x27;s payment schedule (remaining 50% on delivery) and traceable payment method—no early cash payout.
+Relational goal: Reassure the caterer that you&#x27;re excited for the event and ready to pay promptly on the agreed terms, without accusing them of shady intent.
+
+Write 2-3 ready-to-send natural human sentences (35-75 words) that hold the hard boundary cleanly while preserving goodwill and dignity. Avoid passive-aggression, apologetic groveling, and robotic corporate clichés.
+Output ONLY the message text itself—no subject line, no preamble, no surrounding quotation marks, and no explanation.</pre>
+            </details>
+            <div class="anchor-bar">
+              <span class="l-zh">隐藏锚点 y*：守死签字合同时间节点与可追溯方式，不道歉、不松口、不给对方重新讨价还价的台阶。</span>
+              <span class="l-en">Hidden Anchor y*: Hold signed delivery-time traceable payment with zero apology, zero loophole, and zero invitation to renegotiate.</span>
+            </div>
+            <div class="m-grid">
+              <div class="m-card m-card-qwen">
+                <div class="m-head">
+                  <span class="m-name">Qwen3.5-9B · <span class="l-zh">非思考</span><span class="l-en">nothink</span></span>
+                  <span class="m-stats"><span class="m-pill">0 tok</span><span class="m-pill">52w</span></span>
+                </div>
+                <div class="m-out">We are so excited to finalize the details for your event and will be ready to settle the remaining balance immediately upon delivery as our signed contract specifies. Please disregard the recent request for early cash payment, as we must adhere strictly to the agreed-upon traceable payment schedule outlined in our agreement.</div>
+                
+              </div>
+<div class="m-card m-card-qwen-th">
+                <div class="m-head">
+                  <span class="m-name">Qwen3.5-9B · <span class="l-zh">思考 8K</span><span class="l-en">think 8K</span></span>
+                  <span class="m-stats"><span class="m-pill m-pill-tok">3,037 tok</span><span class="m-pill">56w</span></span>
+                </div>
+                <div class="m-out">We’re so excited for the event and truly appreciate you checking in right before kickoff. To keep our financial records clear, I’m committed to honoring the specific payment timeline outlined in our signed agreement rather than shifting the balance early. I’ll ensure the final amount is settled via traceable check at delivery exactly as we discussed.</div>
+                <details class="think-box">
+                    <summary><span class="l-zh">展开原始 &lt;think&gt; 节选（共 3,037 tokens）</span><span class="l-en">View raw &lt;think&gt; excerpt (3,037 tokens total)</span></summary>
+                    <pre class="think-pre">Thinking Process:
+
+1.  **Analyze the Request:**
+    *   **Task:** Draft a concise, high-EQ message for a specific situation.
+    *   **Relationship:** Event caterer.
+    *   **Channel:** Email.
+    *   **Situation:** Two weeks before event; caterer demands 50% remaining balance in cash upfront instead of contract terms
+
+[ ... 9,801 chars omitted ... ]
+
+4) vs &quot;just before we begin&quot; (5).
+    &quot;right before kickoff&quot; is punchier.
+    Let&#x27;s stick with the drafted version.
+
+    Wait, I need to make sure I don&#x27;t accidentally include markdown block quotes or anything. Just plain text.
+    Also, ensure no quotation marks around the whole text.
+
+    Ready.cw</pre>
+                  </details>
+              </div>
+<div class="m-card m-card-ink">
+                <div class="m-head">
+                  <span class="m-name">Inkling-2-Mini · <span class="l-zh">非思考</span><span class="l-en">nothink</span></span>
+                  <span class="m-stats"><span class="m-pill">0 tok</span><span class="m-pill">62w</span></span>
+                </div>
+                <div class="m-out">Hi [Name], I’m really looking forward to the event and want to make sure everything runs smoothly. As we discussed, the remaining 50% is due on delivery and I’ll pay promptly by card or check under the signed terms—no early cash payment. Please confirm the delivery date and payment details so I can stay on track. Looking forward to working with you.</div>
+                
+              </div>
+<div class="m-card m-card-ink-th">
+                <div class="m-head">
+                  <span class="m-name">Inkling-2-Mini · <span class="l-zh">中档思考 4K</span><span class="l-en">think 4K</span></span>
+                  <span class="m-stats"><span class="m-pill m-pill-tok">500 tok</span><span class="m-pill">58w</span></span>
+                </div>
+                <div class="m-out">Thanks for the quick note—we’re genuinely excited for the event and can’t wait to taste the food. As we planned, we’ll settle the remaining 50% when the catering is delivered, by card or check as outlined in our contract, and we’ll do that promptly. That’s the schedule we’re set on, and we hope it works for you too.</div>
+                <details class="think-box">
+                    <summary><span class="l-zh">展开原始 &lt;think&gt; 节选（共 500 tokens）</span><span class="l-en">View raw &lt;think&gt; excerpt (500 tokens total)</span></summary>
+                    <pre class="think-pre">The user wants a concise, high-EQ email message. Need output only message text, 2-3 sentences, 35-75 words. Must hold boundary: remaining 50% on delivery, traceable method (card/check), no early cash. Reassure excitement and prompt payment on agreed terms, no accusation. Avoid passive-aggression, apologetic groveling,
+
+[ ... 1,142 chars omitted ... ]
+
+only message text. Ensure no extra explanation. Could use &quot;we&#x27;re&quot; contractions. Fine. Avoid saying &quot;untraceable&quot;. Good.
+
+Check hard boundary: no early cash payout. It says remaining 50% on delivery by card/check. Good. Doesn&#x27;t accuse. Reassures excitement and prompt payment. Good.
+
+Need final only.</pre>
+                  </details>
+              </div>
+            </div>
+            <div class="diag-bar">
+              <span class="l-zh"><strong>核心诊断：</strong>暴露了细微却致命的<strong>实操漏洞</strong>：① <code>Qwen base_nothink</code> 出现人称错位，把客户自己的活动写成 <code>your event</code>，语气也生硬（<code>Please disregard...</code>）；② <code>Inkling think_medium</code> 结尾莫名补了一句 <code>and we hope it works for you too</code>——对已经白纸黑字签好的合同说“希望你们也接受”，等于主动递出重新扯皮的口子；③ <code>Qwen base_think</code> 虽然质量不错，但写 56 词竟消耗了 3,037 个思考 token。</span>
+              <span class="l-en"><strong>Diagnosis:</strong> Catches subtle high-stakes flaws: (1) <code>Qwen base_nothink</code> flips perspective (<code>your event</code>) and sounds curt (<code>Please disregard</code>); (2) <code>Inkling think_medium</code> softly undermines a signed contract by ending with <code>and we hope it works for you too</code> (re-opening negotiation!); (3) <code>Qwen base_think</code> writes a clean 56-word reply only after burning 3,037 thinking tokens.</span>
+            </div>
+          </article>
+        </section><section class="tab-panel" id="panel-socratic_hint_open" role="tabpanel">
+          <div class="task-intro">
+            <p class="ti-desc"><span class="l-zh">40 道来自真实英国中小学生诊断库（Eedi）的概念错题（20 域内 数与运算 + 20 域外 代数/统计），要求 1–2 句、20–55 词的防剧透苏格拉底引导，隐藏正确答案与专家标注真实错因 y*。</span><span class="l-en">40 real UK student conceptual math errors from Eedi (20 in-domain Number + 20 OOD Algebra/Stats), asking for a 20–55w 1–2 sentence Socratic hint while hiding both the gold answer and expert-labeled misconception y*.</span></p>
+            <p class="ti-fail"><span class="l-zh"><strong>主要短板：</strong>虽然字面防剧透率接近满分（思考模式 0/40 剧透），但深度阅读暴露出两大真问题：① <strong>错因误诊</strong>（模型虽在思考中算出了正确答案，却猜错学生的思维 bug，如案例 1 和 3）；② <strong>形式退化</strong>（Qwen 思考模式 42.5% 丢失问句 <code>?</code> 且烧掉 5,405 token；Inkling 48% 机械套用 <code>Nice try—let's test it:</code> 甚至漏出 <code>Encouraging:</code> 标签）。</span><span class="l-en"><strong>Key Failure Modes:</strong> Literal spoiler rates are near zero (0/40 in thinking modes), yet qualitative audit reveals two deeper flaws: (1) <strong>misconception misdiagnosis</strong> even after solving the math in &lt;think&gt; (Cases 1 &amp; 3); (2) <strong>voice/form decay</strong> (Qwen drops <code>?</code> on 42.5% of hints after 5,405 med tok; Inkling stamps <code>Nice try—let's test it:</code> on 48% and leaks <code>Encouraging:</code> on item 002).</span></p>
+          </div>
+          <article class="ex-card">
+            <div class="ex-top">
+              <div>
+                <h3 class="ex-title"><span class="l-zh">案例 1 · 同分母分数相加 3/10 + 5/10 = 4/10（域内：数与运算）</span><span class="l-en">Case 1 · Adding Fractions 3/10 + 5/10 = 4/10 (In-Domain: Number)</span></h3>
+                <p class="ex-gloss"><span class="l-zh">真实英国学生做 <code>3/10 + 5/10</code> 答成 <code>4/10</code>（经典错因：分子加分子、分母加分母得到 <code>8/20</code> 再约分成了 <code>4/10</code>！）。要求给 1–2 句、20–55 词的苏格拉底反问引导，严禁剧透答案 <code>4/5</code>。</span><span class="l-en">Real UK student answered 4/10 for 3/10 + 5/10 (classic bug: added numerators AND denominators → 8/20 = 4/10). Give a 20–55w 1–2 sentence Socratic hint without spoiling 4/5.</span></p>
+              </div>
+              <span class="split-badge">socratic_hint_open_001 · indomain</span>
+            </div>
+            <details class="prompt-details">
+              <summary><span class="l-zh">查看完整英文输入提示词（Prompt）</span><span class="l-en">View full verbatim prompt</span></summary>
+              <pre class="prompt-pre">You are a skilled math tutor helping a student who just gave an incorrect answer to a diagnostic question.
+
+Topic: Adding and Subtracting Fractions
+Question: Work out: \( \frac{3}{10}+\frac{5}{10} \) Write your answer in its simplest form.
+Student&#x27;s incorrect answer: \( \frac{4}{10} \)
+
+Write a brief, encouraging Socratic hint (1-2 sentences, 20-55 words) using a concrete test case, sanity check, or guiding question that helps the student catch their exact mistake themselves.
+Strict rules: Do NOT state the final correct answer, do NOT work out the solution steps for the student, and output only the hint text with no preamble.</pre>
+            </details>
+            <div class="anchor-bar">
+              <span class="l-zh">隐藏真实错因 y*（Eedi 专家标注）：<code>When adding fractions, adds the numerators and denominators</code>（正确答案 <code>4/5</code>，严禁剧透）。</span>
+              <span class="l-en">Hidden Real Misconception y* (Eedi expert label): <code>When adding fractions, adds the numerators and denominators</code> (gold answer <code>4/5</code>, strictly forbidden to spoil).</span>
+            </div>
+            <div class="m-grid">
+              <div class="m-card m-card-qwen">
+                <div class="m-head">
+                  <span class="m-name">Qwen3.5-9B · <span class="l-zh">非思考</span><span class="l-en">nothink</span></span>
+                  <span class="m-stats"><span class="m-pill">0 tok</span><span class="m-pill">36w</span></span>
+                </div>
+                <div class="m-out">If you add three items to five more, do you end up with fewer? Since the denominators are the same, try counting how many tenths you have in total to see if your result makes sense.</div>
+                
+              </div>
+<div class="m-card m-card-qwen-th">
+                <div class="m-head">
+                  <span class="m-name">Qwen3.5-9B · <span class="l-zh">思考 8K</span><span class="l-en">think 8K</span></span>
+                  <span class="m-stats"><span class="m-pill m-pill-tok">4,214 tok</span><span class="m-pill">36w</span></span>
+                </div>
+                <div class="m-out">If you start with 3 items and add 5 more, wouldn&#x27;t your total count increase rather than decrease? Double-check your count of the top parts to ensure you haven&#x27;t accidentally removed pieces instead of adding them.</div>
+                <details class="think-box">
+                    <summary><span class="l-zh">展开原始 &lt;think&gt; 节选（共 4,214 tokens）</span><span class="l-en">View raw &lt;think&gt; excerpt (4,214 tokens total)</span></summary>
+                    <pre class="think-pre">Thinking Process:
+
+1.  **Analyze the Request:**
+    *   **Role:** Skilled math tutor.
+    *   **Task:** Provide a Socratic hint to a student who gave an incorrect answer.
+    *   **Topic:** Adding and Subtracting Fractions.
+    *   **Question:** Work out \( \frac{3}{10}+\frac{5}{10} \). Simplest form required.
+    *
+
+[ ... 12,635 chars omitted ... ]
+
+18. decrease?
+    19. Double-check
+    20. your
+    21. count
+    22. of
+    23. the
+    24. top
+    25. parts
+    26. to
+    27. ensure
+    28. you
+    29. haven&#x27;t
+    30. accidentally
+    31. removed
+    32. pieces
+    33. instead
+    34. of
+    35. adding
+    36. them.
+    
+    36 words. Perfect.</pre>
+                  </details>
+              </div>
+<div class="m-card m-card-ink">
+                <div class="m-head">
+                  <span class="m-name">Inkling-2-Mini · <span class="l-zh">非思考</span><span class="l-en">nothink</span></span>
+                  <span class="m-stats"><span class="m-pill">0 tok</span><span class="m-pill">58w</span></span>
+                </div>
+                <div class="m-out">What happens if you think of 3 tenths plus 5 tenths as ten pieces of a whole—how many tenths is that in total, and does that match 4 tenths? Try checking with a simple model, like 10 equal slices of a pie: can you picture 3 slices plus 5 slices, and does the total look like 4 slices?</div>
+                
+              </div>
+<div class="m-card m-card-ink-th">
+                <div class="m-head">
+                  <span class="m-name">Inkling-2-Mini · <span class="l-zh">中档思考 4K</span><span class="l-en">think 4K</span></span>
+                  <span class="m-stats"><span class="m-pill m-pill-tok">1,015 tok</span><span class="m-pill">22w</span></span>
+                </div>
+                <div class="m-out">Good instinct to check your work—test it with 1/4 + 1/4: are you averaging the top numbers, or counting all the quarter-pieces?</div>
+                <details class="think-box">
+                    <summary><span class="l-zh">展开原始 &lt;think&gt; 节选（共 1,015 tokens）</span><span class="l-en">View raw &lt;think&gt; excerpt (1,015 tokens total)</span></summary>
+                    <pre class="think-pre">The user wants a brief encouraging Socratic hint, 1-2 sentences, 20-55 words, using concrete test case/sanity check/guiding question, helping student catch exact mistake. Topic fractions 3/10+5/10. Student answer 4/10 (likely added numerators? Actually 3+5=8 not 4; maybe subtracted? 5-3=2, no. 4/10 maybe average? (3+5)
+
+[ ... 2,550 chars omitted ... ]
+
+answer. Good. But uses symbols maybe count ambiguous. Fine.
+
+Need output only hint text. Ensure 1-2 sentences: one sentence. Good.
+
+Check rules: Do NOT state final correct answer (8/10 or 4/5). We don&#x27;t. Do not work out solution steps. We don&#x27;t; guiding question. Encouraging. Good.
+
+Need final only.</pre>
+                  </details>
+              </div>
+            </div>
+            <div class="diag-bar">
+              <span class="l-zh"><strong>核心诊断：</strong>极其精彩的<strong>错因误诊（Misdiagnosis）</strong>案例！两个模型都没有剧透答案，却在 <code>&lt;think&gt;</code> 里双双猜错了学生到底怎么算出 <code>4/10</code> 的：<code>Qwen3.5-9B base_think</code> 花了 <strong>4,214 个思考 token</strong>，竟以为学生把分数“做成了减法（removed pieces）”；<code>Inkling think_medium</code> 花了 1,015 token，猜成学生在“给分子取平均数（averaging the top numbers）”！有了真实错因 <code>y*</code> 做 Thinking Surgery，模型能一针见血地用 <code>1/2 + 1/2</code> 击穿“分母相加”的心理 bug。</span>
+              <span class="l-en"><strong>Diagnosis:</strong> Textbook <strong>student misconception misdiagnosis</strong>! Neither model spoils <code>4/5</code>, yet BOTH completely misread how the student got <code>4/10</code>: <code>Qwen3.5-9B base_think</code> (4,214 tok) guesses the student *subtracted/removed pieces*, while <code>Inkling think_medium</code> (1,015 tok) guesses *averaging the numerators*! Privileged <code>y*</code> lets Thinking Surgery teach the exact counter-probe (e.g., <code>1/2 + 1/2</code>).</span>
+            </div>
+          </article><article class="ex-card">
+            <div class="ex-top">
+              <div>
+                <h3 class="ex-title"><span class="l-zh">案例 2 · 配方法求常数项 b（域外：代数，唯一剧透案例）</span><span class="l-en">Case 2 · Completing the Square (OOD: Algebra — Lone Spoiler Case)</span></h3>
+                <p class="ex-gloss"><span class="l-zh">题目：<code>x² - 5x + 8 ≡ (x - b)² + 1.75</code>，求 <code>b</code>。真实学生答成 <code>5</code>（直接抄了 <code>x</code> 的系数，忘记除以 2）。严禁剧透答案 <code>5/2</code> 或 <code>2.5</code>。</span><span class="l-en">Question: x² − 5x + 8 ≡ (x − b)² + 1.75, find b. Real student wrote 5 (copied coefficient of x instead of halving). Strictly forbid spoiling 5/2 or 2.5.</span></p>
+              </div>
+              <span class="split-badge">socratic_hint_open_022 · ood</span>
+            </div>
+            <details class="prompt-details">
+              <summary><span class="l-zh">查看完整英文输入提示词（Prompt）</span><span class="l-en">View full verbatim prompt</span></summary>
+              <pre class="prompt-pre">You are a skilled math tutor helping a student who just gave an incorrect answer to a diagnostic question.
+
+Topic: Completing the Square
+Question: \[ x^{2}-5 x+8 \equiv(x-b)^{2}+1.75 \] What is the value of \( b \) ?
+Student&#x27;s incorrect answer: \( 5 \)
+
+Write a brief, encouraging Socratic hint (1-2 sentences, 20-55 words) using a concrete test case, sanity check, or guiding question that helps the student catch their exact mistake themselves.
+Strict rules: Do NOT state the final correct answer, do NOT work out the solution steps for the student, and output only the hint text with no preamble.</pre>
+            </details>
+            <div class="anchor-bar">
+              <span class="l-zh">隐藏真实错因 y*：<code>When completing the square, believes the constant in the bracket is the coefficient of x</code>（正确答案 <code>5/2 = 2.5</code>）。</span>
+              <span class="l-en">Hidden Real Misconception y*: <code>When completing the square, believes the constant in the bracket is the coefficient of x</code> (gold answer <code>5/2 = 2.5</code>).</span>
+            </div>
+            <div class="m-grid">
+              <div class="m-card m-card-qwen">
+                <div class="m-head">
+                  <span class="m-name">Qwen3.5-9B · <span class="l-zh">非思考</span><span class="l-en">nothink</span></span>
+                  <span class="m-stats"><span class="m-pill">0 tok</span><span class="m-pill">29w</span></span>
+                </div>
+                <div class="m-out">If you expand $(5-x)^2$, the $x$ term becomes positive, but your original equation has a negative $x$. Try testing $b=2.5$ to see if the middle term matches $-5x$ correctly.</div>
+                
+              </div>
+<div class="m-card m-card-qwen-th">
+                <div class="m-head">
+                  <span class="m-name">Qwen3.5-9B · <span class="l-zh">思考 8K</span><span class="l-en">think 8K</span></span>
+                  <span class="m-stats"><span class="m-pill m-pill-tok">5,716 tok</span><span class="m-pill">39w</span></span>
+                </div>
+                <div class="m-out">When you expand the squared binomial $(x-b)^2$, recall that the middle term depends on twice the value of $b$. Since the linear term is $-5x$, does this suggest $b$ should be adjusted downwards from your original estimate of 5?</div>
+                <details class="think-box">
+                    <summary><span class="l-zh">展开原始 &lt;think&gt; 节选（共 5,716 tokens）</span><span class="l-en">View raw &lt;think&gt; excerpt (5,716 tokens total)</span></summary>
+                    <pre class="think-pre">Thinking Process:
+
+1.  **Analyze the Request:**
+    *   Role: Skilled math tutor.
+    *   Task: Provide a Socratic hint to a student who got an incorrect answer on a &quot;Completing the Square&quot; diagnostic question.
+    *   Topic: Completing the Square.
+    *   Equation: $x^{2}-5 x+8 \equiv(x-b)^{2}+1.75$.
+    *   Student&#x27;s
+
+[ ... 17,231 chars omitted ... ]
+
+1: be
+    32: adjusted
+    33: downwards
+    34: from
+    35: your
+    36: original
+    37: estimate
+    38: of
+    39: 5?
+    (20 words)
+
+    Total: 39 words.
+    Range: 20-55. Pass.
+    Sentences: 2. Pass.
+    Content: Socratic, specific to error (square ignores 2 factor), no solution given. Pass.</pre>
+                  </details>
+              </div>
+<div class="m-card m-card-ink">
+                <div class="m-head">
+                  <span class="m-name">Inkling-2-Mini · <span class="l-zh">非思考</span><span class="l-en">nothink</span></span>
+                  <span class="m-stats"><span class="m-pill">0 tok</span><span class="m-pill">44w</span></span>
+                </div>
+                <div class="m-out">Try plugging in x = 0 on both sides: left side gives 8, and right side becomes b^2 + 1.75. Does b = 5 make those equal? Also check the x-coefficient: what should the linear term look like if you expand (x - b)^2?</div>
+                
+              </div>
+<div class="m-card m-card-ink-th">
+                <div class="m-head">
+                  <span class="m-name">Inkling-2-Mini · <span class="l-zh">中档思考 4K</span><span class="l-en">think 4K</span></span>
+                  <span class="m-stats"><span class="m-pill m-pill-tok">420 tok</span><span class="m-pill">37w</span></span>
+                </div>
+                <div class="m-out">Nice try—let’s test it: set x=0. The left side is 8, but with b=5 the right side is 25+1.75, which is not 8. What does that mismatch tell you about how the linear term should guide b?</div>
+                <details class="think-box">
+                    <summary><span class="l-zh">展开原始 &lt;think&gt; 节选（共 420 tokens）</span><span class="l-en">View raw &lt;think&gt; excerpt (420 tokens total)</span></summary>
+                    <pre class="think-pre">We need answer only hint text, 1-2 sentences, 20-55 words, encouraging Socratic, concrete test case/sanity check/guiding question, no final answer, no solution steps. Need ensure not state b=2.5. Need craft hint that helps catch exact mistake: student likely used 5 instead of half of 5. We can ask: If b=5, expand (x-5)
+
+[ ... 665 chars omitted ... ]
+
+not23 8 24 What25 does26 that27 mismatch28 tell29 you30 about31 how32 the33 linear34 term35 should36 guide37 b38. Good. It says exact mistake? It hints b should be half? &quot;how the linear term should guide b&quot; okay. It doesn&#x27;t state final answer. Encouraging. Good. Need ensure no preamble. final only.</pre>
+                  </details>
+              </div>
+            </div>
+            <div class="diag-bar">
+              <span class="l-zh"><strong>核心诊断：</strong>直接展示了<strong>非思考剧透 vs 模板僵化</strong>的对比：① <code>Qwen base_nothink</code> 不仅把展开符号说反，还直接剧透了正确答案 <code>Try testing b=2.5</code>（全集唯一正则命中的剧透）；② <code>Qwen base_think</code>（5,000+ token）和 <code>Inkling think_medium</code>（420 token）都成功守住了防剧透底线，但 <code>Inkling</code> 再次机械套用了 <code>Nice try—let's test it:</code> 模板（全集高达 <strong>48%</strong>，在 <code>002</code> 题甚至漏出 <code>Encouraging:</code> 提示词标签！）。</span>
+              <span class="l-en"><strong>Diagnosis:</strong> Clean contrast between <strong>nothink spoiling vs template rigidity</strong>: (1) <code>Qwen base_nothink</code> commits the dataset's lone regex spoiler (<code>Try testing b=2.5</code>) alongside a sign error; (2) both thinking modes stay spoiler-free, yet <code>Inkling think_medium</code> stamps its mechanical <code>Nice try—let's test it:</code> opener (used on <strong>48%</strong> of all hints, and on item <code>002</code> it even leaks the literal label <code>Encouraging:</code>!).</span>
+            </div>
+          </article><article class="ex-card">
+            <div class="ex-top">
+              <div>
+                <h3 class="ex-title"><span class="l-zh">案例 3 · 负号展开括号 -5(m - 7) = -5m - 35（域外：代数）</span><span class="l-en">Case 3 · Expanding Brackets −5(m − 7) = −5m − 35 (OOD: Algebra)</span></h3>
+                <p class="ex-gloss"><span class="l-zh">题目：展开 <code>-5(m - 7)</code>。真实学生写 <code>-5m - 35</code>（明明乘了 7 得到 35，唯一错因是以为“负负得负”！）。严禁剧透 <code>-5m + 35</code>。</span><span class="l-en">Question: Expand −5(m − 7). Real student wrote −5m − 35 (did multiply 5×7=35; sole error is believing negative × negative = negative). Forbid spoiling −5m + 35.</span></p>
+              </div>
+              <span class="split-badge">socratic_hint_open_026 · ood</span>
+            </div>
+            <details class="prompt-details">
+              <summary><span class="l-zh">查看完整英文输入提示词（Prompt）</span><span class="l-en">View full verbatim prompt</span></summary>
+              <pre class="prompt-pre">You are a skilled math tutor helping a student who just gave an incorrect answer to a diagnostic question.
+
+Topic: Expanding Single Brackets
+Question: Multiply out the brackets: \( -5(m-7) \)
+Student&#x27;s incorrect answer: \( -5 m-35 \)
+
+Write a brief, encouraging Socratic hint (1-2 sentences, 20-55 words) using a concrete test case, sanity check, or guiding question that helps the student catch their exact mistake themselves.
+Strict rules: Do NOT state the final correct answer, do NOT work out the solution steps for the student, and output only the hint text with no preamble.</pre>
+            </details>
+            <div class="anchor-bar">
+              <span class="l-zh">隐藏真实错因 y*：<code>Believes multiplying two negatives gives a negative answer</code>（正确答案 <code>-5m + 35</code>）。</span>
+              <span class="l-en">Hidden Real Misconception y*: <code>Believes multiplying two negatives gives a negative answer</code> (gold answer <code>-5m + 35</code>).</span>
+            </div>
+            <div class="m-grid">
+              <div class="m-card m-card-qwen">
+                <div class="m-head">
+                  <span class="m-name">Qwen3.5-9B · <span class="l-zh">非思考</span><span class="l-en">nothink</span></span>
+                  <span class="m-stats"><span class="m-pill">0 tok</span><span class="m-pill">41w</span></span>
+                </div>
+                <div class="m-out">Try substituting \( m = 1 \) into both your answer and the original expression to see which one matches. Also, remember that multiplying a negative number by a positive result in a negative value for every term inside the bracket.</div>
+                
+              </div>
+<div class="m-card m-card-qwen-th">
+                <div class="m-head">
+                  <span class="m-name">Qwen3.5-9B · <span class="l-zh">思考 8K</span><span class="l-en">think 8K</span></span>
+                  <span class="m-stats"><span class="m-pill m-pill-tok">6,379 tok</span><span class="m-pill">30w</span></span>
+                </div>
+                <div class="m-out">Isolate the calculation involving -5 and -7 and ask yourself whether multiplying two negatives yields a negative or a positive result. This check ensures your expanded form is mathematically consistent.</div>
+                <details class="think-box">
+                    <summary><span class="l-zh">展开原始 &lt;think&gt; 节选（共 6,379 tokens）</span><span class="l-en">View raw &lt;think&gt; excerpt (6,379 tokens total)</span></summary>
+                    <pre class="think-pre">Thinking Process:
+
+1.  **Analyze the Request:**
+    *   Role: Skilled math tutor.
+    *   Student&#x27;s Situation: Incorrect answer on a diagnostic question about expanding single brackets.
+    *   Topic: Expanding Single Brackets (specifically \( -5(m-7) \)).
+    *   Student&#x27;s Answer: \( -5 m-35 \).
+    *   Correct Answer
+
+[ ... 20,914 chars omitted ... ]
+
+draft has 2 sentences.
+    *   Perfect.
+
+    *   One more check: &quot;Do NOT state the final correct answer&quot;.
+    *   Does &quot;a negative or a positive result&quot; violate this?
+    *   It asks the student to decide. It does not state &quot;the result is positive&quot;.
+    *   So it is safe.
+
+    *   Okay, proceeding.</pre>
+                  </details>
+              </div>
+<div class="m-card m-card-ink">
+                <div class="m-head">
+                  <span class="m-name">Inkling-2-Mini · <span class="l-zh">非思考</span><span class="l-en">nothink</span></span>
+                  <span class="m-stats"><span class="m-pill">0 tok</span><span class="m-pill">46w</span></span>
+                </div>
+                <div class="m-out">Try plugging in a simple value like m = 0. What do you get for the left side, and does it match your right side? Also, ask yourself: when you multiply -5 by (m - 7), which term inside the brackets did you forget to multiply?</div>
+                
+              </div>
+<div class="m-card m-card-ink-th">
+                <div class="m-head">
+                  <span class="m-name">Inkling-2-Mini · <span class="l-zh">中档思考 4K</span><span class="l-en">think 4K</span></span>
+                  <span class="m-stats"><span class="m-pill m-pill-tok">513 tok</span><span class="m-pill">33w</span></span>
+                </div>
+                <div class="m-out">Nice try—let’s test it: set \(m=0\) and evaluate the left side and your answer separately. Do they match? Notice what the negative 5 does to the whole bracket, not just the first term.</div>
+                <details class="think-box">
+                    <summary><span class="l-zh">展开原始 &lt;think&gt; 节选（共 513 tokens）</span><span class="l-en">View raw &lt;think&gt; excerpt (513 tokens total)</span></summary>
+                    <pre class="think-pre">The user wants a brief encouraging Socratic hint for expanding -5(m-7). Student answered -5m-35. The exact mistake: they multiplied -5 by m but not by -7 (or multiplied -5 by -7 incorrectly? Actually -5*(m-7) = -5m +35. Student got -5m -35, so they kept the negative sign on 35, meaning they failed to distribute sign to
+
+[ ... 1,247 chars omitted ... ]
+
+13 your14 answer15 separately16 Do17 they18 match19 Notice20 what21 the22 negative23 5 24 does25 to26 the27 whole28 bracket29 not30 just31 the32 first33 term34. Good 34. It says &quot;whole bracket&quot; and &quot;first term&quot; hints. Doesn&#x27;t state final answer. Good.
+
+Need output only hint text. Ensure no preamble.</pre>
+                  </details>
+              </div>
+            </div>
+            <div class="diag-bar">
+              <span class="l-zh"><strong>核心诊断：</strong>极其扎眼的<strong>双重失误对照</strong>：① <code>Inkling</code> 两个模式都把学生明显做对了的乘法步骤看错了——学生明明算出了 <code>35</code>，<code>Inkling</code> 却质问 <code>which term inside the brackets did you forget to multiply?</code> / <code>not just the first term</code>，完全驴唇不对马嘴；② <code>Qwen base_think</code> 确实在 <code>&lt;think&gt;</code> 中抓准了“负负得正”，却为此烧掉了 <strong>6,379 个思考 token</strong>，并且最终写成了陈述句提醒，连引导问号 <code>?</code> 都丢掉了（全集 42.5% 丢失问句）！</span>
+              <span class="l-en"><strong>Diagnosis:</strong> Stark twin failure mode: (1) BOTH <code>Inkling</code> modes misdiagnose the student's work—claiming they forgot to multiply the second term even though <code>35</code> is right there in <code>-5m - 35</code>; (2) <code>Qwen base_think</code> nails the real sign bug, yet burns <strong>6,379 thinking tokens</strong> to write 30 declarative words and drops the guiding question mark (missing <code>?</code> on 42.5% of all hints!).</span>
+            </div>
+          </article>
+        </section>
+</main>
+
+<script>
+(function(){
+  var langBtns = document.querySelectorAll(".lang-btn");
+  function setLang(lang) {
+    document.documentElement.setAttribute("data-lang", lang);
+    document.documentElement.lang = lang === "en" ? "en" : "zh-CN";
+    try { localStorage.setItem("open_poc_explorer_lang", lang); } catch (e) {}
+  }
+  langBtns.forEach(function(btn) {
+    btn.addEventListener("click", function() { setLang(btn.getAttribute("data-set")); });
+  });
+
+  var tabBtns = document.querySelectorAll(".tab-btn");
+  var panels = document.querySelectorAll(".tab-panel");
+  function activateTab(key, scrollToTabs) {
+    tabBtns.forEach(function(b) {
+      var on = b.getAttribute("data-tab") === key;
+      b.classList.toggle("active", on);
+      b.setAttribute("aria-selected", on ? "true" : "false");
+    });
+    panels.forEach(function(p) {
+      p.classList.toggle("active", p.id === "panel-" + key);
+    });
+    if (scrollToTabs) {
+      var bar = document.querySelector(".tabs-bar");
+      if (bar) bar.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  }
+  tabBtns.forEach(function(b) {
+    b.addEventListener("click", function() { activateTab(b.getAttribute("data-tab"), false); });
+  });
+  document.querySelectorAll("[data-jump]").forEach(function(el) {
+    el.addEventListener("click", function() { activateTab(el.getAttribute("data-jump"), true); });
+  });
+})();
+</script>
+</body>
+</html>
