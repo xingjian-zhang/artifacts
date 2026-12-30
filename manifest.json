@@ -64,6 +64,15 @@
       "created": "2026-12-10",
       "updated": "2026-12-10"
     },
+    "human-behavior-task-examples": {
+      "title": "Human Behavior Reasoning — 5-Task Expectation Alignment",
+      "source_file": "human_behavior_task_examples.html",
+      "source_sha256": "63a5a9ee1ae5d3508de6f3fd02cae52fbe72bbfb65673c9a6c5694fedc2b6f6f",
+      "published_sha256": "63ab632db326099537158ffa35458c5331a75e9bc7e18b05fb7b78b3d24c20ee",
+      "indexed": false,
+      "created": "2026-12-30",
+      "updated": "2026-12-30"
+    },
     "narrative-failure-modes": {
       "title": "Failure-Driven On-Policy Thinking Interventions — Narrative Failure-Mode Mining",
       "source_file": "narrative-failure-modes.html",
