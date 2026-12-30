@@ -10,15 +10,6 @@
       "created": "2026-12-05",
       "updated": "2026-12-06"
     },
-    "blind-story-read": {
-      "title": "Story Blind Read",
-      "source_file": "blind_read.html",
-      "source_sha256": "46bdb733ab939ab5e23130bb5b92e1666f9dc93ad5e6b9f8d0ab1723644081ed",
-      "published_sha256": "5477cb3a5b761d980028c7519c4b3754a8ec4ea539f1cd2a6f30e7165aad3f41",
-      "indexed": false,
-      "created": "2026-12-29",
-      "updated": "2026-12-29"
-    },
     "creative-design-pilot": {
       "title": "Creative Design Blind Pilot",
       "source_file": "pilot_blind_preview_zh.html",
