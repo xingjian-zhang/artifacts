@@ -109,6 +109,15 @@
       "created": "2026-12-03",
       "updated": "2026-12-03"
     },
+    "slot3-candidates": {
+      "title": "Slot-3 Open-Ended Task Candidates (6 Options × 3 Examples)",
+      "source_file": "slot3_candidates.html",
+      "source_sha256": "d5f8204fd77b17e8c571bf29e40e5cc419bf596ea776e2b76c3ffb385210a646",
+      "published_sha256": "947148e4a135e0a6211cd022c73834e592d1df23893a0a228c864facc18cefb0",
+      "indexed": false,
+      "created": "2026-12-30",
+      "updated": "2026-12-30"
+    },
     "thinking-surgery-creative-writing": {
       "title": "From Guided Hints to Thinking Surgery",
       "source_file": "thinking-surgery-creative-writing.html",
