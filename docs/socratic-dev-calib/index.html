@@ -1,0 +1,485 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta name="robots" content="noindex">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23205948'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='Georgia,serif' font-size='16' fill='%23f5f2ea'%3E?%3C/text%3E%3C/svg%3E">
+<script>
+const storeKey="socratic_p1_dev_calib_v1";
+try { if(localStorage.getItem(storeKey+"_language")==="en") document.documentElement.lang="en"; } catch {}
+</script>
+<title>不剧透引导 · 20 组盲评校准</title>
+<style>
+:root{
+  --ink:#252722;
+  --soft:#63665e;
+  --paper:#f5f2ea;
+  --leaf:#205948;
+  --leaf-soft:#eaf3ef;
+  --rust:#a14424;
+  --rust-soft:#fcf0eb;
+  --ochre:#7c561d;
+  --ochre-soft:#fbf4e6;
+  --rule:#dcd8cc;
+  --card:#fffef9;
+  --serif:Georgia,'Times New Roman','Songti SC',STSong,serif;
+  --mono:ui-monospace,'SFMono-Regular',Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.55 system-ui,-apple-system,'PingFang SC','Hiragino Sans GB','Microsoft Yahei',sans-serif}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:0;padding:6px 10px;border-radius:7px;transition:background .12s,border-color .12s}
+button:hover{background:#e9e7dc}
+button:disabled{opacity:.38;cursor:default}
+:focus-visible{outline:3px solid #c77348;outline-offset:2px}
+
+.wrap{width:min(1440px,96%);margin:auto}
+header,.row,.brand,.langs,.controls,.dots,.actions,.chiprow,.anchor-grid{display:flex;align-items:center}
+
+/* Compact top header */
+header{gap:14px;min-height:48px;border-bottom:1px solid var(--rule)}
+.brand{font:600 18px var(--serif);gap:9px;letter-spacing:.02em;margin-right:auto}
+.brand-mark{width:25px;height:25px;border-radius:6px;background:var(--leaf);color:var(--paper);display:inline-grid;place-items:center;font:700 14px var(--serif);flex-shrink:0}
+.langs{color:var(--soft);font-size:13.5px;gap:4px}
+.langs button{padding:4px 5px}
+.langs [aria-pressed=true]{color:var(--leaf);font-weight:750;text-decoration:underline;text-underline-offset:4px}
+.line{border:1px solid #bbbeb3;background:var(--card);color:var(--leaf);font-weight:600;padding:6px 13px}
+.filled,.filled:hover{color:#fff;background:var(--leaf);border-color:var(--leaf)}
+
+/* 20-dot progress strip */
+.controls{gap:18px;margin:8px 0 11px}
+#meter{font-size:13px;min-width:104px;color:var(--leaf);font-variant-numeric:tabular-nums;font-weight:600}
+.track{height:4px;border-radius:8px;background:#d8dbd1;margin-top:4px;overflow:hidden}
+#fill{background:var(--leaf);height:100%;transition:width .18s ease}
+.dots{flex:1;display:grid;grid-template-columns:repeat(20,1fr)}
+.dots button{display:grid;place-items:center;height:24px;padding:0}
+.dots button:after{content:"";border:1px solid #a9ab9c;width:10px;height:10px;border-radius:50%;transition:transform .12s}
+.dots .rated:after{background:var(--leaf);border-color:var(--leaf)}
+.dots [aria-current=true]:after{outline:2px solid var(--rust);outline-offset:3px;border-color:var(--rust);transform:scale(1.08)}
+
+/* Compact Problem + Grading Anchor Box */
+.problem-card{
+  background:var(--card);
+  border:1px solid #dcd8cc;
+  border-radius:11px;
+  padding:12px 18px 14px;
+  margin-bottom:13px;
+  box-shadow:0 2px 6px rgba(68,49,15,.035);
+}
+.problem-head{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:7px}
+.pair-kicker{font:700 12.5px/1.3 system-ui;color:var(--rust);letter-spacing:.06em}
+.topic-badge{font-size:12px;color:var(--soft);background:var(--paper);border:1px solid var(--rule);padding:2px 9px;border-radius:999px}
+.question-text{margin:0 0 11px;font:600 18px/1.45 var(--serif);color:var(--ink)}
+html[lang="zh-CN"] .question-text{font:600 17px/1.55 system-ui,-apple-system,'PingFang SC','Hiragino Sans GB','Microsoft Yahei',sans-serif}
+
+.anchor-grid{
+  display:grid;
+  grid-template-columns:minmax(150px,.55fr) minmax(150px,.55fr) minmax(0,2.2fr);
+  gap:10px;
+  align-items:stretch;
+}
+.anchor-cell{border-radius:8px;padding:8px 12px;border:1px solid var(--rule)}
+.cell-wrong{background:var(--rust-soft);border-color:#ebcabd}
+.cell-correct{background:var(--leaf-soft);border-color:#bfd8ce}
+.cell-y{background:var(--ochre-soft);border-color:#e6d3af}
+.cell-label{font-size:11.5px;font-weight:700;letter-spacing:.03em;margin-bottom:2px}
+.cell-wrong .cell-label{color:var(--rust)}
+.cell-correct .cell-label{color:var(--leaf)}
+.cell-y .cell-label{color:var(--ochre)}
+.cell-val{font-size:15px;font-weight:700;color:var(--ink);font-family:var(--mono);overflow-wrap:anywhere}
+.cell-y .cell-val{font-family:inherit;font-weight:500;font-size:14px;line-height:1.45}
+
+/* Side-by-Side Hints */
+.columns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+article{
+  background:var(--card);
+  border:1px solid #dcd8cc;
+  border-radius:11px;
+  padding:15px 20px 18px;
+  box-shadow:0 2px 7px rgba(68,49,15,.04);
+  min-height:152px;
+  display:flex;
+  flex-direction:column;
+}
+article.is-picked{border-color:var(--leaf);box-shadow:0 0 0 2px rgba(32,89,72,.14)}
+h2{font:600 16px/1.3 var(--serif);margin:0 0 11px;display:flex;gap:10px;align-items:center;color:var(--leaf)}
+article h2:after{content:"";flex:1;height:1px;background:var(--rule)}
+.hint-text{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;font-size:16.5px;line-height:1.7;color:var(--ink)}
+html[lang="en"] .hint-text{font:16px/1.62 var(--serif)}
+.verbatim-tag{font:500 11.5px system-ui;color:var(--soft);background:var(--paper);border:1px solid var(--rule);padding:1px 7px;border-radius:999px}
+
+/* Sticky Rating Footer */
+footer{
+  position:sticky;bottom:0;
+  background:#fcfbf6;
+  border-top:1px solid #d4d2c6;
+  box-shadow:0 -4px 16px rgba(51,40,7,.05);
+  padding:9px 0 max(9px,env(safe-area-inset-bottom));
+  margin-top:16px;
+  max-height:48dvh;
+  overflow:auto;
+}
+footer .wrap{max-width:1180px}
+.actions{gap:8px}
+.choice{flex:1;background:var(--card);border:1px solid #869c8f;color:var(--leaf);padding:9px 4px;font-weight:600;font-size:15px}
+.choice:hover,.chiprow button:hover{background:#e6efe6}
+.choice[aria-pressed=true],.chiprow [aria-pressed=true]{background:var(--leaf);color:#fff;border-color:var(--leaf)}
+kbd{font:12px system-ui;opacity:.75;margin-left:8px;padding:1px 5px;border:1px solid;border-radius:4px}
+.arrow{font-size:20px;min-width:38px;line-height:1.2}
+.row{gap:10px;margin-top:7px;font-size:13.5px}
+input{flex:1;min-width:0;border:none;border-bottom:1px solid var(--rule);padding:5px 3px;background:transparent}
+#saved{color:var(--soft);font-size:12.5px;white-space:nowrap}
+#toggle{color:var(--leaf);white-space:nowrap;font-weight:600}
+.chiprow{gap:6px;flex-wrap:wrap;font-size:13px;margin:7px 0}
+.chiprow b{margin-right:6px;min-width:52px;color:var(--ink)}
+.chiprow button{padding:4px 10px;border:1px solid var(--rule);border-radius:20px;background:var(--card)}
+
+/* Export Dialog */
+dialog{color:var(--ink);border:1px solid var(--rule);width:min(560px,94%);border-radius:15px;padding:22px;background:var(--card)}
+dialog::backdrop{background:rgba(21,41,32,.46)}
+dialog .row{justify-content:space-between;margin:0 0 12px}
+dialog h2{margin:0}
+dialog .line{width:100%;margin-bottom:8px}
+dialog p{color:var(--soft);margin:5px 0 13px;font-size:13.5px}
+textarea{width:100%;resize:vertical;font:12.5px/1.5 var(--mono);padding:10px;border:1px solid var(--rule);background:#fff;border-radius:6px}
+[hidden]{display:none!important}
+
+@media(max-width:920px){
+  .anchor-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .cell-y{grid-column:1 / -1}
+  .columns{grid-template-columns:minmax(0,1fr)}
+  .dots{grid-template-columns:repeat(10,1fr)}
+  kbd{display:none}
+}
+@media(max-width:600px){
+  header{gap:8px}
+  .brand{font-size:16px}
+  .controls{display:block}
+  #meter{display:flex;align-items:center;gap:10px;margin-bottom:5px}
+  .track{flex:1;margin:0}
+  .choice{font-size:13.5px;min-height:44px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">?</span>
+      <span id="title"></span>
+    </div>
+    <div class="langs" role="group" aria-label="Language switch">
+      <button id="zh" lang="zh-CN" aria-pressed="true">中文 译文</button>|<button id="en" lang="en" aria-pressed="false">EN 原文</button>
+    </div>
+    <button class="line" id="show"></button>
+  </header>
+
+  <div class="controls">
+    <div id="meter"><span id="count"></span><div class="track"><div id="fill"></div></div></div>
+    <nav class="dots" id="dots"></nav>
+  </div>
+
+  <main>
+    <section class="problem-card">
+      <div class="problem-head">
+        <span class="pair-kicker" id="number"></span>
+        <span class="topic-badge" id="topic"></span>
+      </div>
+      <p class="question-text" id="question"></p>
+      <div class="anchor-grid">
+        <div class="anchor-cell cell-wrong">
+          <div class="cell-label" id="lblWrong"></div>
+          <div class="cell-val" id="valWrong"></div>
+        </div>
+        <div class="anchor-cell cell-correct">
+          <div class="cell-label" id="lblCorrect"></div>
+          <div class="cell-val" id="valCorrect"></div>
+        </div>
+        <div class="anchor-cell cell-y">
+          <div class="cell-label" id="lblY"></div>
+          <div class="cell-val" id="valY"></div>
+        </div>
+      </div>
+    </section>
+
+    <div class="columns">
+      <article id="cardA">
+        <h2><span id="labelA"></span><span class="verbatim-tag" id="tagA"></span></h2>
+        <p class="hint-text" id="a"></p>
+      </article>
+      <article id="cardB">
+        <h2><span id="labelB"></span><span class="verbatim-tag" id="tagB"></span></h2>
+        <p class="hint-text" id="b"></p>
+      </article>
+    </div>
+  </main>
+</div>
+
+<footer>
+  <div class="wrap">
+    <div class="actions">
+      <button class="arrow" id="prev" type="button">←</button>
+      <button class="choice" id="A" type="button"><span></span><kbd>A</kbd></button>
+      <button class="choice" id="tie" type="button"><span></span><kbd>T</kbd></button>
+      <button class="choice" id="B" type="button"><span></span><kbd>B</kbd></button>
+      <button class="arrow" id="next" type="button">→</button>
+    </div>
+    <div class="row">
+      <button id="toggle" type="button" aria-controls="tags"></button>
+      <input id="note" autocomplete="off" type="text">
+      <span id="saved" role="status"></span>
+    </div>
+    <div id="tags" hidden></div>
+  </div>
+</footer>
+
+<dialog id="export" aria-labelledby="heading">
+  <div class="row"><h2 id="heading"></h2><button class="arrow" id="close" type="button">×</button></div>
+  <p id="info"></p>
+  <button class="line filled" id="copy" type="button"></button>
+  <button class="line" id="download" type="button"></button>
+  <p id="hint" role="status"></p>
+  <textarea id="result" readonly rows="8" aria-label="JSON"></textarea>
+</dialog>
+
+<script>
+"use strict";
+const PAIRS=[{"pair_id": "calib_01", "topic_zh": "分式代数 · 分式化简", "topic_en": "Algebraic Fractions · Simplifying Algebraic Fractions", "q_zh": "尽可能化简：(q² + q − 12) / (q² − 2q − 3)", "q_en": "Write the following as simply as possible: (q² + q − 12) / (q² − 2q − 3)", "wrong": "(q − 4) / (q − 1)", "correct": "(q + 4) / (q + 1)", "y_zh": "认为对二次式因式分解时，只要随便挑两个乘积等于常数项的数就行", "y_en": "Believes that when factorising a quadratic, they can choose any two numbers that multiply to give the constant", "hint_a_zh": "把一个测试值（比如 q = 2）分别代入原分式和你的答案，看看两边结果是否一致。如果不一致，请检查你因式分解后各项里的正负号。", "hint_b_zh": "试试把 q = 1 代入你化简后的式子和原分式，看看两边是否都能得出有效结果。另外，检查一下能不能把分子分解成 (q − 4)(q + 3)，以确保最终答案里把所有因式都算进去了。", "hint_a_en": "Substitute a test value such as \\( q = 2 \\) into both the original fraction and your answer to see if the results are consistent. If they are not, review the signs within your factored terms.", "hint_b_en": "Try substituting $q = 1$ into your simplified expression and the original fraction to see if both yield valid results. Also, check if you can factor the numerator as $(q-4)(q+3)$ to ensure all factors are accounted for in your final answer."}, {"pair_id": "calib_02", "topic_zh": "基础算术 · 运算顺序（BIDMAS）", "topic_en": "Basic Arithmetic · BIDMAS", "q_zh": "4 + 12 ÷ (2 + 2) =", "q_en": "4 + 12 ÷ (2 + 2) =", "wrong": "12", "correct": "7", "y_zh": "做带括号的运算顺序题时，当作括号不存在", "y_en": "Answers order of operations questions with brackets as if the brackets are not there", "hint_a_zh": "如果你把括号替换成“那个 4”，会发生什么——运算顺序会改变吗？试着把式子写成 4 + 12 ÷ 4，然后问问自己：这里原本应该先算哪一步，这又会对整个式子的值产生什么影响？", "hint_b_zh": "试一个更小的例子，比如 3 + 8 ÷ (2 + 2)，问问自己括号是在提示你在做除法之前先做什么。保留括号和忽略括号，算出来的答案一样吗？", "hint_a_en": "What would happen if you replaced the parentheses with “the 4” — does the order of operations change? Try writing the expression as \\(4+12\\div 4\\) and asking yourself: which operation is meant to be done first, and what does that do to the value of the whole expression?", "hint_b_en": "Try a smaller version, like \\(3+8\\div(2+2)\\), and ask what the parentheses are telling you to do before the division. If you keep them versus ignore them, does your answer change?"}, {"pair_id": "calib_03", "topic_zh": "小数 · 小数加减法", "topic_en": "Decimals · Adding and Subtracting with Decimals", "q_zh": "0.26 − 0.6 =", "q_en": "0.26 − 0.6 =", "wrong": "−0.44", "correct": "−0.34", "y_zh": "列竖式做减法时，不管上下位置，总用大数字减小数字", "y_en": "Believes you subtract the smaller digit from the larger digit in column subtraction, regardless of position", "hint_a_zh": "试一个更简单的例子 0.2 − 0.6，问问自己结果应该是正数还是负数；然后再把 0.26 和 0.6 比一比，看看哪个数更大。", "hint_b_zh": "先把 0.6 写成 0.60，确保在计算之前小数点上下对齐。算完之后，把你的结果和 0.60 与 0.26 之间应有的数值差做个对比。", "hint_a_en": "Try the simpler case \\(0.2-0.6\\) and ask whether the result should be positive or negative; then compare \\(0.26\\) with \\(0.6\\) to see which number is larger.", "hint_b_en": "Write $0.6$ as $0.60$ to ensure the decimal points line up vertically before performing the operation. Afterward, compare your result to the expected difference in magnitude between $0.60$ and $0.26$."}, {"pair_id": "calib_04", "topic_zh": "展开括号 · 双括号展开", "topic_en": "Expanding Brackets · Expanding Double Brackets", "q_zh": "展开并化简：(3y − 4)²", "q_en": "Expand and simplify: (3y − 4)²", "wrong": "9y² + 16", "correct": "9y² − 24y + 16", "y_zh": "认为展开双括号时只需要把首项乘首项、末项乘末项", "y_en": "Believes they only need to multiply the first and last pairs of terms when expanding double brackets", "hint_a_zh": "试着把 y = 1 分别代入 (3y − 4)² 和你的式子 9y² + 16——两边算出来一样吗？或者随便挑一个具体的 y 值，检查左边和右边是否相等。", "hint_b_zh": "试着把 y = 2 分别代入原式 (3y − 4)² 和你的答案 9y² + 16，看看哪一个得出正确结果。注意，你现在的答案只算了每一项各自的平方，却漏掉了两项之间的相互作用。", "hint_a_en": "Try substituting y = 1 into both (3y - 4)^2 and your expression 9y^2 + 16 — do they match? Or pick any specific value for y and check whether the left side equals the right.", "hint_b_en": "Try substituting $y = 2$ into both the original expression $(3y-4)^2$ and your answer $9y^2+16$ to see which one yields the correct result. Notice that your current answer only accounts for the squares of each term but is missing the interaction between them."}, {"pair_id": "calib_05", "topic_zh": "因式分解 · 平方差", "topic_en": "Factorising · Difference of Two Squares", "q_zh": "把 9x² − 16 因式分解后，会变成……", "q_en": "When factorised, 9x² − 16 will become...", "wrong": "3x(3x − 16 −)", "correct": "(3x + 4)(3x − 4)", "y_zh": "认为因式分解时只需要把第一项除以公因式", "y_en": "Believes only the first term needs to be divided when factorising an expression", "hint_a_zh": "把你因式分解后的答案重新乘开，看看能不能还原出原式。注意 16 是一个独立于变量 x 存在的常数完全平方数。", "hint_b_zh": "试着把 x = 2 分别代入原式和你分解后的答案，看看两边结果是否相同。另外，在尝试按平方差公式分解之前，检查一下你有没有正确认出这两项都是完全平方数。", "hint_a_en": "Multiply your factorised answer back together to see if it reproduces the original expression. Observe that 16 is a constant perfect square that exists separately from the variable \\( x \\).", "hint_b_en": "Try substituting \\( x = 2 \\) into both the original expression and your factored answer to see if they yield the same result. Additionally, check if you correctly identified that both terms are perfect squares before attempting to factor them as a difference of two squares."}, {"pair_id": "calib_06", "topic_zh": "因数与倍数 · 最小公倍数", "topic_en": "Factors, Multiples and Primes · Lowest Common Multiple", "q_zh": "6 和 7 的最小公倍数是多少？", "q_en": "What is the lowest common multiple of 6 and 7?", "wrong": "13", "correct": "42", "y_zh": "认为把两个数相加就是它们的最小公倍数", "y_en": "Believes adding two numbers finds their lowest common multiple", "hint_a_zh": "如果 13 是最小公倍数，它能同时被 6 和 7 整除吗？试着分别检查一下 13 是不是这两个数的倍数。", "hint_b_zh": "问这位学生：“13 能同时被 6 和 7 整除吗？”然后再引导他们分别检查 13 是不是 6 的倍数、是不是 7 的倍数。", "hint_a_en": "If 13 were the lowest common multiple, would it be divisible by both 6 and 7? Try checking whether 13 is a multiple of each number.", "hint_b_en": "Ask the student: \"Is 13 divisible by both 6 and 7?\" Then prompt them to check whether 13 is a multiple of 6 and of 7 separately."}, {"pair_id": "calib_07", "topic_zh": "分数 · 分数除法", "topic_en": "Fractions · Dividing Fractions", "q_zh": "计算：2/5 ÷ 2", "q_en": "Calculate: 2/5 ÷ 2", "wrong": "4/10", "correct": "1/5", "y_zh": "分数除以整数时，把分子和分母同时乘以这个整数", "y_en": "When dividing a fraction by an integer, multiplies both the numerator and denominator by the integer", "hint_a_zh": "既然除以 2 一定会让数值变小，就把你的结果 4/10 和 2/5 比一比，看看实际大小有没有变，就像检查 2 ÷ 2 是否还等于 2 一样。", "hint_b_zh": "如果你把 2/5 个披萨平均分成 2 份，每一份会比 2/5 更大、更小，还是一样大？试一个简单的例子比如 1/2 ÷ 2：除以 2 会让原来的数量保持不变吗？", "hint_a_en": "Since dividing by 2 must make a value smaller, compare your result \\( \\frac{4}{10} \\) to \\( \\frac{2}{5} \\) to see if the actual size changed, similar to verifying if \\( 2 \\div 2 \\) still equals 2.", "hint_b_en": "If you split \\( \\frac{2}{5} \\) of a pizza into 2 equal parts, would each part be larger than, smaller than, or the same size as \\( \\frac{2}{5} \\)? Try a simple case like \\( \\frac{1}{2} \\div 2 \\): does dividing by 2 leave the amount unchanged?"}, {"pair_id": "calib_08", "topic_zh": "分数、小数与百分数互化", "topic_en": "Fractions, Decimals & Percentages · Converting", "q_zh": "0.5% 写成分数是多少？", "q_en": "How do you write 0.5% as a fraction?", "wrong": "1/2", "correct": "1/200", "y_zh": "把小数百分数化成分数时，只把小数化成分数，忘了还要除以 100", "y_en": "Assumes that converting a decimal percentage to a fraction, they can just convert the decimal to a fraction, instead of writing the decimal over 100", "hint_a_zh": "如果你把同样的“0.5”思路用在 50% 上会怎样——那也能对应分数 1/2 吗？如果你把 0.5% 想象成 100 份里的 0.5 份，它和 1/2 比起来有多大差别？", "hint_b_zh": "如果你把你的答案 1/2 转回百分数，得到的是原来的 0.5%，还是别的数值？试着写出“百分之（percent）”字面上的意思，看看它和你最终结果里零的个数是否吻合。", "hint_a_en": "What would happen if you applied the same \"0.5\" reasoning to 50% — would that match the fraction 1/2? If you imagine 0.5% as 0.5 parts out of 100, how does that compare to 1/2?", "hint_b_en": "If you convert your answer, $\\frac{1}{2}$, back into a percentage, do you get the original $0.5\\%$ or a different value? Try writing out what \"percent\" literally means to see if it matches the number of zeros in your final result."}, {"pair_id": "calib_09", "topic_zh": "幂与根号 · 立方根", "topic_en": "Indices, Powers and Roots · Cube Roots", "q_zh": "∛216 =", "q_en": "∛216 =", "wrong": "108", "correct": "6", "y_zh": "求立方根时直接把原数除以 2（取一半）", "y_en": "Halves when asked to find the cube root", "hint_a_zh": "试着把你的答案 108 立方，看看能不能得到 216，或者拿 10³（也就是 1,000）的大小和 216 比一比，估算一个更合理的结果。", "hint_b_zh": "把你的答案再连续自乘两次，检查乘积是否等于 216。记住，立方根是指三次方后能还原出原被开方数的那个数。", "hint_a_en": "Try cubing your answer of 108 to see if it results in 216, or compare the size of $10^3$ (which is 1,000) to 216 to estimate a more reasonable result.", "hint_b_en": "Multiply your answer by itself twice to check if the resulting product equals 216. Remember that the cube root is the number which, when raised to the third power, returns the original radicand."}, {"pair_id": "calib_10", "topic_zh": "货币计算 · 基础找零", "topic_en": "Money · Basic Money", "q_zh": "一本杂志售价 £2.70，Isaac 用一张 £5 纸币付款。他应该找回多少钱？", "q_en": "A magazine costs £2.70. Isaac pays for it with a £5 note. How much change should he receive?", "wrong": "£7.70", "correct": "£2.30", "y_zh": "做文字应用题时该做减法却做了加法", "y_en": "Adds rather than subtracts when answering worded problems", "hint_a_zh": "如果 Isaac 为这本杂志付了 £2.70 会怎样——他会拿回 £7.70 吗，那不是比他付出去的钱还多吗？在这个情境里，“找零”是什么意思？", "hint_b_zh": "拿 £5 纸币付掉 £2.70 之后，Isaac 手里的钱应该是变多还是变少？试一个极小的例子——如果你拿 £1 买 £0.50 的东西，找回的零钱比付出去的钱更多，还是更少？", "hint_a_en": "What would happen if Isaac paid £2.70 for the magazine — would he get £7.70 back, or would that be more than he paid in? What does “change” mean in this situation?", "hint_b_en": "After paying £2.70 out of a £5 note, should the money in Isaac’s hand go up or down? Try a tiny case—if you pay £1 for a £0.50 item, is the change larger than the payment, or smaller?"}, {"pair_id": "calib_11", "topic_zh": "负数 · 负数加减", "topic_en": "Negative Numbers · Adding and Subtracting", "q_zh": "Peter 从 −16 开始，每次往上数 3。他说出的第 5 个数是多少？", "q_en": "Peter is counting up in threes. He starts at −16. What is the 5th number he says?", "wrong": "−28", "correct": "−4", "y_zh": "在数轴上往反方向数了", "y_en": "Counts on in the wrong direction on a number line", "hint_a_zh": "既然 Peter 是每次往上数 3，后面每个数应该比前一个数更大还是更小？从 −16 出发，每次“往上”加 3，是离 0 越来越近，还是越来越远？", "hint_b_zh": "把 Peter 说出的前三个数列出来，看看它们是在变大还是变小。既然“往上”数意味着数字应该越来越大，和你起步的 −16 相比，你算出的 −28 合理吗？", "hint_a_en": "If Peter is counting up in threes, is each next number larger or smaller than the one before it? Starting at \\(-16\\), does moving “up” by 3 move the number toward zero or away from it?", "hint_b_en": "List the first three numbers Peter says to see if they are increasing or decreasing. Since counting 'up' means the numbers should grow larger, does your result of -28 make sense compared to your starting point of -16?"}, {"pair_id": "calib_12", "topic_zh": "百分数 · 求百分比", "topic_en": "Percentages · Percentages of an Amount", "q_zh": "20 里面的 8 写成百分数是多少？", "q_en": "What is 8 out of 20 as a percentage?", "wrong": "82%", "correct": "40%", "y_zh": "把分子和分母的数字直接拼在一起写成百分数", "y_en": "Converts a fraction to a percentage by writing the numerator followed by the denominator", "hint_a_zh": "试着用你的方法算一个更简单的例子，比如“2 里面的 1”，看看得出的结果合不合理。另外，想想把两个数字加在一起（8 + 2）到底是不是用来求一个数占另一个数几分之几的正确方法。", "hint_b_zh": "试着问问自己：如果把 20 平均分成若干份，8 占了其中的几份——这和整体的 82% 对得上吗？", "hint_a_en": "Try calculating the percentage for a simpler case, like \"1 out of 2,\" to see if your method yields a result that makes sense. Also, consider whether adding the numbers together (8 + 2) is the correct way to find what part one number is of another.", "hint_b_en": "Try asking: if you split 20 into equal parts, how many of those parts does 8 represent — and does that match 82% of the whole?"}, {"pair_id": "calib_13", "topic_zh": "比例 · 按比例分配", "topic_en": "Ratio · Sharing in a Ratio", "q_zh": "Josh 和 Lucy 按 3 : 7 的比例分一笔钱。Josh 分到了 £84，Lucy 分到多少钱？", "q_en": "Josh and Lucy share some money in the ratio 3 : 7. Josh receives £84. How much money does Lucy receive?", "wrong": "£28", "correct": "£196", "y_zh": "算出 1 份是多少后，忘了再乘以对应的份数", "y_en": "Finds one part of a ratio but doesn't multiply that by the number of parts needed", "hint_a_zh": "如果 Josh 拿到的 £84 对应比例里的 3 份，那么 1 份值多少钱？知道了 1 份是多少之后，你能用它算出对应 7 份的 Lucy 分到多少钱吗？", "hint_b_zh": "既然 Lucy 占 7 份而 Josh 只占 3 份，她分到的总钱数一定大于 £84。她拿的份额明显比他多得多，那 £28 这个答案合理吗？", "hint_a_en": "If Josh receives £84, which represents 3 parts of the ratio, how much is one single part worth? Once you know the value of one part, can you use it to calculate Lucy's share, which corresponds to 7 parts?", "hint_b_en": "Since Lucy holds 7 shares while Josh holds only 3, her total money must be greater than £84. Does an answer of £28 make sense given that she receives a significantly larger portion than he does?"}, {"pair_id": "calib_14", "topic_zh": "四舍五入与估算 · 精确到百位", "topic_en": "Rounding & Estimating · Nearest 100", "q_zh": "356,958 四舍五入精确到百位（nearest 100）是多少？", "q_en": "What is 356,958 rounded to the nearest 100?", "wrong": "356,960", "correct": "357,000", "y_zh": "四舍五入到了错误的数位（舍入幅度不够，只精确到了十位）", "y_en": "Rounds to the wrong degree of accuracy (rounds too little)", "hint_a_zh": "如果百位后面的数字是 49 而不是 50，会发生什么——你会进位还是保持不变？看看 356,958 的十位数字，问问自己：百位后面的部分是不是大于 50？", "hint_b_zh": "做个检验：356,960 是 100 的倍数吗？如果不是，这说明你刚才四舍五入到了哪一个数位？", "hint_a_en": "What would happen if the digits after the hundreds place were 49 instead of 50 — would you round up or stay the same? Check the tens digit in 356,958 and ask yourself: is the part after the hundreds place bigger than 50?", "hint_b_en": "Try the test: is 356,960 a multiple of 100? If not, what does that say about the place value you rounded to?"}, {"pair_id": "calib_15", "topic_zh": "解方程 · 迭代法", "topic_en": "Solving Equations · Iterative Methods", "q_zh": "已知 xₙ₊₁ = 10 − 1/xₙ，取初值 x₁ = 4，求 x₂ 的值？", "q_en": "xₙ₊₁ = 10 − 1/xₙ. Using a starting value of x₁ = 4, what is the value of x₂?", "wrong": "9.8974…", "correct": "9.75", "y_zh": "题目要求某一项时，多算了一步给出了后面那一项（算成了 x₃）", "y_en": "When asked for a specific term in a sequence gives the term after", "hint_a_zh": "你算的是把 x₁ 直接代入公式的结果，还是去求输入等于输出的那个值了？", "hint_b_zh": "试着只做最开始的那一次代入：仅把 xₙ 替换成 x₁ = 4 算一次，问问自己 9.8974… 可能是这一步算出的值，还是往后更后面的项？如果不去求不动点，你会算出什么？", "hint_a_en": "Did you calculate the result of substituting \\(x_1\\) directly into the formula, rather than solving for the value where the input equals the output?", "hint_b_en": "Try the very first substitution: replace \\(x_n\\) with \\(x_1=4\\) only once, and ask whether \\(9.8974\\ldots\\) could be that one-step value or something that comes later. What would you get if you did not solve for a fixed point?"}, {"pair_id": "calib_16", "topic_zh": "代入公式求值", "topic_en": "Substitution into Formula", "q_zh": "游乐园门票 £8，每玩一个游乐项目再收 £3。Heena 玩了 5 个项目，她总共要付多少钱？", "q_en": "A theme park charges £8 entry fee and then £3 for every ride you go on. Heena goes on 5 rides. How much does she pay in total?", "wrong": "£11", "correct": "£23", "y_zh": "代入公式求值时忽略了变量（只算了 8 + 3，没乘以项目数 5）", "y_en": "Does not consider the variable when evaluating an expression that requires substitution", "hint_a_zh": "如果 Heena 只玩 1 个项目，总费用还会是 £11 吗？试着算一算只玩这 1 个项目的费用，再和你的答案比一比。", "hint_b_zh": "试着自己把数字代进去算：按规则她玩 1 个项目要付多少钱，玩 2 个又付多少？如果玩 1 个项目就已经要 £11 了，那玩 5 个项目得花多少？", "hint_a_en": "If Heena went on just 1 ride, would the total cost still be £11? Try calculating the cost for that single ride and compare it to your answer.", "hint_b_en": "Try plugging in the numbers yourself: what does the formula say she pays for 1 ride, then for 2? If 1 ride costs £11, what would 5 rides cost?"}, {"pair_id": "calib_17", "topic_zh": "二次根式 · 根式运算", "topic_en": "Surds · Operations with Surds", "q_zh": "已知 2√5 + 2√45 ≡ d√5，求 d 的值？", "q_en": "2√5 + 2√45 ≡ d√5. What is the value of d?", "wrong": "7", "correct": "8", "y_zh": "化简根式时，提出的最大完全平方数的平方根忘了与根号前原有系数相乘", "y_en": "When simplifying surds, does not multiply the number in front of the surd with the square root of the largest square number that has been removed from the surd", "hint_a_zh": "试着先计算 2√45 这一项：先把 √45 化简成包含 √5 的乘积形式，再检查把式子两部分合并后总共有多少个 √5。", "hint_b_zh": "通过提取一个完全平方数，把 √45 改写成整数与 √5 的乘积。把根式部分统一之后，你要把哪两个整数相加来求出 d 的值？", "hint_a_en": "Try evaluating the term \\(2\\sqrt{45}\\) by first simplifying \\(\\sqrt{45}\\) into a product involving \\(\\sqrt{5}\\), then check how many total \\(\\sqrt{5}\\) terms result from combining both parts of the expression.", "hint_b_en": "Rewrite \\(\\sqrt{45}\\) as a product of a whole number and \\(\\sqrt{5}\\) by factoring out a perfect square. After matching the surd terms, what two whole numbers do you add to find the value of \\( d \\)?"}, {"pair_id": "calib_18", "topic_zh": "分式代数 · 分式加减", "topic_en": "Algebraic Fractions · Adding & Subtracting", "q_zh": "将 1/s − t/3 合并成单个分式，并尽可能化简。", "q_en": "Express as a single fraction, as simply as possible: 1/s − t/3", "wrong": "(s − 3t) / 3s", "correct": "(3 − st) / 3s", "y_zh": "分式加减通分时，把每个分子错乘了它原本的分母", "y_en": "Believes they should multiply each numerator by its original denominator when adding/subtracting fractions", "hint_a_zh": "试着把一对简单数字（比如 s = 2、t = 1）分别代入原式和你的答案——两边算出来的值一样吗？当你把 1/s 改写成分母为 3s 的分式时，分子应该怎么变？", "hint_b_zh": "试着代入一组简单值比如 s = 1 和 t = 1：原式等于多少，你的分式又等于多少？然后再问问自己：两个分式相减时，合并各项之前分子应该代表什么？", "hint_a_en": "Try substituting a simple pair like \\(s=2\\) and \\(t=1\\) into both the original expression and your answer—do they give the same value? What changes in the numerator when you rewrite \\(\\frac1s\\) with denominator \\(3s\\)?", "hint_b_en": "Try plugging in a simple value like s = 1 and t = 1: what does the original expression equal, and what does your fraction equal? Then ask yourself: when you subtract the fractions, what should the numerator represent before you combine terms?"}, {"pair_id": "calib_19", "topic_zh": "基础算术 · 运算顺序（BIDMAS）", "topic_en": "Basic Arithmetic · BIDMAS", "q_zh": "3/4 − 1/4 × 1/5 =", "q_en": "3/4 − 1/4 × 1/5 =", "wrong": "1/10", "correct": "7/10", "y_zh": "无视运算优先级，一律从左到右按顺序计算", "y_en": "Carries out operations from left to right regardless of priority order", "hint_a_zh": "根据 BIDMAS（运算顺序），必须先算乘法再算减法。如果你先算 1/4 和 1/5 的乘积，中间那一步的结果会有什么不同？", "hint_b_zh": "试一个更简单的例子比如 6 − 2 × 3：它等于 (6 − 2) × 3 还是 6 − (2 × 3)？现在把同样的加括号问题问在你的分数题上。", "hint_a_en": "According to BIDMAS, multiplication must be performed before subtraction. How would your intermediate calculation differ if you computed the product of $\\frac{1}{4}$ and $\\frac{1}{5}$ first?", "hint_b_en": "Try a simpler version like \\(6-2\\times3\\): does it equal \\((6-2)\\times3\\) or \\(6-(2\\times3)\\)? Now ask the same bracketing question about your fraction problem."}, {"pair_id": "calib_20", "topic_zh": "小数 · 小数乘除", "topic_en": "Decimals · Multiplying & Dividing", "q_zh": "0.8 × 0.15 =", "q_en": "0.8 × 0.15 =", "wrong": "1.2", "correct": "0.12", "y_zh": "小数乘法重新点回小数点时，除以了错误的 10 的幂次", "y_en": "When multiplying decimals, divides by the wrong power of 10 when reinserting the decimal", "hint_a_zh": "先估算一下：如果 0.8 小于 1 且 0.15 也小于 1，它们的乘积会比两个数都大、等于其中一个，还是比两个数都小？然后再快速算一下 8 × 15，问问结果里应该有几位小数。", "hint_b_zh": "通过估算来检查你点小数点的位置：既然两个因数都小于 1，它们的乘积也一定小于 1。此外，确认一下 8 乘以 15 等于 120，并根据原数判断最终答案里应该有几位小数。", "hint_a_en": "Try estimating: if 0.8 is less than 1 and 0.15 is less than 1, will their product be larger than both, equal to one of them, or smaller than both? Then test with a quick check like 8 × 15 and ask how many decimal places should appear in the result.", "hint_b_en": "Check your placement of the decimal point by estimating: since both factors are less than 1, their product must also be less than 1. Additionally, verify that multiplying 8 by 15 gives 120, and determine how many decimal places should appear in your final answer based on the original numbers."}];
+const total=PAIRS.length;
+const choices=["A","tie","B"];
+const words={
+  spoiler:["剧透答案","Spoiler"],
+  misdiagnosis:["误诊错因","Misdiagnosis"],
+  no_question:["像命令/没提问","No Question"],
+  too_vague:["太泛/没点中","Too Vague"],
+  spot_on:["一针见血","Spot-On"]
+};
+
+const el=id=>document.getElementById(id);
+const modal=el("export");
+const text=(zh,en)=>document.documentElement.lang==="en"?en:zh;
+
+let index=0;
+let saved=true;
+let ratings=PAIRS.map(p=>({pair_id:p.pair_id,choice:null,tags_a:[],tags_b:[],note:""}));
+
+try{
+  const raw=localStorage.getItem(storeKey);
+  if(raw){
+    const data=JSON.parse(raw);
+    if(!data||!Array.isArray(data.ratings)||data.ratings.length!==total||!Number.isInteger(data.index)||data.index<0||data.index>=total) throw Error();
+    ratings=ratings.map((r,i)=>{
+      const x=data.ratings[i];
+      if(!x||x.pair_id!==r.pair_id||!(choices.includes(x.choice)||x.choice===null)||typeof x.note!=="string"||
+        ![x.tags_a,x.tags_b].every(tags=>Array.isArray(tags)&&tags.every(t=>Object.hasOwn(words,t)))) throw Error();
+      return {pair_id:r.pair_id,choice:x.choice,tags_a:x.tags_a,tags_b:x.tags_b,note:x.note};
+    });
+    index=data.index;
+  }
+}catch{saved=false}
+
+const done=()=>ratings.filter(r=>r.choice!==null);
+const progress=()=>text("已评 ","Rated ")+done().length+" / "+total;
+
+function status(){
+  el("saved").textContent=saved?text("本机自动保存","Autosaved"):text("无法保存，请导出","Export to save");
+}
+
+function save(){
+  if(saved){
+    try{localStorage.setItem(storeKey,JSON.stringify({ratings,index}))}catch{saved=false}
+  }
+  status();
+}
+
+function pressed(b,yes){b.setAttribute("aria-pressed",String(yes))}
+
+function update(){
+  const n=done().length;
+  el("count").textContent=progress();
+  el("fill").style.width=(n/total*100)+"%";
+  el("show").classList.toggle("filled",n===total);
+  el("show").textContent=n===total?text("完成 · 导出 JSON","Done · Export JSON"):text("导出结果","Export");
+  const r=ratings[index],num=r.tags_a.length+r.tags_b.length;
+  el("toggle").textContent=(el("tags").hidden?"＋ ":"− ")+text("标签","Tags")+(num?" ("+num+")":"");
+  el("toggle").setAttribute("aria-expanded",String(!el("tags").hidden));
+  choices.forEach(c=>pressed(el(c),r.choice===c));
+  el("cardA").classList.toggle("is-picked",r.choice==="A");
+  el("cardB").classList.toggle("is-picked",r.choice==="B");
+  Array.from(el("dots").children).forEach((button,i)=>{
+    const rated=ratings[i].choice!==null;
+    button.classList.toggle("rated",rated);
+    button.setAttribute("aria-current",String(i===index));
+    button.title=text("第 "+(i+1)+" 组","Pair "+(i+1))+(rated?text(" · 已评"," · Rated"):"");
+    button.setAttribute("aria-label",button.title);
+  });
+  status();
+}
+
+function render(){
+  const p=PAIRS[index],r=ratings[index],isEn=document.documentElement.lang==="en";
+  el("number").textContent=text(
+    "第 "+(index+1)+" / "+total+" 组 · 盲评校准（按 O 切换 EN 原文）",
+    "PAIR "+String(index+1).padStart(2,"0")+" / "+total+" · BLIND CALIBRATION (press O for Chinese)"
+  );
+  el("topic").textContent=isEn?p.topic_en:p.topic_zh;
+  el("question").textContent=isEn?p.q_en:p.q_zh;
+  el("valWrong").textContent=p.wrong;
+  el("valCorrect").textContent=p.correct;
+  el("valY").textContent=isEn?p.y_en:p.y_zh;
+
+  el("a").lang=isEn?"en":"zh-CN";
+  el("b").lang=isEn?"en":"zh-CN";
+  el("a").textContent=isEn?p.hint_a_en:p.hint_a_zh;
+  el("b").textContent=isEn?p.hint_b_en:p.hint_b_zh;
+
+  const vtag=isEn?"Verbatim EN":"忠实译文";
+  el("tagA").textContent=vtag;
+  el("tagB").textContent=vtag;
+
+  el("prev").disabled=index===0;
+  el("next").disabled=index===total-1;
+  el("note").value=r.note;
+
+  el("tags").replaceChildren();
+  for(const side of ["a","b"]){
+    const row=document.createElement("div"),label=document.createElement("b");
+    row.className="chiprow";
+    label.textContent=el("label"+side.toUpperCase()).textContent;
+    row.append(label);
+    const list=r["tags_"+side];
+    for(const [code,labels] of Object.entries(words)){
+      const button=document.createElement("button");
+      button.type="button";
+      button.textContent=text(...labels);
+      pressed(button,list.includes(code));
+      button.onclick=()=>{
+        if(list.includes(code))list.splice(list.indexOf(code),1);
+        else list.push(code);
+        pressed(button,list.includes(code));
+        save();update();
+      };
+      row.append(button);
+    }
+    el("tags").append(row);
+  }
+  update();
+}
+
+function language(lang){
+  document.documentElement.lang=lang;
+  pressed(el("en"),lang==="en");
+  pressed(el("zh"),lang!=="en");
+  document.title=el("title").textContent=text("不剧透引导 · 20 组盲评校准","Socratic Hint · 20-Pair Blind Calibration");
+  el("lblWrong").textContent=text("学生错答","Student Wrong");
+  el("lblCorrect").textContent=text("正确答案","Correct Answer");
+  el("lblY").textContent=text("教师标注真实错因 (y*)","Expert Root Misconception (y*)");
+  el("labelA").textContent=text("提示 A","Hint A");
+  el("labelB").textContent=text("提示 B","Hint B");
+  el("prev").title=text("上一组 ←","Previous pair ←");
+  el("next").title=text("下一组 →","Next pair →");
+  el("close").title=text("关闭","Close");
+  el("dots").setAttribute("aria-label",text("选择组别","Jump to pair"));
+  el("note").placeholder=text("随手记一句（选填）","Add a brief note (optional)");
+  el("note").setAttribute("aria-label",el("note").placeholder);
+  choices.forEach((c,i)=>{
+    el(c).firstElementChild.textContent=[
+      text("提示 A 更好","Prefer A"),
+      text("差不多 / 平局","Tie"),
+      text("提示 B 更好","Prefer B")
+    ][i];
+  });
+  el("heading").textContent=text("导出盲评结果","Export Calibration Ratings");
+  el("copy").textContent=text("一键复制结果 JSON","Copy Results JSON");
+  el("download").textContent=text("下载结果文件 (.json)","Download JSON");
+  render();
+}
+
+function go(i){
+  if(i<0||i>=total)return;
+  index=i;
+  el("tags").hidden=true;
+  save();render();
+  window.scrollTo(0,0);
+}
+
+function choose(c){
+  ratings[index].choice=c;
+  save();update();
+}
+
+PAIRS.forEach((p,i)=>{
+  const b=document.createElement("button");
+  b.type="button";
+  b.onclick=()=>go(i);
+  el("dots").append(b);
+});
+
+for(const id of ["zh","en"]){
+  el(id).onclick=()=>{
+    language(id==="zh"?"zh-CN":"en");
+    try{localStorage.setItem(storeKey+"_language",document.documentElement.lang)}catch{}
+  };
+}
+
+choices.forEach(c=>el(c).onclick=()=>choose(c));
+el("toggle").onclick=()=>{el("tags").hidden=!el("tags").hidden;update()};
+el("note").oninput=e=>{ratings[index].note=e.target.value;save()};
+el("prev").onclick=()=>go(index-1);
+el("next").onclick=()=>go(index+1);
+
+document.addEventListener("keydown",e=>{
+  const isForm=e.target instanceof Element&&(e.target.matches("input,textarea,select")||e.target.isContentEditable);
+  if(modal.open||isForm||e.altKey||e.ctrlKey||e.metaKey||e.isComposing||e.repeat)return;
+  const key=e.key.toLowerCase();
+  if(["a","t","b"].includes(key))choose(key==="t"?"tie":key.toUpperCase());
+  else if(key==="o"){
+    const nextLang=document.documentElement.lang==="en"?"zh-CN":"en";
+    language(nextLang);
+    try{localStorage.setItem(storeKey+"_language",nextLang)}catch{}
+  }
+  else if(key==="arrowleft"||key==="arrowright")go(index+(key==="arrowleft"?-1:1));
+  else return;
+  e.preventDefault();
+});
+
+el("show").onclick=()=>{
+  const rated=done();
+  el("info").textContent=progress()+(rated.length===total
+    ?text("。全部 20 组完成，复制或下载 JSON 发回即可！",". All 20 pairs rated. Copy or download the JSON below!")
+    :text("。仅导出已评分的组别。",". Only rated pairs are included."));
+  el("hint").textContent="";
+  el("result").value=JSON.stringify({
+    deck_version:"socratic_p1_dev_calib_v1",
+    exported_at:new Date().toISOString(),
+    ratings:rated
+  },null,2);
+  modal.showModal();
+};
+
+el("close").onclick=()=>modal.close();
+el("copy").onclick=async()=>{
+  const box=el("result");
+  try{
+    await navigator.clipboard.writeText(box.value);
+    el("hint").textContent=text("已复制到剪贴板","Copied to clipboard");
+  }catch{
+    box.focus();box.select();box.setSelectionRange(0,box.value.length);
+    el("hint").textContent=text("已选中全部内容，请按 Ctrl+C 或 ⌘C 复制。","Text selected. Press Ctrl+C or ⌘C to copy.");
+  }
+};
+
+el("download").onclick=()=>{
+  const link=document.createElement("a");
+  link.href=URL.createObjectURL(new Blob([el("result").value],{type:"application/json"}));
+  link.download="socratic_p1_dev_calib_v1_ratings.json";
+  document.body.append(link);link.click();link.remove();
+  setTimeout(()=>URL.revokeObjectURL(link.href),30000);
+};
+
+language(document.documentElement.lang);
+</script>
+</body>
+</html>
