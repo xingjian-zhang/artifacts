@@ -103,8 +103,8 @@
     "open-poc-explorer": {
       "title": "4-Task Open-Ended POC — Qwen3.5-9B vs Inkling-2-Mini",
       "source_file": "open_poc_explorer.html",
-      "source_sha256": "24f21ee2eb52fd7ac8a2a8d89bb16466aea2206fb17d7a72051fa722c565af14",
-      "published_sha256": "da8b2fc968473e9d6071920b4ef8ba3970043dbf9c3a3af8df2e42646e790711",
+      "source_sha256": "d61b303f45e94d511ad184806a4f7d3f59c3293611a1b45f6bbdc0e639cb7e96",
+      "published_sha256": "a078888d1b13e4e072b4bb0f49aa0262f5fe524ec0be16be58e259fe9cffdebd",
       "indexed": false,
       "created": "2026-12-30",
       "updated": "2026-12-30"
