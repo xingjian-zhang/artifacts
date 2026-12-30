@@ -10,15 +10,6 @@
       "created": "2026-12-05",
       "updated": "2026-12-06"
     },
-    "creative-design-pilot": {
-      "title": "Creative Design Blind Pilot",
-      "source_file": "pilot_blind_preview_zh.html",
-      "source_sha256": "c01b306182657baeb29a4776ebd9b4ff696cb2469dd8040d48384e23614e048a",
-      "published_sha256": "a833b623c8464c15ebe4c048617e72a6f66157cc77da5713f6ebe4cba23b2043",
-      "indexed": false,
-      "created": "2026-12-30",
-      "updated": "2026-12-30"
-    },
     "derivative-linear-map": {
       "title": "The Derivative Is a Linear Map",
       "source_file": "derivative-linear-map.html",
