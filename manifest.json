@@ -67,8 +67,8 @@
     "human-behavior-task-examples": {
       "title": "Human Behavior Reasoning — 5-Task Expectation Alignment",
       "source_file": "human_behavior_task_examples.html",
-      "source_sha256": "63a5a9ee1ae5d3508de6f3fd02cae52fbe72bbfb65673c9a6c5694fedc2b6f6f",
-      "published_sha256": "63ab632db326099537158ffa35458c5331a75e9bc7e18b05fb7b78b3d24c20ee",
+      "source_sha256": "f20fb19e9c26a2364d1970669af1c1f1b718cd47900aa79a63a9cb077f331d46",
+      "published_sha256": "4149ff88619897a84266cef7001c92e6d0c54af08c0d68f60239315867db7509",
       "indexed": false,
       "created": "2026-12-30",
       "updated": "2026-12-30"
