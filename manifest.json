@@ -1,6 +1,15 @@
 {
   "version": 1,
   "artifacts": {
+    "analogy-dev-calib": {
+      "title": "Deep Conceptual Analogy — 16-Pair Dev Blind Calibration",
+      "source_file": "dev_calib_16pairs_blind.html",
+      "source_sha256": "f0ef1eab7420abe12203dcffb32a96458c97a834f6d163578817e6e6049d1348",
+      "published_sha256": "0cc23763e4d0e32ac11fdf0228066745854346840759c98dd2fd117d05ae1184",
+      "indexed": false,
+      "created": "2027-01-01",
+      "updated": "2027-01-01"
+    },
     "analogy-failure-taxonomy": {
       "title": "Deep Conceptual Analogy — 200-Trace Eyes-On Failure Taxonomy",
       "source_file": "failure_taxonomy_report.html",
