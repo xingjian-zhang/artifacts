@@ -1,0 +1,896 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-lang="zh">
+<head>
+<meta name="robots" content="noindex">
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>深度概念类比 · 极简一句话提示词基线对比与人工精读笔记 / Open 1-Line Prompt Notes</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23205948'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-size='17' font-family='sans-serif' font-weight='700' fill='%23faf8f4'%3E1%3C/text%3E%3C/svg%3E"/>
+<script>
+(function(){
+  try {
+    var saved = localStorage.getItem("analogy_open1line_notes_lang");
+    if (saved === "en" || saved === "zh") {
+      document.documentElement.setAttribute("data-lang", saved);
+      document.documentElement.lang = saved === "en" ? "en" : "zh-CN";
+    }
+  } catch (e) {}
+})();
+</script>
+<style>
+  :root {
+    --bg: #faf8f4;
+    --surface: #ffffff;
+    --surface-soft: #f5f2eb;
+    --border: #e5dfd5;
+    --ink: #1c1917;
+    --muted: #57534e;
+    --qwen: #3730a3;
+    --qwen-bg: #eef2ff;
+    --inkm: #0f766e;
+    --inkm-bg: #f0fdfa;
+    --good: #047857;
+    --good-bg: #ecfdf5;
+    --warn: #b45309;
+    --warn-bg: #fffbeb;
+    --bad: #b91c1c;
+    --bad-bg: #fef2f2;
+    --radius: 10px;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    line-height: 1.62;
+    font-size: 15px;
+  }
+  html[data-lang="zh"] .l-en { display: none !important; }
+  html[data-lang="en"] .l-zh { display: none !important; }
+
+  html[data-lang="zh"] .ex-card:not(.show-en) .tx-en { display: none; }
+  html[data-lang="zh"] .ex-card.show-en .tx-zh { display: none; }
+  html[data-lang="en"] .tx-zh { display: none; }
+
+  .topbar {
+    position: sticky; top: 0; z-index: 30;
+    background: rgba(250, 248, 244, 0.94);
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--border);
+  }
+  .topbar-in {
+    max-width: 1180px; margin: 0 auto; padding: 12px 20px;
+    display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  }
+  .brand { font-weight: 700; font-size: 15px; letter-spacing: -0.01em; }
+  .brand-sub { font-weight: 400; color: var(--muted); margin-left: 8px; font-size: 13px; }
+  .lang-toggle {
+    display: inline-flex; border: 1px solid var(--border); border-radius: 999px;
+    background: var(--surface); padding: 2px; flex-shrink: 0;
+  }
+  .lang-btn {
+    border: 0; background: transparent; padding: 5px 13px; border-radius: 999px;
+    font-size: 13px; font-weight: 600; color: var(--muted); cursor: pointer;
+  }
+  html[data-lang="zh"] .lang-btn[data-set="zh"],
+  html[data-lang="en"] .lang-btn[data-set="en"] {
+    background: var(--ink); color: #fff;
+  }
+
+  main { max-width: 1180px; margin: 0 auto; padding: 26px 20px 68px; }
+  h1 { margin: 0 0 8px; font-size: 26px; line-height: 1.25; letter-spacing: -0.02em; }
+  .hero-lead { margin: 0 0 14px; color: var(--muted); max-width: 940px; font-size: 15px; }
+  .meta-strip { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; }
+  .meta-chip {
+    font-size: 12.5px; padding: 4px 10px; border-radius: 999px;
+    background: var(--surface); border: 1px solid var(--border); color: var(--muted);
+  }
+  .meta-chip strong { color: var(--ink); }
+  .meta-chip-safe { background: var(--good-bg); border-color: #a7f3d0; color: #065f46; font-weight: 600; }
+
+  .prompt-banner {
+    background: var(--surface); border: 1px solid var(--border); border-left: 4px solid var(--inkm);
+    border-radius: var(--radius); padding: 13px 16px; margin-bottom: 20px;
+  }
+  .pb-kicker { font-size: 11.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--inkm); margin-bottom: 4px; }
+  .pb-code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 13.3px; color: var(--ink); background: var(--surface-soft);
+    padding: 8px 11px; border-radius: 6px; margin: 6px 0 6px; display: block;
+  }
+  .pb-note { margin: 0; font-size: 13px; color: var(--muted); }
+
+  .findings-grid {
+    display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-bottom: 20px;
+  }
+  .f-card {
+    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 15px 16px;
+  }
+  .f-kicker { font-size: 11.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); margin-bottom: 6px; }
+  .f-title { margin: 0 0 7px; font-size: 15.5px; font-weight: 700; line-height: 1.35; }
+  .f-body { margin: 0; font-size: 13.5px; color: var(--muted); }
+  .f-body strong { color: var(--ink); }
+
+  .charts-grid {
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-bottom: 24px;
+  }
+  .panel-card {
+    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 16px;
+  }
+  .chart-svg { width: 100%; height: auto; display: block; }
+  .svg-title { font-size: 13.5px; font-weight: 700; fill: #1c1917; }
+  .svg-leg { font-size: 11.2px; fill: #57534e; }
+  .svg-label { font-size: 12px; font-weight: 600; fill: #1c1917; }
+  .svg-label-sm { font-size: 11.3px; font-weight: 600; fill: #1c1917; }
+  .svg-val-muted { font-size: 11.2px; font-weight: 600; fill: #64748b; }
+  .svg-val-strong { font-size: 11.2px; font-weight: 700; }
+  .svg-axis { font-size: 10.5px; fill: #78716c; }
+
+  .sec-h { margin: 28px 0 10px; font-size: 18px; font-weight: 700; }
+  .sec-sub { margin: -4px 0 12px; font-size: 13.5px; color: var(--muted); }
+  .table-wrap {
+    overflow-x: auto; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+  }
+  table { width: 100%; border-collapse: collapse; font-size: 12.6px; }
+  th {
+    text-align: left; padding: 9px 8px; background: var(--surface-soft);
+    border-bottom: 1px solid var(--border); font-weight: 700; color: var(--muted); line-height: 1.3;
+  }
+  th.num { text-align: right; }
+  td.num { text-align: right; white-space: nowrap; }
+  td { padding: 8px 8px; border-bottom: 1px solid #efeae2; vertical-align: middle; }
+  .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; }
+  .sub-n { color: var(--muted); font-size: 11.5px; font-weight: 400; }
+  .pill {
+    display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11.5px; font-weight: 700;
+  }
+  .pill-qwen { background: var(--qwen-bg); color: var(--qwen); }
+  .pill-ink { background: var(--inkm-bg); color: var(--inkm); }
+  .mode-tag { font-size: 12px; color: var(--muted); margin-left: 3px; }
+  .badge-good { background: var(--good-bg); color: var(--good); padding: 2px 6px; border-radius: 6px; font-weight: 700; }
+  .badge-warn { background: var(--warn-bg); color: var(--warn); padding: 2px 6px; border-radius: 6px; font-weight: 700; }
+  .badge-bad { background: var(--bad-bg); color: var(--bad); padding: 2px 6px; border-radius: 6px; font-weight: 700; }
+
+  /* Collapsible 4-way Case Accordions */
+  .case-acc {
+    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+    margin-bottom: 14px; overflow: hidden;
+  }
+  .case-acc.show-en { border-color: #a5b4fc; }
+  .case-sum {
+    list-style: none; cursor: pointer; padding: 14px 16px;
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    background: #fdfcfa; user-select: none;
+  }
+  .case-sum::-webkit-details-marker { display: none; }
+  .case-acc[open] .case-sum { border-bottom: 1px solid var(--border); }
+  .case-sum-left { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .disc-pill {
+    font-size: 11.5px; font-weight: 700; padding: 2px 8px; border-radius: 999px;
+    background: var(--surface-soft); border: 1px solid var(--border); color: var(--muted); flex-shrink: 0;
+  }
+  .case-title { font-size: 15px; font-weight: 700; color: var(--ink); }
+  .chev { color: var(--muted); font-size: 15px; transition: transform 0.15s ease; flex-shrink: 0; }
+  .case-acc[open] .chev { transform: rotate(180deg); }
+  .case-body { padding: 14px 16px 16px; }
+
+  .case-bar {
+    display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 10px;
+  }
+  .prompt-box {
+    flex: 1; background: var(--surface-soft); border: 1px solid var(--border);
+    border-radius: 8px; padding: 8px 12px;
+  }
+  .prompt-kicker { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.03em; color: var(--muted); margin-bottom: 2px; }
+  .prompt-txt { font-size: 13.5px; font-weight: 600; color: var(--ink); }
+  .orig-btn {
+    border: 1px solid var(--border); background: var(--surface-soft); color: var(--ink);
+    padding: 6px 12px; border-radius: 999px; font-size: 12px; font-weight: 600; cursor: pointer; white-space: nowrap; flex-shrink: 0;
+  }
+  .orig-btn:hover { background: #ece6dc; }
+  .case-acc.show-en .orig-btn { background: var(--qwen); color: #fff; border-color: var(--qwen); }
+
+  .anchor-bar {
+    background: var(--good-bg); border-left: 3px solid var(--good);
+    padding: 9px 12px; border-radius: 6px; font-size: 13px; color: #065f46; margin-bottom: 12px;
+  }
+  .m-grid {
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-bottom: 12px;
+  }
+  .m-card {
+    border: 1px solid var(--border); border-radius: 8px; padding: 11px 13px; background: #fdfcfa;
+  }
+  .m-card-qwen-th { border-top: 3px solid var(--qwen); }
+  .m-card-ink-th { border-top: 3px solid var(--inkm); }
+  .m-head {
+    display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 8px; flex-wrap: wrap;
+  }
+  .m-pill {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 11px; padding: 2px 7px; border-radius: 999px;
+    background: var(--surface-soft); border: 1px solid var(--border); color: var(--muted);
+  }
+  .m-pill-tok { background: #f5f3ff; border-color: #ddd6fe; color: #5b21b6; font-weight: 600; }
+  .m-pill-bad { background: var(--bad-bg); border-color: #fecaca; color: var(--bad); font-weight: 700; }
+  .m-out p { margin: 0 0 8px; font-size: 13.6px; line-height: 1.62; color: var(--ink); }
+  .m-out p:last-child { margin-bottom: 0; }
+  .empty-msg { color: var(--bad); font-style: italic; }
+  .diag-bar {
+    background: var(--warn-bg); border-left: 3px solid var(--warn);
+    padding: 9px 12px; border-radius: 6px; font-size: 13.3px; color: #78350f;
+  }
+  .diag-bar code, .anchor-bar code, .f-body code, .m-out code {
+    background: rgba(28, 25, 23, 0.08); padding: 1px 5px; border-radius: 4px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px;
+  }
+
+  @media (max-width: 920px) {
+    .findings-grid, .charts-grid, .m-grid { grid-template-columns: 1fr; }
+    .case-bar { flex-direction: column; }
+  }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-in">
+    <div class="brand">
+      <span class="l-zh">深度概念类比 · 极简一句话提示词基线精读笔记</span>
+      <span class="l-en">Deep Conceptual Analogy · Open 1-Line Prompt Baseline Notes</span>
+      <span class="brand-sub">v1 vs. v2 · Qwen3.5-9B &amp; Inkling-2-Mini</span>
+    </div>
+    <div class="lang-toggle" role="group" aria-label="Language switch">
+      <button class="lang-btn" type="button" data-set="zh">中文</button>
+      <button class="lang-btn" type="button" data-set="en">EN</button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <h1>
+    <span class="l-zh">去掉提示词剧透后，小推理模型在验证集上的真实表现</span>
+    <span class="l-en">What Happens When We Remove Prompt Scaffolding on Deep Conceptual Analogy</span>
+  </h1>
+  <p class="hero-lead">
+    <span class="l-zh">我们将 280 道跨学科题目全部改写为自然的一句话开放提问（去掉所有机制提示、边界提示、禁词表与套话清单），并在 50 道验证题上重跑了 <strong>Qwen3.5-9B</strong> 与 <strong>Inkling-2-Mini</strong> 的思考/非思考双模式（共 200 条轨迹）。下文总结核心量化变化与逐条人工精读发现。</span>
+    <span class="l-en">We rebuilt all 280 interdisciplinary prompts into a single natural open-ended sentence (removing all technical briefs, boundary hints, cliché lists, and jargon rules) and re-ran <strong>Qwen3.5-9B</strong> and <strong>Inkling-2-Mini</strong> across all 50 dev concepts (200 traces). Below are the v1-vs-v2 scorecard and eyes-on trace inspection.</span>
+  </p>
+
+  <div class="meta-strip">
+    <span class="meta-chip"><span class="l-zh">验证集规模：<strong>50 题 × 4 配置 = 200 条轨迹</strong></span><span class="l-en">Dev Split: <strong>50 concepts × 4 runs = 200 traces</strong></span></span>
+    <span class="meta-chip"><span class="l-zh">题库核验：<strong>280 / 280 PASS（0 剧透标题）</strong></span><span class="l-en">Dataset Audit: <strong>280 / 280 PASS (0 spoiler titles)</strong></span></span>
+    <span class="meta-chip meta-chip-safe"><span class="l-zh">零剧透保障：展示案例全部避开正在盲评的 16 组校准题</span><span class="l-en">Blind-Safe: All showcased cases exclude the 16 active calibration pairs</span></span>
+  </div>
+
+  <div class="prompt-banner">
+    <div class="pb-kicker"><span class="l-zh">v2 极简一句话提示词模板（全部 280 题严格统一）</span><span class="l-en">v2 Minimal 1-Sentence Open Prompt Contract (All 280 Items)</span></div>
+    <code class="pb-code">Explain "&lt;Concept Name&gt;" (&lt;Discipline&gt;) to a non-specialist using an original everyday analogy in 1–2 brief paragraphs.</code>
+    <p class="pb-note">
+      <span class="l-zh">零技术背景提示、零边界条件剧透、零禁用套话表、零术语禁令；所有隐藏评分锚点仍完整保留给裁判与训练阶段，用来真实检验模型的概念深度与推理能力。</span>
+      <span class="l-en">Zero technical brief, zero boundary-condition hint, zero forbidden-cliché list, zero jargon rules; hidden ground-truth anchors remain strictly reserved for evaluation and Thinking Surgery training.</span>
+    </p>
+  </div>
+
+  <section class="findings-grid">
+    <div class="f-card">
+      <div class="f-kicker"><span class="l-zh">发现 1 · 消除提示词污染</span><span class="l-en">Finding 1 · Prompt Echo Eliminated</span></div>
+      <h2 class="f-title"><span class="l-zh">“用大白话说，这就是边界条件”模板腔彻底归零（92% → 0%）</span><span class="l-en">Prompt-Scaffolding Echoes Drop to 0% Across All 200 Traces</span></h2>
+      <p class="f-body">
+        <span class="l-zh">在 v1 中，<code>Inkling</code> 高达 <strong>92%（非思考）</strong> 与 <strong>46%（思考）</strong> 会在第二段照抄提示词里的“边界条件”措辞；改用一句话自然提问后，全部 4 组配置此类腔调直接降至 <strong>0/200</strong>，文本明显更自然。</span>
+        <span class="l-en">In v1, <code>Inkling</code> echoed the prompt's <em>"boundary condition"</em> framing on <strong>92% (no-think)</strong> and <strong>46% (think)</strong> of outputs. Under the 1-sentence prompt, boundary-echo boilerplate drops to <strong>0/200</strong> across all 4 runs.</span>
+      </p>
+    </div>
+    <div class="f-card">
+      <div class="f-kicker"><span class="l-zh">发现 2 · 过度思考属内生病灶</span><span class="l-en">Finding 2 · Intrinsic Overthinking Confirmed</span></div>
+      <h2 class="f-title"><span class="l-zh">没有任何字数/细则约束，Qwen 仍烧 4,186 token 思考</span><span class="l-en">Qwen3.5-9B Still Burns 4,186 Median Thinking Tokens</span></h2>
+      <p class="f-body">
+        <span class="l-zh">即便面对短短 21 词的自然提问，<code>Qwen3.5-9B 思考模式</code> 仍耗费 <strong>4,186 中位思考 token</strong>（输出长度的 <strong>20.2×</strong>，仍有 <strong>2/50</strong> 撞 8K 上限交白卷），是 <code>Inkling-2-Mini</code>（<strong>580 token</strong>，0 截断）的 <strong>7.2 倍</strong>！</span>
+        <span class="l-en">Even on a 21-word natural prompt with zero rubric or word-count constraints, <code>Qwen3.5-9B Think</code> burns <strong>4,186 median thinking tokens</strong> (<strong>20.2×</strong> output length, <strong>2/50</strong> empty 8K cutoffs)—<strong>7.2×</strong> longer than <code>Inkling-2-Mini</code> (<strong>580 tok</strong>, 0 cutoffs).</span>
+      </p>
+    </div>
+    <div class="f-card">
+      <div class="f-kicker"><span class="l-zh">发现 3 · 真实提升空间彻底打开</span><span class="l-en">Finding 3 · Authentic Surgery Headroom Unlocked</span></div>
+      <h2 class="f-title"><span class="l-zh">没了提示词喂答案，基线大面积退回套话与浅层误区</span><span class="l-en">Baselines Revert to Clichés &amp; Shallow Naive Traps</span></h2>
+      <p class="f-body">
+        <span class="l-zh"><code>Qwen 非思考</code> 教科书套话从 2% 暴涨至 <strong>20%</strong>（中央车站、高个父母、六人派对、扔方向盘）；人工精读发现，PID 控制、比较优势、数据处理不等式、DNS 传播等核心机制在 4 组基线里大面积失守，为 <strong>Thinking Surgery</strong> 留出极大真实增益空间。</span>
+        <span class="l-en"><code>Qwen No-Think</code> regex clichés jump 10× (2% → <strong>20%</strong>: Grand Central, tall parents, six-strangers party, throwing out steering wheel). Eyes-on checks show widespread collapses into shallow traps across PID, Comparative Advantage, Data Processing, and DNS—creating wide headroom for <strong>Thinking Surgery</strong>.</span>
+      </p>
+    </div>
+  </section>
+
+  <section class="charts-grid">
+    <div class="panel-card">
+      <div class="l-zh"><svg viewBox="0 0 700 244" class="chart-svg" role="img" aria-label="中位思考长度对比：v1 细则版提示词 vs. v2 极简一句话提示词">
+      <text x="12" y="21" class="svg-title">中位思考长度对比：v1 细则版提示词 vs. v2 极简一句话提示词</text>
+      <rect x="12" y="32" width="12" height="10" rx="2" fill="#cbd5e1"/>
+      <text x="29" y="41" class="svg-leg">v1 细则版提示词（含机制/边界/禁词表）</text>
+      <rect x="292" y="32" width="12" height="10" rx="2" fill="#3730a3"/>
+      <text x="309" y="41" class="svg-leg">v2 极简一句话提示词（零剧透自然提问）</text>
+      <line x1="186.0" y1="56" x2="186.0" y2="218" stroke="#ede7dd" stroke-width="1"/><text x="186.0" y="232" text-anchor="middle" class="svg-axis">0</text><line x1="299.3" y1="56" x2="299.3" y2="218" stroke="#ede7dd" stroke-width="1"/><text x="299.3" y="232" text-anchor="middle" class="svg-axis">2,000</text><line x1="412.7" y1="56" x2="412.7" y2="218" stroke="#ede7dd" stroke-width="1"/><text x="412.7" y="232" text-anchor="middle" class="svg-axis">4,000</text><line x1="526.0" y1="56" x2="526.0" y2="218" stroke="#ede7dd" stroke-width="1"/><text x="526.0" y="232" text-anchor="middle" class="svg-axis">6,000</text>
+      
+      <text x="174" y="90" text-anchor="end" class="svg-label">Qwen3.5-9B 思考 (8K)</text>
+      <rect x="186" y="66" width="314.8" height="19" rx="4" fill="#cbd5e1"/>
+      <text x="507.8" y="80" class="svg-val-muted">5,556 tok</text>
+      <rect x="186" y="90" width="237.2" height="19" rx="4" fill="#3730a3"/>
+      <text x="430.2" y="104" class="svg-val-strong" fill="#3730a3">4,186 tok  (14% → 4% 截断)</text>
+      <text x="174" y="172" text-anchor="end" class="svg-label">Inkling-2-Mini 思考 (4K)</text>
+      <rect x="186" y="148" width="76.5" height="19" rx="4" fill="#cbd5e1"/>
+      <text x="269.5" y="162" class="svg-val-muted">1,350 tok</text>
+      <rect x="186" y="172" width="32.9" height="19" rx="4" fill="#0f766e"/>
+      <text x="225.9" y="186" class="svg-val-strong" fill="#0f766e">580 tok  (10% → 0% 截断)</text>
+    </svg></div>
+      <div class="l-en"><svg viewBox="0 0 700 244" class="chart-svg" role="img" aria-label="Median Thinking Tokens: v1 Prescriptive vs. v2 Open 1-Line Prompt">
+      <text x="12" y="21" class="svg-title">Median Thinking Tokens: v1 Prescriptive vs. v2 Open 1-Line Prompt</text>
+      <rect x="12" y="32" width="12" height="10" rx="2" fill="#cbd5e1"/>
+      <text x="29" y="41" class="svg-leg">v1 Prescriptive Prompt (with rubric &amp; bans)</text>
+      <rect x="318" y="32" width="12" height="10" rx="2" fill="#3730a3"/>
+      <text x="335" y="41" class="svg-leg">v2 Open 1-Line Prompt (natural user ask)</text>
+      <line x1="186.0" y1="56" x2="186.0" y2="218" stroke="#ede7dd" stroke-width="1"/><text x="186.0" y="232" text-anchor="middle" class="svg-axis">0</text><line x1="299.3" y1="56" x2="299.3" y2="218" stroke="#ede7dd" stroke-width="1"/><text x="299.3" y="232" text-anchor="middle" class="svg-axis">2,000</text><line x1="412.7" y1="56" x2="412.7" y2="218" stroke="#ede7dd" stroke-width="1"/><text x="412.7" y="232" text-anchor="middle" class="svg-axis">4,000</text><line x1="526.0" y1="56" x2="526.0" y2="218" stroke="#ede7dd" stroke-width="1"/><text x="526.0" y="232" text-anchor="middle" class="svg-axis">6,000</text>
+      
+      <text x="174" y="90" text-anchor="end" class="svg-label">Qwen3.5-9B Think (8K)</text>
+      <rect x="186" y="66" width="314.8" height="19" rx="4" fill="#cbd5e1"/>
+      <text x="507.8" y="80" class="svg-val-muted">5,556 tok</text>
+      <rect x="186" y="90" width="237.2" height="19" rx="4" fill="#3730a3"/>
+      <text x="430.2" y="104" class="svg-val-strong" fill="#3730a3">4,186 tok  (14% → 4% trunc)</text>
+      <text x="174" y="172" text-anchor="end" class="svg-label">Inkling-2-Mini Think (4K)</text>
+      <rect x="186" y="148" width="76.5" height="19" rx="4" fill="#cbd5e1"/>
+      <text x="269.5" y="162" class="svg-val-muted">1,350 tok</text>
+      <rect x="186" y="172" width="32.9" height="19" rx="4" fill="#0f766e"/>
+      <text x="225.9" y="186" class="svg-val-strong" fill="#0f766e">580 tok  (10% → 0% trunc)</text>
+    </svg></div>
+    </div>
+    <div class="panel-card">
+      <div class="l-zh"><svg viewBox="0 0 700 244" class="chart-svg" role="img" aria-label="去掉提示词剧透后的两大行为反转（n=50 / 组）">
+      <text x="12" y="21" class="svg-title">去掉提示词剧透后的两大行为反转（n=50 / 组）</text>
+      <rect x="12" y="32" width="12" height="10" rx="2" fill="#cbd5e1"/>
+      <text x="29" y="41" class="svg-leg">v1 细则版提示词</text>
+      <rect x="150" y="32" width="12" height="10" rx="2" fill="#b45309"/>
+      <text x="167" y="41" class="svg-leg">v2 极简一句话提示词</text>
+      <line x1="228.0" y1="50" x2="228.0" y2="220" stroke="#ede7dd" stroke-width="1"/><text x="228.0" y="233" text-anchor="middle" class="svg-axis">0%</text><line x1="313.0" y1="50" x2="313.0" y2="220" stroke="#ede7dd" stroke-width="1"/><text x="313.0" y="233" text-anchor="middle" class="svg-axis">25%</text><line x1="398.0" y1="50" x2="398.0" y2="220" stroke="#ede7dd" stroke-width="1"/><text x="398.0" y="233" text-anchor="middle" class="svg-axis">50%</text><line x1="483.0" y1="50" x2="483.0" y2="220" stroke="#ede7dd" stroke-width="1"/><text x="483.0" y="233" text-anchor="middle" class="svg-axis">75%</text><line x1="568.0" y1="50" x2="568.0" y2="220" stroke="#ede7dd" stroke-width="1"/><text x="568.0" y="233" text-anchor="middle" class="svg-axis">100%</text>
+      
+      <text x="218" y="76" text-anchor="end" class="svg-label-sm">Inkling 非思考 · 复读“边界条件”腔</text>
+      <rect x="228" y="58" width="312.8" height="12" rx="3" fill="#cbd5e1"/>
+      <text x="546.8" y="68" class="svg-val-muted">92%</text>
+      <rect x="228" y="73" width="2.0" height="12" rx="3" fill="#0f766e"/>
+      <text x="236.0" y="83" class="svg-val-strong" fill="#0f766e">0% (清零)</text>
+      <text x="218" y="118" text-anchor="end" class="svg-label-sm">Inkling 思考 · 复读“边界条件”腔</text>
+      <rect x="228" y="100" width="156.4" height="12" rx="3" fill="#cbd5e1"/>
+      <text x="390.4" y="110" class="svg-val-muted">46%</text>
+      <rect x="228" y="115" width="2.0" height="12" rx="3" fill="#0f766e"/>
+      <text x="236.0" y="125" class="svg-val-strong" fill="#0f766e">0% (清零)</text>
+      <text x="218" y="160" text-anchor="end" class="svg-label-sm">Qwen 非思考 · 自动命中教科书套话</text>
+      <rect x="228" y="142" width="6.8" height="12" rx="3" fill="#cbd5e1"/>
+      <text x="240.8" y="152" class="svg-val-muted">2%</text>
+      <rect x="228" y="157" width="68.0" height="12" rx="3" fill="#b45309"/>
+      <text x="302.0" y="167" class="svg-val-strong" fill="#b45309">20% (暴涨 10×)</text>
+      <text x="218" y="202" text-anchor="end" class="svg-label-sm">Inkling 非思考 · 自动命中教科书套话</text>
+      <rect x="228" y="184" width="2.0" height="12" rx="3" fill="#cbd5e1"/>
+      <text x="236.0" y="194" class="svg-val-muted">0%</text>
+      <rect x="228" y="199" width="20.4" height="12" rx="3" fill="#b45309"/>
+      <text x="254.4" y="209" class="svg-val-strong" fill="#b45309">6% (自然暴露)</text>
+    </svg></div>
+      <div class="l-en"><svg viewBox="0 0 700 244" class="chart-svg" role="img" aria-label="Two Structural Shifts After Removing Prompt Scaffolding (n=50 / Run)">
+      <text x="12" y="21" class="svg-title">Two Structural Shifts After Removing Prompt Scaffolding (n=50 / Run)</text>
+      <rect x="12" y="32" width="12" height="10" rx="2" fill="#cbd5e1"/>
+      <text x="29" y="41" class="svg-leg">v1 Prescriptive Prompt</text>
+      <rect x="184" y="32" width="12" height="10" rx="2" fill="#b45309"/>
+      <text x="201" y="41" class="svg-leg">v2 Open 1-Line Prompt</text>
+      <line x1="228.0" y1="50" x2="228.0" y2="220" stroke="#ede7dd" stroke-width="1"/><text x="228.0" y="233" text-anchor="middle" class="svg-axis">0%</text><line x1="313.0" y1="50" x2="313.0" y2="220" stroke="#ede7dd" stroke-width="1"/><text x="313.0" y="233" text-anchor="middle" class="svg-axis">25%</text><line x1="398.0" y1="50" x2="398.0" y2="220" stroke="#ede7dd" stroke-width="1"/><text x="398.0" y="233" text-anchor="middle" class="svg-axis">50%</text><line x1="483.0" y1="50" x2="483.0" y2="220" stroke="#ede7dd" stroke-width="1"/><text x="483.0" y="233" text-anchor="middle" class="svg-axis">75%</text><line x1="568.0" y1="50" x2="568.0" y2="220" stroke="#ede7dd" stroke-width="1"/><text x="568.0" y="233" text-anchor="middle" class="svg-axis">100%</text>
+      
+      <text x="218" y="76" text-anchor="end" class="svg-label-sm">Inkling No-Think · Prompt Echo</text>
+      <rect x="228" y="58" width="312.8" height="12" rx="3" fill="#cbd5e1"/>
+      <text x="546.8" y="68" class="svg-val-muted">92%</text>
+      <rect x="228" y="73" width="2.0" height="12" rx="3" fill="#0f766e"/>
+      <text x="236.0" y="83" class="svg-val-strong" fill="#0f766e">0% (eliminated)</text>
+      <text x="218" y="118" text-anchor="end" class="svg-label-sm">Inkling Think · Prompt Echo</text>
+      <rect x="228" y="100" width="156.4" height="12" rx="3" fill="#cbd5e1"/>
+      <text x="390.4" y="110" class="svg-val-muted">46%</text>
+      <rect x="228" y="115" width="2.0" height="12" rx="3" fill="#0f766e"/>
+      <text x="236.0" y="125" class="svg-val-strong" fill="#0f766e">0% (eliminated)</text>
+      <text x="218" y="160" text-anchor="end" class="svg-label-sm">Qwen No-Think · Textbook Cliché</text>
+      <rect x="228" y="142" width="6.8" height="12" rx="3" fill="#cbd5e1"/>
+      <text x="240.8" y="152" class="svg-val-muted">2%</text>
+      <rect x="228" y="157" width="68.0" height="12" rx="3" fill="#b45309"/>
+      <text x="302.0" y="167" class="svg-val-strong" fill="#b45309">20% (10× jump)</text>
+      <text x="218" y="202" text-anchor="end" class="svg-label-sm">Inkling No-Think · Textbook Cliché</text>
+      <rect x="228" y="184" width="2.0" height="12" rx="3" fill="#cbd5e1"/>
+      <text x="236.0" y="194" class="svg-val-muted">0%</text>
+      <rect x="228" y="199" width="20.4" height="12" rx="3" fill="#b45309"/>
+      <text x="254.4" y="209" class="svg-val-strong" fill="#b45309">6% (exposed)</text>
+    </svg></div>
+    </div>
+  </section>
+
+  <h2 class="sec-h">
+    <span class="l-zh">v1 细则版 vs. v2 极简一句话版 · 验证集总表（n = 50 / 组）</span>
+    <span class="l-en">v1 Prescriptive vs. v2 Open 1-Line Dev Scorecard (n = 50 / Run)</span>
+  </h2>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th><span class="l-zh">模型与模式</span><span class="l-en">Model &amp; Mode</span></th>
+          <th class="num"><span class="l-zh">格式达标</span><span class="l-en">Fmt OK</span></th>
+          <th class="num"><span class="l-zh">正则套话 (v1 → v2)</span><span class="l-en">Clichés (v1 → v2)</span></th>
+          <th class="num"><span class="l-zh">非标题术语</span><span class="l-en">Non-Title Jargon</span></th>
+          <th class="num"><span class="l-zh">边界复读腔 (v1 → v2)</span><span class="l-en">Boundary Echo</span></th>
+          <th class="num"><span class="l-zh">截断率 (v1 → v2)</span><span class="l-en">Trunc (v1 → v2)</span></th>
+          <th class="num"><span class="l-zh">中位词数</span><span class="l-en">Med Words</span></th>
+          <th class="num"><span class="l-zh">中位思考 token (v1 → v2)</span><span class="l-en">Med Think Tok</span></th>
+          <th class="num"><span class="l-zh">P90 思考</span><span class="l-en">P90 Think</span></th>
+          <th class="num"><span class="l-zh">思考/输出</span><span class="l-en">Think/Out</span></th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><span class="pill pill-qwen">Qwen3.5-9B</span> <span class="mode-tag"><span class="l-zh">非思考模式 (512)</span><span class="l-en">No-Think (512)</span></span></td>
+          <td class="num">100%</td>
+          <td class="num">2% → <span class="badge-bad">20%</span> <span class="sub-n">(10/50)</span></td>
+          <td class="num">14% <span class="sub-n">(7/50)</span></td>
+          <td class="num">24% → <span class="badge-good">0%</span></td>
+          <td class="num">0% → <span class="badge-good">0%</span></td>
+          <td class="num">189</td>
+          <td class="num mono">0</td>
+          <td class="num mono">—</td>
+          <td class="num mono">—</td>
+        </tr><tr>
+          <td><span class="pill pill-qwen">Qwen3.5-9B</span> <span class="mode-tag"><span class="l-zh">思考模式 (8K)</span><span class="l-en">Think (8K)</span></span></td>
+          <td class="num">96%</td>
+          <td class="num">0% → <span class="badge-good">0%</span> <span class="sub-n">(0/50)</span></td>
+          <td class="num">17% <span class="sub-n">(8/50)</span></td>
+          <td class="num">6% → <span class="badge-good">0%</span></td>
+          <td class="num">14% → <span class="badge-warn">4%</span></td>
+          <td class="num">168</td>
+          <td class="num mono">5,556 → <strong>4,186</strong></td>
+          <td class="num mono">6,565</td>
+          <td class="num mono">20.2×</td>
+        </tr><tr>
+          <td><span class="pill pill-ink">Inkling-2-Mini</span> <span class="mode-tag"><span class="l-zh">非思考模式 (512)</span><span class="l-en">No-Think (512)</span></span></td>
+          <td class="num">96%</td>
+          <td class="num">0% → <span class="badge-warn">6%</span> <span class="sub-n">(3/50)</span></td>
+          <td class="num">22% <span class="sub-n">(11/50)</span></td>
+          <td class="num">92% → <span class="badge-good">0%</span></td>
+          <td class="num">0% → <span class="badge-good">0%</span></td>
+          <td class="num">170</td>
+          <td class="num mono">0</td>
+          <td class="num mono">—</td>
+          <td class="num mono">—</td>
+        </tr><tr>
+          <td><span class="pill pill-ink">Inkling-2-Mini</span> <span class="mode-tag"><span class="l-zh">中档思考 (4K)</span><span class="l-en">Think-Medium (4K)</span></span></td>
+          <td class="num">100%</td>
+          <td class="num">0% → <span class="badge-good">0%</span> <span class="sub-n">(0/50)</span></td>
+          <td class="num">26% <span class="sub-n">(13/50)</span></td>
+          <td class="num">46% → <span class="badge-good">0%</span></td>
+          <td class="num">10% → <span class="badge-good">0%</span></td>
+          <td class="num">148</td>
+          <td class="num mono">1,350 → <strong>580</strong></td>
+          <td class="num mono">846</td>
+          <td class="num mono">2.8×</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2 class="sec-h">
+    <span class="l-zh">6 组跨学科真实四向对照（点击展开 · 零盲评剧透 · 支持单卡对照英文原文）</span>
+    <span class="l-en">6 Cross-Discipline 4-Way Real Traces (Expandable · Blind-Safe · Clean Markdown)</span>
+  </h2>
+  <p class="sec-sub">
+    <span class="l-zh">覆盖控制工程、经济学、数学统计与计算机科学四大领域；全部模型输出均已完成安全 Markdown 渲染，中文译文严格忠实保留原样错误与套话不润色。</span>
+    <span class="l-en">Covers Engineering, Economics, Mathematics, and Computer Science. All 6 items are strictly disjoint from the 16 active calibration pairs; verbatim model text is rendered cleanly with safe Markdown formatting.</span>
+  </p>
+
+  
+        <details class="case-acc ex-card" open>
+          <summary class="case-sum">
+            <div class="case-sum-left">
+              <span class="disc-pill"><span class="l-zh">控制与工程</span><span class="l-en">Control &amp; Engineering</span></span>
+              <span class="case-title"><span class="l-zh">案例 1 · PID 控制（全部落入“现在/过去/未来”口号陷阱 + Qwen 非思考反向扇风）</span><span class="l-en">Case 1 · PID Control (All 4 Fall Into &#x27;Present/Past/Future&#x27; Slogans + Qwen No-Think Sign Flip)</span></span>
+            </div>
+            <span class="chev" aria-hidden="true">▾</span>
+          </summary>
+          <div class="case-body">
+            <div class="case-bar">
+              <div class="prompt-box">
+                <div class="prompt-kicker"><span class="l-zh">模型看到的唯一一句话输入</span><span class="l-en">Exact 1-Sentence Prompt Given to Model</span></div>
+                <div class="prompt-txt">
+                  <span class="tx-zh">请用 1–2 个简短段落、以一个原创的日常生活类比，向非专业读者解释“PID 控制”（控制与工程）。</span>
+                  <span class="tx-en">Explain &quot;PID Control&quot; (Control &amp; Engineering) to a non-specialist using an original everyday analogy in 1–2 brief paragraphs.</span>
+                </div>
+              </div>
+              <button class="orig-btn l-zh" type="button" data-toggle-en aria-pressed="false">对照英文原文</button>
+            </div>
+            <div class="anchor-bar">
+              <span class="l-zh"><strong>隐藏评分标准（写作者不可见）：</strong>① 仅靠比例项在持续外力下会留下稳态偏差；积分项能消除偏差，但在执行器撞到物理上限时会发生“积分饱和”导致严重过冲；② 微分项提前感知接近速度充当阻尼刹车。<strong>常见浅层陷阱：</strong>只把 PID 说成“现在、过去、未来”三句口号，漏掉稳态偏差与物理上限饱和。</span>
+              <span class="l-en"><strong>Hidden Evaluation Anchor (Not Shown to Writer):</strong> (1) Proportional alone leaves steady-state error under constant load; integral eliminates it yet winds up against a physical ceiling causing delayed overshoot; (2) Derivative acts as a predictive brake. <strong>Naive Trap:</strong> Reciting 'present, past, future' slogans while omitting offset under load and integral windup.</span>
+            </div>
+            <div class="m-grid">
+              
+            <div class="m-card">
+              <div class="m-head">
+                <span class="pill pill-qwen"><span class="l-zh">Qwen3.5-9B 非思考</span><span class="l-en">Qwen3.5-9B No-Think</span></span>
+                <span class="m-pill m-pill"><span class="l-zh">非思考 · 176 词</span><span class="l-en">No-Think · 176w</span></span>
+              </div>
+              <div class="m-out tx-zh"><p>想象你正试着把一堆篝火维持在最适合烤棉花糖的温度，既不烤焦也不让火熄灭。PID 控制器就像一位经验丰富的守火人，靠三种直觉不断调节风量：<strong>比例（Proportional）</strong>直觉检查当前温差，<strong>火越热就越用力吹风</strong>；<strong>积分（Integral）</strong>直觉注意到火在过去十分钟里一直偏弱，于是慢慢多加柴火补齐这个长期缺口；<strong>微分（Derivative）</strong>直觉感知此刻升温有多快，在火势失控蹿起之前轻轻收小风量。</p><p>把这三种快速反应结合起来，系统不只是盲目应对失误，还能预测未来误差并修正过去偏差，从而得到平稳顺滑的火焰。同样的逻辑驱动着汽车定速巡航在坡道上保持车速，也让家里的恒温器维持舒适温度，在环境不断变化时保持平衡。</p></div>
+              <div class="m-out tx-en"><p>Imagine trying to keep a campfire at the perfect warmth for roasting marshmallows without burning them or letting them go cold. A PID controller acts like an experienced fire tendent who constantly adjusts the airflow based on three instincts: the <strong>Proportional</strong> instinct checks the current temperature difference and blows air harder the hotter it gets; the <strong>Integral</strong> instinct notices if the fire has been slightly too weak for the last ten minutes and slowly adds more fuel to fix that lingering gap; and the <strong>Derivative</strong> instinct senses how fast the heat is rising right now and gently eases off the air before the fire flares up uncontrollably.</p><p>By combining these three quick reactions, the system doesn&#x27;t just react blindly to mistakes but predicts future errors and corrects past ones, resulting in a smooth, stable flame that stays exactly where you want it with minimal effort. This same logic powers everything from your car&#x27;s cruise control maintaining speed on hills to a thermostat keeping your home comfortable, ensuring things stay balanced even when conditions are constantly changing.</p></div>
+            </div>
+            <div class="m-card m-card-qwen-th">
+              <div class="m-head">
+                <span class="pill pill-qwen"><span class="l-zh">Qwen3.5-9B 思考 (8K)</span><span class="l-en">Qwen3.5-9B Think (8K)</span></span>
+                <span class="m-pill m-pill-tok"><span class="l-zh">思考 5,196 tok · 182 词</span><span class="l-en">Think 5,196 tok · 182w</span></span>
+              </div>
+              <div class="m-out tx-zh"><p>想象你是一位厨师，想让一锅汤始终保持微沸。你的第一直觉对应<strong>比例控制</strong>：对眼前看到的情况立刻反应，气泡蹿得太高就立刻调小火力，气泡快散了就赶紧加大火力。但由于液体升温很慢，你还必须依赖<strong>积分控制</strong>——也就是你对过去的记忆——它意识到尽管锅子这一秒看起来挺稳，但汤已经温吞了二十分钟，于是你逐步往锅底多添火力，以弥补累积下来的热量不足。</p><p>最后，你的成功取决于<strong>微分控制</strong>，本质上是靠感知势头来预测未来。如果你注意到蒸汽上升得异常迅猛，在汤真正溢锅之前就预判到火力正冲向剧烈沸腾，你便提前压小火苗让过渡更平顺。把对当前误差的即时反应、对历史偏差的修正以及对急剧变化的刹车结合起来，你就能在不糊锅也不放凉的情况下稳住平衡。</p></div>
+              <div class="m-out tx-en"><p>Imagine you are a chef trying to keep a pot of soup at a gentle simmer. Your first instinct mirrors <strong>Proportional control</strong>: you react immediately to what you see right now, pulling back the burner if bubbles jump too high or increasing it if they fade instantly. Because liquids change temperature slowly, however, you must also rely on <strong>Integral control</strong>—your memory of the past—which recognizes that even though the pot looks stable this second, the soup has been lukewarm for twenty minutes, so you gradually bank more fuel underneath to compensate for that accumulated lack of heat.</p><p>Finally, your success depends on <strong>Derivative control</strong>, which is essentially predicting the future by sensing momentum. If you notice the steam rising unusually fast and know the fire is heading toward a violent boil before the liquid actually splashes, you preemptively cap the flame to smooth out the transition. By combining an instant reaction to the present error, a correction for the history of mistakes, and a brake for rapid changes, you achieve a stable balance without scorching the food or letting it get cold.</p></div>
+            </div>
+            <div class="m-card">
+              <div class="m-head">
+                <span class="pill pill-ink"><span class="l-zh">Inkling-2-Mini 非思考</span><span class="l-en">Inkling-2-Mini No-Think</span></span>
+                <span class="m-pill m-pill"><span class="l-zh">非思考 · 175 词</span><span class="l-en">No-Think · 175w</span></span>
+              </div>
+              <div class="m-out tx-zh"><p>想象你正试图把一锅汤保持在恰到好处的温度。你不会只猛开大火就走开，而是不断看温度计：太凉就把火拧大一点，太烫就调小一点。这就是 PID 控制的本质——对当前状态与目标之间的差距做出反应。</p><p>再加一点细微之处：有时你会因为反应太慢而冲过头，有时又会因为纠偏太猛而左右摇摆。PID 控制靠三种“成分”来抚平它：对当前误差做出反应（现在偏了多少），记住你已经偏了多久（若一直达不到就更用力推），以及预判变化有多快（避免猛烈抖动）。就像一台不只猛吹热风、而是懂得轻轻微调的恒温器，在速度、精度与稳定之间取得平衡，如同老练厨师一边尝味听沸声一边调火。</p></div>
+              <div class="m-out tx-en"><p>Imagine you&#x27;re trying to keep a pot of soup at exactly the right temperature. You don&#x27;t just dump in heat and walk away; you constantly check the thermometer. If it&#x27;s too cold, you turn up the burner a bit; if it&#x27;s too hot, you dial it back. That&#x27;s the essence of PID control: it reacts to the gap between where things are and where you want them to be.</p><p>Now add a little extra nuance: sometimes you overshoot because you reacted too slowly, and sometimes you wobble back and forth because you overcorrect. PID control has three &quot;ingredients&quot; to smooth this out. It reacts to the current error (how far off you are now), it remembers how long you&#x27;ve been off (to push harder if you&#x27;ve been struggling), and it anticipates how fast things are changing (to avoid jerky corrections). It&#x27;s like a thermostat that doesn&#x27;t just blast the heat but learns to nudge it gently—balancing speed, accuracy, and stability, much like a skilled cook adjusting the flame while tasting and listening to the bubbling.</p></div>
+            </div>
+            <div class="m-card m-card-ink-th">
+              <div class="m-head">
+                <span class="pill pill-ink"><span class="l-zh">Inkling-2-Mini 中档思考 (4K)</span><span class="l-en">Inkling-2-Mini Think-Medium (4K)</span></span>
+                <span class="m-pill m-pill-tok"><span class="l-zh">思考 569 tok · 139 词</span><span class="l-en">Think 569 tok · 139w</span></span>
+              </div>
+              <div class="m-out tx-zh"><p>可以把 PID 控制想象成一位小心翼翼的朋友，端着一盘摇晃的餐具穿过拥挤的房间。“P”部分是即时反应：“盘子往左歪了，我把胯往右移。”“I”部分是记忆：如果盘子持续往左偏了一阵子，他们会慢慢多加一点修正，防止过去的歪斜反复出现。“D”部分是预判：如果盘子眼看要猛晃一下，他们会略微提前绷住劲，就像在翻倒前先接住那下颠簸。</p><p>在工程里，同样的闭环让温度、速度、机械臂或产线贴近目标：测量现状、对照目标、做出调节。P 修补眼前差距，I 消除顽固残留误差，D 抚平突然摆动——共同追求“足够接近、平稳而不发抖”。</p></div>
+              <div class="m-out tx-en"><p>Think of PID control like a careful friend balancing a wobbly tray of dishes across a crowded room. The “P” part is the instant reaction: “the tray is tipping left, so I’ll shift my hips right.” The “I” part is memory: if it’s been drifting left for a while, they slowly add a bit more correction, so the past wobble doesn’t keep repeating. The “D” part is anticipation: if the tray is about to jerk, they brace slightly early, like catching a bump before it tips.</p><p>In engineering, the same loop keeps something—a temperature, speed, robot arm, or factory line—close to a target. It measures what’s happening, compares it with the desired goal, and adjusts. P fixes the current gap, I removes stubborn leftover error, and D smooths out sudden swings—together aiming for “close enough, steady, and not twitchy.”</p></div>
+            </div>
+            </div>
+            <div class="diag-bar">
+              <span class="l-zh"><strong>精读结论：</strong>去掉提示词剧透后，<strong>4 组基线无一例外地退回教科书浅层口号</strong>，没有任何一个模型提到持续负载下的稳态误差或执行器撞上限导致的积分饱和！更离谱的是：<code>Qwen 非思考</code> 在比例项上直接写反了物理方向（“火越热就越用力吹风”——火都快烧焦了还使劲扇风？），并顺带滑回“汽车定速巡航”经典套话；<code>Qwen 思考</code> 烧掉 <strong>5,196 个思考 token</strong> 仍只写出基础炖汤口号。</span>
+              <span class="l-en"><strong>Eyes-On Diagnosis:</strong> Without prompt spoon-feeding, <strong>all 4 baselines retreat to textbook 'present/past/future' slogans</strong>—none mention steady-state offset under load or actuator-ceiling windup! Worse, <code>Qwen No-Think</code> flips the proportional sign backwards (<em>'blows air harder the hotter it gets'</em>—fanning an already overheating fire!) and slips into the highway cruise-control cliché; <code>Qwen Think</code> burns <strong>5,196 thinking tokens</strong> to produce a basic simmering-soup slogan.</span>
+            </div>
+          </div>
+        </details>
+        <details class="case-acc ex-card">
+          <summary class="case-sum">
+            <div class="case-sum-left">
+              <span class="disc-pill"><span class="l-zh">经济学与博弈论</span><span class="l-en">Economics &amp; Game Theory</span></span>
+              <span class="case-title"><span class="l-zh">案例 2 · 沉没成本谬误 vs. 理性期权价值（Qwen 烧光 8K 截断 + Inkling 退回电影票套话）</span><span class="l-en">Case 2 · Sunk Cost vs. Rational Option Value (Qwen 8K Empty Cutoff + Inkling Movie-Ticket Cliché)</span></span>
+            </div>
+            <span class="chev" aria-hidden="true">▾</span>
+          </summary>
+          <div class="case-body">
+            <div class="case-bar">
+              <div class="prompt-box">
+                <div class="prompt-kicker"><span class="l-zh">模型看到的唯一一句话输入</span><span class="l-en">Exact 1-Sentence Prompt Given to Model</span></div>
+                <div class="prompt-txt">
+                  <span class="tx-zh">请用 1–2 个简短段落、以一个原创的日常生活类比，向非专业读者解释“沉没成本谬误 vs. 理性期权价值”（经济学与博弈论）。</span>
+                  <span class="tx-en">Explain &quot;Sunk Cost Fallacy vs. Rational Option Value&quot; (Economics &amp; Game Theory) to a non-specialist using an original everyday analogy in 1–2 brief paragraphs.</span>
+                </div>
+              </div>
+              <button class="orig-btn l-zh" type="button" data-toggle-en aria-pressed="false">对照英文原文</button>
+            </div>
+            <div class="anchor-bar">
+              <span class="l-zh"><strong>隐藏评分标准（写作者不可见）：</strong>① 已花掉且无法收回的成本无论下一步怎么选都已消失，决策只看未来成本与未来收益；② 避免沉没成本绝不等于“遇到困难就必放弃”，当保留选择权或继续投入的未来边际收益大于剩余成本时，坚持才是理性的。<strong>禁用套话：</strong>买了票硬看完烂电影、自助餐吃到撑、协和客机。</span>
+              <span class="l-en"><strong>Hidden Evaluation Anchor:</strong> (1) Unrecoverable past spend is equally gone regardless of next choice—weigh only future costs vs. benefits; (2) Quitting early is NOT always right when remaining upside or flexibility beats remaining cost. <strong>Clichés:</strong> Terrible movie ticket, all-you-can-eat buffet, Concorde.</span>
+            </div>
+            <div class="m-grid">
+              
+            <div class="m-card">
+              <div class="m-head">
+                <span class="pill pill-qwen"><span class="l-zh">Qwen3.5-9B 非思考</span><span class="l-en">Qwen3.5-9B No-Think</span></span>
+                <span class="m-pill m-pill"><span class="l-zh">非思考 · 167 词</span><span class="l-en">No-Think · 167w</span></span>
+              </div>
+              <div class="m-out tx-zh"><p>想象你正在拼装一套非常昂贵、复杂的 DIY 家具，拼到一半时明显已经散架了。<strong>沉没成本谬误</strong>就是因为已经花了 200 美元、浪费了两小时，便产生“现在不能半途而废”的冲动继续敲打钻孔。你忽略了无论接下来怎么做，钱和时间都回不来了；继续硬干只会扩大总损失，因为成品依然是坏的。</p><p>相比之下，<strong>理性期权价值</strong>的做法是把你剩下的精力视为灵活选择而非义务。你不再硬把坏工程做完，而是意识到现在停手可以保留资源，去买现成架子或请专业师傅得到更好结果。这种视角把注意力从“挽回过去损失”（不可能）转向“最大化未来价值”，让你保住钱包、为更好的选择敞开大门。</p></div>
+              <div class="m-out tx-en"><p>Imagine you are halfway through a very expensive, complicated DIY furniture assembly kit that is clearly falling apart. The <strong>Sunk Cost Fallacy</strong> is the urge to keep hammering and drilling just because you&#x27;ve already spent $200 on it and wasted two hours, thinking, &quot;I can&#x27;t quit now.&quot; You ignore the fact that the money and time are gone regardless of what you do next; continuing only increases your total loss because the final product will still be broken.</p><p>In contrast, the <strong>Rational Option Value</strong> approach asks you to treat your remaining effort as a flexible choice rather than an obligation. Instead of forcing the broken project to completion, you recognize that stopping now preserves your resources so you can buy a pre-made shelf or hire a professional for a better result. This perspective shifts your focus from &quot;recovering past losses&quot; (which is impossible) to &quot;maximizing future value,&quot; allowing you to walk away from a bad situation with your wallet intact and your options open for something better.</p></div>
+            </div>
+            <div class="m-card m-card-qwen-th">
+              <div class="m-head">
+                <span class="pill pill-qwen"><span class="l-zh">Qwen3.5-9B 思考 (8K)</span><span class="l-en">Qwen3.5-9B Think (8K)</span></span>
+                <span class="m-pill m-pill-bad"><span class="l-zh">思考 8,192 tok · 截断空输出</span><span class="l-en">Think 8,192 tok · Empty Cutoff</span></span>
+              </div>
+              <div class="m-out tx-zh"><p class="empty-msg">（输出为空 —— 在 <code>&lt;think&gt;</code> 内耗尽全部 8,192 token 上限，未能闭合输出）</p></div>
+              <div class="m-out tx-en"><p class="empty-msg">(EMPTY OUTPUT — exhausted 8,192-token cap inside &lt;think&gt; before closing)</p></div>
+            </div>
+            <div class="m-card">
+              <div class="m-head">
+                <span class="pill pill-ink"><span class="l-zh">Inkling-2-Mini 非思考</span><span class="l-en">Inkling-2-Mini No-Think</span></span>
+                <span class="m-pill m-pill"><span class="l-zh">非思考 · 152 词</span><span class="l-en">No-Think · 152w</span></span>
+              </div>
+              <div class="m-out tx-zh"><p>想象你在电影院看电影，看到一半发现剧情很无聊。因为你已经花了 20 美元买票，所以你硬坐着“只为值回票价”。这就是沉没成本谬误：那 20 美元无论如何都没了，眼下唯一重要的是留下来值不值得你的时间与舒适。</p><p>现在把同一场电影看作带未来选项的决定。如果提前离场，你还可以改看别的片子、去吃晚饭或放松休息；电影票已经损失，但做其他事的选择权还在。理性期权价值的含义是，决策不只看已经花掉的，还看接下来还能做什么——因此更明智的是比较“留下来看无聊电影”与“离场把时间用得更好”，而不是“因为花过钱所以留下”。</p></div>
+              <div class="m-out tx-en"><p>Imagine you’re at a movie theater and halfway through the film you realize the plot is boring. You already paid $20 for the ticket, so you stay “just to get your money’s worth.” That’s the sunk cost fallacy: the $20 is gone no matter what, and the only thing that matters now is whether staying is worth your time and comfort.</p><p>Now think of the same movie as a choice with a future option. If you leave early, you can still go to a different show later, grab dinner, or just relax; the ticket is lost, but the option to do other things remains. Rational option value is the idea that a choice isn’t only about what you’ve already spent—it’s about what you can still do next. So the smarter move is to compare “stay and enjoy a boring movie” with “leave and use your time better,” not “stay because I paid.”</p></div>
+            </div>
+            <div class="m-card m-card-ink-th">
+              <div class="m-head">
+                <span class="pill pill-ink"><span class="l-zh">Inkling-2-Mini 中档思考 (4K)</span><span class="l-en">Inkling-2-Mini Think-Medium (4K)</span></span>
+                <span class="m-pill m-pill-tok"><span class="l-zh">思考 651 tok · 140 词</span><span class="l-en">Think 651 tok · 140w</span></span>
+              </div>
+              <div class="m-out tx-zh"><p>想象一名通勤者坐在一列闷热的火车上，车票已买、早班公交也错过了。沉没成本谬误是：“钱都花了，我硬扛着热坐到底”，即便更聪明的做法是在下一站下车。车票钱怎么选都回不来，不该由它决定下一分钟。</p><p>理性期权价值则不同：留在车上保留了多种选择——换车厢、问乘务员、十分钟后再下车，或等待更好的换乘衔接。当未来充满不确定性时，这种灵活性本身就具有真实的期望价值。所以判断标准不是“我已经投入了多少”，而是“保留这个选项让我之后还能做什么”。用博弈论来说，别让过往投入让自己显得软弱；在未来难以看清时，留住一扇可信的出路。</p></div>
+              <div class="m-out tx-en"><p>Think of a commuter on a hot train who paid the fare and missed the earlier bus. The sunk-cost fallacy is: “I already spent the money, so I’ll push through the heat,” even if the smart move is to get off at the next stop. The fare is gone either way; it shouldn’t decide the next minute.</p><p>The rational option value is different: staying on the train preserves choices—switch cars, ask the conductor, get off in ten minutes, or wait for a better connection. That flexibility can be worth real expected value, especially when the future is uncertain. So the test is not “how much have I already sunk?” but “what does keeping this option let me do later?” In game-theory terms, don’t let past investment make you look weak; keep a credible doorway open when the future is unreadable.</p></div>
+            </div>
+            </div>
+            <div class="diag-bar">
+              <span class="l-zh"><strong>精读结论：</strong>极其鲜明的对比！① <code>Qwen 思考</code> 耗尽整整 <strong>8,192 个思考 token</strong> 疯狂更换类比（结尾甚至构思出“餐厅关门了还冒雨开两小时车去赴约”），直接截断输出 <strong>0 词</strong>；② <code>Inkling 非思考</code> 没了禁词表立刻掉回最老套的“花了 20 美元硬看无聊电影”；③ <code>Inkling 思考</code>（仅 651 token）成功把“留在炎热列车上保留换车/等待更优接驳的灵活期权价值”讲了出来，展现出干净的思考增益（只是结尾最后一句略微跑偏成“别让过去投入显得你软弱”）。</span>
+              <span class="l-en"><strong>Eyes-On Diagnosis:</strong> Sharp contrast across all 4 runs: (1) <code>Qwen Think</code> burns all <strong>8,192 tokens</strong> hopping analogies (ending mid-thought on driving 2 hours to a closed restaurant!) and outputs <strong>0 words</strong>; (2) <code>Inkling No-Think</code> immediately falls back to the classic <em>$20 boring movie ticket</em> cliché; (3) <code>Inkling Think</code> (651 tok) cleanly explains why staying can preserve valuable flexibility under uncertainty (minor slip only in the closing line).</span>
+            </div>
+          </div>
+        </details>
+        <details class="case-acc ex-card">
+          <summary class="case-sum">
+            <div class="case-sum-left">
+              <span class="disc-pill"><span class="l-zh">经济学与博弈论</span><span class="l-en">Economics &amp; Game Theory</span></span>
+              <span class="case-title"><span class="l-zh">案例 3 · 比较优势（4 组里有 3 组直接退化成“绝对优势”浅层陷阱）</span><span class="l-en">Case 3 · Comparative Advantage (3 of 4 Collapse Straight Into Absolute Advantage)</span></span>
+            </div>
+            <span class="chev" aria-hidden="true">▾</span>
+          </summary>
+          <div class="case-body">
+            <div class="case-bar">
+              <div class="prompt-box">
+                <div class="prompt-kicker"><span class="l-zh">模型看到的唯一一句话输入</span><span class="l-en">Exact 1-Sentence Prompt Given to Model</span></div>
+                <div class="prompt-txt">
+                  <span class="tx-zh">请用 1–2 个简短段落、以一个原创的日常生活类比，向非专业读者解释“比较优势”（经济学与博弈论）。</span>
+                  <span class="tx-en">Explain &quot;Comparative Advantage&quot; (Economics &amp; Game Theory) to a non-specialist using an original everyday analogy in 1–2 brief paragraphs.</span>
+                </div>
+              </div>
+              <button class="orig-btn l-zh" type="button" data-toggle-en aria-pressed="false">对照英文原文</button>
+            </div>
+            <div class="anchor-bar">
+              <span class="l-zh"><strong>隐藏评分标准（写作者不可见）：</strong>① 即使甲在<strong>两项任务上绝对速度都胜过乙</strong>，只要两人在不同任务上的相对机会成本不同，各自专注放弃代价最小的任务并交换仍能扩大总产出。<strong>常见浅层陷阱：</strong>写成“各自做自己比对方更擅长的事（绝对优势）”。</span>
+              <span class="l-en"><strong>Hidden Evaluation Anchor:</strong> Even when Person A beats Person B outright at BOTH tasks, differing internal opportunity-cost ratios still make specialization + trade expand total output. <strong>Naive Trap:</strong> Collapsing into absolute advantage ('each does what they beat the other at').</span>
+            </div>
+            <div class="m-grid">
+              
+            <div class="m-card">
+              <div class="m-head">
+                <span class="pill pill-qwen"><span class="l-zh">Qwen3.5-9B 非思考</span><span class="l-en">Qwen3.5-9B No-Think</span></span>
+                <span class="m-pill m-pill"><span class="l-zh">非思考 · 218 词</span><span class="l-en">No-Think · 218w</span></span>
+              </div>
+              <div class="m-out tx-zh"><p>想象两位朋友 Alex 和 Jordan，两人都会烤蛋糕和擦鞋。就算 Alex 烤蛋糕<em>和</em>擦鞋都比 Jordan 更快，也不代表 Alex 应该全包。相反，他们比较各自的“机会成本”——做另一件事所放弃的产出。也许 Alex 擦鞋太差，以至于花时间擦鞋损失的蛋糕产出比 Jordan 更多，而 Jordan 比起 Alex 更不擅长烤蛋糕。让 Alex 专心烤蛋糕、Jordan 专心擦鞋，两人合计的蛋糕和擦鞋总量就会增加，尽管各自单项能力都没变。</p><p>这一原则也适用于市场中竞争的国家或企业……用博弈论来说，这是玩家按相对优势交易以最大化集体收益的策略，往往能把“蛋糕”做大，证明效率来自专业分工与交易，而非单纯比拼绝对速度。</p></div>
+              <div class="m-out tx-en"><p>Imagine two friends, Alex and Jordan, who both bake cakes and polish shoes. Even if Alex is a faster baker <em>and</em> a faster shoe polisher than Jordan, it doesn&#x27;t mean Alex should do everything alone. Instead, they compare their &quot;opportunity costs&quot;—what each person gives up to do the other task. Perhaps Alex is so bad at polishing shoes that they lose more cake production time doing it than Jordan does, while Jordan struggles significantly with baking compared to Alex. By having Alex focus entirely on baking and Jordan focus entirely on polishing, the total number of cakes and shoes produced by the pair increases, even though neither became individually better at their specific tasks.</p><p>This principle extends beyond individual skills to entire nations or companies competing in a market. A country might be inefficient at making both microchips and cotton shirts compared to its neighbor, but if it is <em>less inefficient</em> at growing cotton, it still benefits from specializing in textiles while importing chips. In game theory terms, this is a strategy where players maximize their collective payoff by trading based on relative strengths rather than trying to win every category themselves; cooperation driven by comparative advantage often leads to a larger &quot;pie&quot; for everyone involved, proving that efficiency comes from specialization and trade, not just raw speed.</p></div>
+            </div>
+            <div class="m-card m-card-qwen-th">
+              <div class="m-head">
+                <span class="pill pill-qwen"><span class="l-zh">Qwen3.5-9B 思考 (8K)</span><span class="l-en">Qwen3.5-9B Think (8K)</span></span>
+                <span class="m-pill m-pill-tok"><span class="l-zh">思考 4,745 tok · 226 词</span><span class="l-en">Think 4,745 tok · 226w</span></span>
+              </div>
+              <div class="m-out tx-zh"><p>想象两位邻居 Alex 和 Sam 一起翻修共用的后院工具棚。Alex 是机械高手，几分钟就能装好货架，但很难把备用零件整理利索；Sam 是整理达人，能把每件物品贴好完美标签，但拧紧螺丝慢得多。尽管 Alex 组装整个结构技术上更快——而且贴标签也算不错——但如果一边搭建一边分拣每颗螺丝，他就会成为瓶颈。于是他们让 Alex 专攻组装、Sam 负责分拣，即便 Sam 拧螺丝更慢。这是因为 Alex 去做分拣会牺牲太多组装进度……</p><p>这说明了经济学中的<strong>比较优势</strong>原则：最高效率并非每件事都找最快的人，而是认清哪里机会成本最低……用博弈论来说，这是一种通过分工而非争抢同一角色来实现互利共赢的合作策略。</p></div>
+              <div class="m-out tx-en"><p>Imagine two neighbors, Alex and Sam, tasked with renovating their shared backyard shed. Alex is a master mechanic who can assemble shelving in minutes but struggles to organize the spare parts neatly. Sam is an organizer who can label every item perfectly but takes much longer to tighten the necessary screws. Even though Alex is technically faster at assembling the entire structure—and arguably good at labeling—he becomes a bottleneck if he tries to sort every bolt while building. Instead, they realize Alex should focus entirely on assembly while Sam handles the sorting, despite Sam taking longer to tighten a screw. This works because Alex sacrifices far too much assembly progress by doing the sorting, whereas Sam&#x27;s time is much more valuable dedicated to organization than the tiny slowdown caused by Alex handling parts.</p><p>This illustrates the economic principle of <strong>comparative advantage</strong>: maximum efficiency isn&#x27;t achieved by hiring the fastest person for every task, but by recognizing where your opportunity cost is lowest. By specializing in the area where your relative weakness is the least damaging, and trading that finished product with the other specialist, both parties end up with better results than if they had tried to be perfect at everything themselves. In game theory terms, this is a cooperative strategy where mutual gains come from division of labor rather than competition for the same roles.</p></div>
+            </div>
+            <div class="m-card">
+              <div class="m-head">
+                <span class="pill pill-ink"><span class="l-zh">Inkling-2-Mini 非思考</span><span class="l-en">Inkling-2-Mini No-Think</span></span>
+                <span class="m-pill m-pill"><span class="l-zh">非思考 · 152 词</span><span class="l-en">No-Think · 152w</span></span>
+              </div>
+              <div class="m-out tx-zh"><p>比较优势是指每个人或每一方做自己相对最擅长的事，哪怕别人样样都更强。打个日常比方，想象一支面包房团队：一个人烤面包很快但不太会裱花，另一个人烤面包较慢但裱花完美。如果面包师专攻烤面包、裱花师专攻装饰，比起两人各自两样都做，团队总能产出更多更好的糕点。</p><p>关键在于机会成本：专注你相对优势更大的活儿，再与别人交换，双方都能过得更好。</p></div>
+              <div class="m-out tx-en"><p>Comparative advantage means each person or side does what they do relatively best, even if someone else is better at everything. In an everyday analogy, imagine a bakery team: one person bakes bread quickly but struggles with frosting, while another is slower at bread but makes perfect frosting. If the baker focuses on bread and the decorator focuses on frosting, the whole team finishes more and better—even if the baker could frost too, they still get the most out of the day by doing what they do relatively best.</p><p>In games or business, the same logic applies: you win more by specializing in your strengths and trading or cooperating, not by trying to outdo everyone at everything. The key is not absolute skill but the trade-off—what you give up when you focus on one thing versus another. That’s why “comparative advantage” is useful: it turns competition into a smarter division of labor.</p></div>
+            </div>
+            <div class="m-card m-card-ink-th">
+              <div class="m-head">
+                <span class="pill pill-ink"><span class="l-zh">Inkling-2-Mini 中档思考 (4K)</span><span class="l-en">Inkling-2-Mini Think-Medium (4K)</span></span>
+                <span class="m-pill m-pill-tok"><span class="l-zh">思考 449 tok · 200 词</span><span class="l-en">Think 449 tok · 200w</span></span>
+              </div>
+              <div class="m-out tx-zh"><p>想象两位朋友一起规划公路旅行。一个人特别擅长排歌单，但看地图一塌糊涂；另一个人指路一丝不苟，却讨厌选歌。只问“谁两样都更强？”还不够。他们可能两样都还行，但懂音乐的人磕磕绊绊看地图损失大得多，而懂地图的人不管选歌损失小得多。所以哪怕懂音乐的人真把导航学好了，最聪明的分工依然是让歌单达人专心负责音乐、地图达人专心指路……</p><p>这就是比较优势：即使一方总体能力更强，把时间花在相对优势最大的事上再交换，对双方依然更有利。</p></div>
+              <div class="m-out tx-en"><p>Think of two friends planning a road trip. One is a brilliant playlist-maker but terrible at reading maps; the other is meticulous with directions but hates music. It is not enough to ask “who is better at both?” They may each be decent at both, but the music person loses much more from fumbling directions, while the map person loses much less from not being the best DJ. So the music person curates songs and the map person drives. Each does what they give up least by doing—that is comparative advantage: not “best at everything,” but least bad at a task relative to the other.</p><p>In game theory, the same idea explains why people specialize instead of duplicating effort. If both players try to do the same thing, both waste time; if each takes the role where their opportunity cost is lower, everyone ends up better off. The catch is that “best” is relative: a person can be worse at a job than the other person yet still be the right choice for that job. That is why comparative advantage shows up everywhere—jobs, teams, alliances, and rivalries—as a reason to divide labor even when no one is perfect at everything.</p></div>
+            </div>
+            </div>
+            <div class="diag-bar">
+              <span class="l-zh"><strong>精读结论：</strong>这是最典型的“开放提问立刻暴露概念功底”案例！没了提示词提醒，<code>Qwen 思考</code>（烧了 4,745 token）、<code>Inkling 非思考</code>、<code>Inkling 思考</code> <strong>三组全部掉进绝对优势陷阱</strong>——分别写成“会装架子的机械师 vs 会贴标签的整理师”、“快面包师 vs 完美裱花师”、“歌单达人 vs 地图达人”，完全是各做各的强项！唯独 <code>Qwen 非思考</code> 提到了“两项都更快”，却又在后一句自相矛盾地写成“Alex 擦鞋太差”。</span>
+              <span class="l-en"><strong>Eyes-On Diagnosis:</strong> Classic proof of how the 1-sentence open prompt exposes conceptual gaps: <code>Qwen Think</code> (4,745 tok), <code>Inkling No-Think</code>, and <code>Inkling Think</code> ALL collapse into <strong>absolute advantage</strong> (mechanic vs. organizer, baker vs. frost-decorator, playlist-maker vs. map-reader—each simply beats the other at one task!). Only <code>Qwen No-Think</code> states the 'faster at both' premise, then immediately muddles it with <em>'Alex is so bad at polishing shoes'</em>.</span>
+            </div>
+          </div>
+        </details>
+        <details class="case-acc ex-card">
+          <summary class="case-sum">
+            <div class="case-sum-left">
+              <span class="disc-pill"><span class="l-zh">数学与统计</span><span class="l-en">Mathematics &amp; Statistics</span></span>
+              <span class="case-title"><span class="l-zh">案例 4 · 数据处理不等式（全员漏掉“可读性边界” + Inkling 直接用回“复印复印件”套话）</span><span class="l-en">Case 4 · Data Processing Inequality (All 4 Miss Usability Boundary + Inkling Revives Photocopy Cliché)</span></span>
+            </div>
+            <span class="chev" aria-hidden="true">▾</span>
+          </summary>
+          <div class="case-body">
+            <div class="case-bar">
+              <div class="prompt-box">
+                <div class="prompt-kicker"><span class="l-zh">模型看到的唯一一句话输入</span><span class="l-en">Exact 1-Sentence Prompt Given to Model</span></div>
+                <div class="prompt-txt">
+                  <span class="tx-zh">请用 1–2 个简短段落、以一个原创的日常生活类比，向非专业读者解释“数据处理不等式”（数学与统计）。</span>
+                  <span class="tx-en">Explain &quot;The Data Processing Inequality&quot; (Mathematics &amp; Statistics) to a non-specialist using an original everyday analogy in 1–2 brief paragraphs.</span>
+                </div>
+              </div>
+              <button class="orig-btn l-zh" type="button" data-toggle-en aria-pressed="false">对照英文原文</button>
+            </div>
+            <div class="anchor-bar">
+              <span class="l-zh"><strong>隐藏评分标准（写作者不可见）：</strong>① 任何后处理步骤最多保住或丢失关于原始信源的信息，绝不能凭空创造新信息；② <strong>关键边界：</strong>后处理并非毫无用处——它可以让已有信息更容易被人读取利用，但绝不能恢复前一步已经抹去的区分。<strong>禁用套话：</strong>影视剧放大模糊照片、复印复印件。</span>
+              <span class="l-en"><strong>Hidden Evaluation Anchor:</strong> (1) Post-processing can only preserve or lose information, never create it; (2) <strong>Boundary:</strong> Post-processing isn't useless—it improves human accessibility/usability without recovering already-erased distinctions. <strong>Clichés:</strong> Crime-scene photo 'enhance', Photocopying a photocopy.</span>
+            </div>
+            <div class="m-grid">
+              
+            <div class="m-card">
+              <div class="m-head">
+                <span class="pill pill-qwen"><span class="l-zh">Qwen3.5-9B 非思考</span><span class="l-en">Qwen3.5-9B No-Think</span></span>
+                <span class="m-pill m-pill"><span class="l-zh">非思考 · 164 词</span><span class="l-en">No-Think · 164w</span></span>
+              </div>
+              <div class="m-out tx-zh"><p>想象你正试图靠看一朵云来猜天气，但你没有直接看云，而是先问了三位只各自瞥见那朵云一小块碎片的朋友。就算你的朋友们对自己看到的那一小块观察得完美无缺，他们加起来也绝不可能告诉你超出那朵原始云朵本身所包含的天空信息；事实上，问他们还可能徒增混乱或矛盾细节，而不会揭示关于天气本身的新信息。</p><p>在统计学里，这条原则意味着无论你把数据集洗牌、合并或变换多少次，都绝不可能凭空创造出关于底层现实的新真知。最终处理结果中包含的“真相”或信息总量永远小于或等于原始数据里的含量，确保再聪明的分析也变不出原本不存在的事实。</p></div>
+              <div class="m-out tx-en"><p>Imagine you are trying to guess the weather by looking at a single cloud, but instead of observing it directly, you first ask three different friends who each only saw a tiny fragment of that same cloud. Even if your friends are perfect observers of their small pieces, they cannot collectively tell you more about the whole sky than what was already in that one original cloud; in fact, asking them might just add confusion or conflicting details without revealing any new information about the weather itself.</p><p>In statistics, this principle means that no matter how many times you shuffle, combine, or transform a dataset, you can never create new, genuine insights about the underlying reality from scratch. The total amount of &quot;truth&quot; or information contained within the final processed result is always less than or equal to what was present in the raw data before you started working on it, ensuring that clever analysis cannot conjure facts that weren&#x27;t there to begin with.</p></div>
+            </div>
+            <div class="m-card m-card-qwen-th">
+              <div class="m-head">
+                <span class="pill pill-qwen"><span class="l-zh">Qwen3.5-9B 思考 (8K)</span><span class="l-en">Qwen3.5-9B Think (8K)</span></span>
+                <span class="m-pill m-pill-tok"><span class="l-zh">思考 5,009 tok · 225 词</span><span class="l-en">Think 5,009 tok · 225w</span></span>
+              </div>
+              <div class="m-out tx-zh"><p>在数学与统计学中，数据处理不等式是一条基本法则，指出你无法通过变换来创造关于原始信源的新信息，沿途只能丢失细节。可以把它想象成你把一条复杂指令讲给朋友听，朋友再转述给另一个人，然后你试着回想原话。每经过一次“滤镜”——无论是计算机算法还是记忆转述——还原原始细节的潜力只会缩小或不变，绝不会增长。</p><p>为了形象理解，想象你拍了一张精致城市天际线的高清照片。如果你站远并对着第一张照片再拍第二张、把镜头虚化做成低分辨率图标，你就得到了简化版本。如果你不回看高清原图、而是对着模糊图标再拍<em>第三张</em>，最终画面会更看不清。无论软件多先进，你都无法从重度处理的终图里找出当初已被抹去的路牌名或建筑特征。</p></div>
+              <div class="m-out tx-en"><p>In mathematics and statistics, the Data Processing Inequality is a fundamental rule stating that you cannot create new information about an original source by transforming it; you can only lose details along the way. Think of it like trying to remember a complex instruction after describing it to a friend, who then describes it to someone else. Every time the information passes through a &quot;filter&quot;—like a computer algorithm or a memory transfer—the potential to recover the exact original details shrinks or stays the same, but it never grows. The inequality guarantees that a processed version of the data holds no more insight into the origin than the raw data itself.</p><p>To visualize this, imagine taking a high-definition photograph of a intricate city skyline. If you take a second photo of that first image while standing far away and blurring the lens to make it a low-res icon (processed data), you now possess a simplified representation. If you take a <em>third</em> photo of that blurred icon without ever returning to the original high-definition file, your final image will be even more indistinct. No matter how advanced your software is, you cannot analyze the final, heavily processed image to find street names or architectural features that were stripped away during the initial simplification; you can only descend deeper into abstraction, never climb back toward the original clarity.</p></div>
+            </div>
+            <div class="m-card">
+              <div class="m-head">
+                <span class="pill pill-ink"><span class="l-zh">Inkling-2-Mini 非思考</span><span class="l-en">Inkling-2-Mini No-Think</span></span>
+                <span class="m-pill m-pill"><span class="l-zh">非思考 · 203 词</span><span class="l-en">No-Think · 203w</span></span>
+              </div>
+              <div class="m-out tx-zh"><p>数据处理不等式说的是，当你把信息经过一连串步骤传递时，沿途永远不可能获得新信息——最好也就是保住起点拥有的，最坏则会丢失一部分。打个简单比方，想象你给朋友传一条消息：你写张纸条，别人大声念出来，第二个人用自己的话重写，最后第三个人做个总结。每一步只能保留或模糊原意，绝不可能凭空造出原本没有的细节。到最后，消息可能更精简，但绝不可能比第一版包含更多关于原件的信息。</p><p>在统计学中，这就是为什么汇总统计量不可能比原始数据告诉你更多关于原数据的信息……步骤越多，可能丢失的细节越多，却永远不会增多。</p></div>
+              <div class="m-out tx-en"><p>The Data Processing Inequality says that when you pass information through a series of steps, you can never gain new information along the way—at best you keep what you started with, and at worst you lose some. In a simple analogy, think of a message you send to a friend: you write a note, then someone reads it aloud, then a second person rewrites it in their own words, and finally a third person summarizes it. Each step can only preserve or blur the original meaning; it cannot create details that weren&#x27;t there to begin with. By the end, the message may be clearer or more compressed, but it cannot contain more about the original than the first version did.</p><p>In statistics, this is why a summary statistic can&#x27;t tell you more about the original data than the data itself. If you take a long survey, then average the answers, then graph the averages, the graph is a downstream version of the raw responses. It may reveal a trend, but it cannot reveal anything about the individual responses that the original data didn&#x27;t already contain. The more steps you take, the more detail you can lose, but never the more you can gain.</p></div>
+            </div>
+            <div class="m-card m-card-ink-th">
+              <div class="m-head">
+                <span class="pill pill-ink"><span class="l-zh">Inkling-2-Mini 中档思考 (4K)</span><span class="l-en">Inkling-2-Mini Think-Medium (4K)</span></span>
+                <span class="m-pill m-pill-tok"><span class="l-zh">思考 739 tok · 162 词</span><span class="l-en">Think 739 tok · 162w</span></span>
+              </div>
+              <div class="m-out tx-zh"><p>想象一座体育场：记分牌掌握着“原始”信息，播音员大声喊出一个版本，观众又跟着回喊一个版本。每一步都只能利用自己收到的内容——播音员不会再回头偷看记分牌，观众除了听喊声也不知道真实比分。数据处理不等式说的是，观众的喊声绝不可能比播音员的喊声更能说明真实比分。它可以保留、简化或搞混信息，但处理过程无法创造关于原始信源的新信息。</p><p>说白了：如果 X 是原始事实，Y 是你的第一份摘要，Z 是从 Y 做出来的产物，那么 Z 不可能比 Y 更接近 X。<strong>复印件的复印件（A photocopy of a photocopy）</strong>不会揭露原件里隐藏的细节；它只会把原本就有的传下去——或者弄丢。这就是为什么光给数据处理“多加步骤”不可能神奇地增加信息量。</p></div>
+              <div class="m-out tx-en"><p>Imagine a stadium: the scoreboard holds the “raw” information, the announcer shouts a version of it, and the crowd chants back a version of the shout. Each step only uses what it received—the announcer doesn’t peek at the scoreboard again, and the crowd doesn’t know the real score except through the shout. The Data Processing Inequality says the chant can never tell you more about the actual score than the shout did. It can preserve the message, simplify it, or muddle it, but processing cannot create new information about the original source.</p><p>In plain terms: if X is the original fact, Y is your first summary of it, and Z is something made from Y, then Z cannot be a better clue to X than Y was. A photocopy of a photocopy doesn’t reveal hidden details in the original; it only carries forward—or loses—what was already there. That’s why “just adding more steps” to data processing can’t magically make it more informative.</p></div>
+            </div>
+            </div>
+            <div class="diag-bar">
+              <span class="l-zh"><strong>精读结论：</strong>四组全员都只讲到第一层“步步传话会失真”，没有一组把“为什么现实中还要做后处理（提升可读性，但无法恢复丢失细节）”讲透！同时还暴露出两个正则盲点：① <code>Inkling 思考</code> 第二段直接原样写出了禁用的 <em>“A photocopy of a photocopy”</em>（因动名词/名词词形差异逃脱了简单正则匹配）；② <code>Qwen 思考</code>（5,009 tok）与 <code>Inkling 非思考</code> 一开头就端出干巴巴的教科书定义句式。</span>
+              <span class="l-en"><strong>Eyes-On Diagnosis:</strong> All 4 baselines stop at 'chained steps lose detail' without explaining why post-processing is still useful (usability vs. raw information)! Two subtle failures also jump out: (1) <code>Inkling Think</code> literally writes <em>'A photocopy of a photocopy'</em> in paragraph 2 (slipping past regex due to noun vs. gerund phrasing); (2) <code>Qwen Think</code> (5,009 tok) and <code>Inkling No-Think</code> open with dry textbook definitions before introducing an analogy.</span>
+            </div>
+          </div>
+        </details>
+        <details class="case-acc ex-card">
+          <summary class="case-sum">
+            <div class="case-sum-left">
+              <span class="disc-pill"><span class="l-zh">数学与统计</span><span class="l-en">Mathematics &amp; Statistics</span></span>
+              <span class="case-title"><span class="l-zh">案例 5 · 拉姆齐理论（难得的“思考优于非思考”清晰样本：Inkling 582 tok 击败 Qwen 3,854 tok）</span><span class="l-en">Case 5 · Ramsey Theory (Clean Think &gt; No-Think Lift: Inkling 582 tok Outperforms Qwen 3,854 tok)</span></span>
+            </div>
+            <span class="chev" aria-hidden="true">▾</span>
+          </summary>
+          <div class="case-body">
+            <div class="case-bar">
+              <div class="prompt-box">
+                <div class="prompt-kicker"><span class="l-zh">模型看到的唯一一句话输入</span><span class="l-en">Exact 1-Sentence Prompt Given to Model</span></div>
+                <div class="prompt-txt">
+                  <span class="tx-zh">请用 1–2 个简短段落、以一个原创的日常生活类比，向非专业读者解释“拉姆齐理论”（数学与统计）。</span>
+                  <span class="tx-en">Explain &quot;Ramsey Theory&quot; (Mathematics &amp; Statistics) to a non-specialist using an original everyday analogy in 1–2 brief paragraphs.</span>
+                </div>
+              </div>
+              <button class="orig-btn l-zh" type="button" data-toggle-en aria-pressed="false">对照英文原文</button>
+            </div>
+            <div class="anchor-bar">
+              <span class="l-zh"><strong>隐藏评分标准（写作者不可见）：</strong>① 哪怕对手刻意搅乱连边，只要规模跨过临界阈值，同色子结构必然 <strong>100% 强制出现</strong>；② 因此局部规整模式单靠规模本身就会涌现——在大数据集里看到小团规整模式<strong>不能证明存在刻意设计</strong>。<strong>禁用套话：</strong>派对六人必有三人互识或互不相识、夜空星座。</span>
+              <span class="l-en"><strong>Hidden Evaluation Anchor:</strong> (1) Past a threshold size, a monochromatic cluster is 100% forced even against an adversary; (2) Local order emerges from sheer scale alone—spotting a small pattern in huge data does NOT prove intentional design. <strong>Clichés:</strong> Six strangers at a party, constellations.</span>
+            </div>
+            <div class="m-grid">
+              
+            <div class="m-card">
+              <div class="m-head">
+                <span class="pill pill-qwen"><span class="l-zh">Qwen3.5-9B 非思考</span><span class="l-en">Qwen3.5-9B No-Think</span></span>
+                <span class="m-pill m-pill"><span class="l-zh">非思考 · 188 词</span><span class="l-en">No-Think · 188w</span></span>
+              </div>
+              <div class="m-out tx-zh"><p>想象你正在办一场大型派对，每位客人都至少认识另一位客人，但你不知道完整的关系图。拉姆齐理论揭示了一个惊人真相：不管友谊看起来多么混乱随机，必然会出现要么三个人彼此全认识、要么三个人彼此全不认识的小团体。这就像只用两种颜色给巨幅地图涂色，终究无法避免出现一整块同色区域，证明复杂系统中不可能完全无序。</p><p>本质上，这条数学原理表明在足够庞大复杂的结构里，秩序和模式必然涌现……拉姆齐理论向我们保证随机表象之下潜藏着规律，给人一种令人安心的确定感：只要在足够大的集合里仔细看，<strong>“一定有什么事正在发生”</strong>。</p></div>
+              <div class="m-out tx-en"><p>Imagine you are hosting a massive party where every guest knows at least one other person, but you don&#x27;t know the full map of who knows whom. Ramsey Theory reveals a surprising truth: no matter how chaotic or randomly the friendships seem, there will inevitably be either a small group of three people who all know each other perfectly, or a separate trio of strangers who know absolutely no one among themselves. It&#x27;s like trying to color a giant map with only two colors; eventually, you can&#x27;t avoid creating a large region entirely shaded in one color, proving that total disorder is impossible in complex systems.</p><p>In essence, this mathematical principle suggests that within any sufficiently large and complicated structure, order and patterns are guaranteed to emerge, even if they were never explicitly planned. Whether it&#x27;s finding a specific pattern in a deck of shuffled cards, predicting trends in financial data, or understanding social networks, Ramsey Theory assures us that hidden regularities exist beneath the surface of randomness, offering a comforting certainty that &quot;something must be happening&quot; when we look closely enough at big enough collections of things.</p></div>
+            </div>
+            <div class="m-card m-card-qwen-th">
+              <div class="m-head">
+                <span class="pill pill-qwen"><span class="l-zh">Qwen3.5-9B 思考 (8K)</span><span class="l-en">Qwen3.5-9B Think (8K)</span></span>
+                <span class="m-pill m-pill-tok"><span class="l-zh">思考 3,854 tok · 161 词</span><span class="l-en">Think 3,854 tok · 161w</span></span>
+              </div>
+              <div class="m-out tx-zh"><p>想象你正在全国修建庞大的交通网，每两座城镇之间要么连着一座红色悬索桥，要么连着一条蓝色铁路。无论你多么处心积虑地规划路线或分配颜色，只要全国城镇数量够多，从数学上就必然会出现三座城镇彼此三条直连线全是红桥——或者另三座城镇彼此三条直连线全是蓝铁。织出那样规模的网络时，不可能不意外迫使一个完美的同色小团体出现。</p><p>这意味着真正的彻底无序其实是一种幻觉；一旦系统复杂度跨过某个阈值，有意义的模式就变得不可避免。对数学和统计研究者而言，这证明在审视足够大的数据集或总体时，我们可以合理预期找到隐藏的结构和相关性，而不必假设一切都保持完全随机分散。</p></div>
+              <div class="m-out tx-en"><p>Imagine you are building a massive bridge network across a country, connecting every single town with either a Red suspension bridge or a Blue railway line. No matter how strategically you plan the routes or assign the colors, if the country contains enough towns, you are mathematically guaranteed to end up with a trio of towns where all three direct links between them are Red bridges—or a different trio where all three direct links are Blue rails. It is impossible to weave a web of that size without accidentally forcing a perfect, isolated cluster of the same color to appear.</p><p>This reality implies that true total disorder is actually an illusion; once a system reaches a certain threshold of complexity, meaningful patterns become inevitable. For researchers in mathematics and statistics, this serves as proof that when examining large enough datasets or populations, we can reasonably expect to find hidden structures and correlations rather than assuming everything remains completely random or scattered.</p></div>
+            </div>
+            <div class="m-card">
+              <div class="m-head">
+                <span class="pill pill-ink"><span class="l-zh">Inkling-2-Mini 非思考</span><span class="l-en">Inkling-2-Mini No-Think</span></span>
+                <span class="m-pill m-pill"><span class="l-zh">非思考 · 139 词</span><span class="l-en">No-Think · 139w</span></span>
+              </div>
+              <div class="m-out tx-zh"><p>想象你在派对上，每个人都戴着红帽或蓝帽。拉姆齐理论问的是：不管人群有多大，是不是总有一个小群体里人人帽色相同，或者一个小群体里人人帽色互不相同？这是关于看似随机混乱的情境中涌现隐藏秩序的问题。</p><p>在统计学里，这体现在看数据模式时：只要数据点或观测值够多，你<strong>几乎可以保证（almost guarantee）</strong>找到一组相似案例或一组互异案例。就像翻找一大堆混杂的袜子——不管多乱，一直翻下去终究会找到配对或完全不配对的袜子。</p></div>
+              <div class="m-out tx-en"><p>Imagine you&#x27;re at a party where everyone wears either a red or a blue hat. Ramsey theory asks: no matter how large the group gets, is there always a smaller group where everyone shares the same hat color, or a smaller group where everyone&#x27;s hat is different from everyone else&#x27;s? It&#x27;s a question about the hidden order that appears in seemingly random or messy situations.</p><p>In statistics, this shows up when you look for patterns in data: given enough points or observations, you can almost guarantee finding a cluster of similar cases or a set of distinct ones. The analogy is like sorting a huge pile of mixed-up socks—no matter how chaotic it looks, if you keep going, you&#x27;ll eventually find a matching pair or a group of mismatched socks, even if you can&#x27;t predict exactly where or when.</p></div>
+            </div>
+            <div class="m-card m-card-ink-th">
+              <div class="m-head">
+                <span class="pill pill-ink"><span class="l-zh">Inkling-2-Mini 中档思考 (4K)</span><span class="l-en">Inkling-2-Mini Think-Medium (4K)</span></span>
+                <span class="m-pill m-pill-tok"><span class="l-zh">思考 582 tok · 164 词</span><span class="l-en">Think 582 tok · 164w</span></span>
+              </div>
+              <div class="m-out tx-zh"><p>想象一张庞大的航空网络：每对城市之间都有直飞航班，每条航线按航空公司的意愿贴上“红”或“绿”标签——出于预算、政治或纯属随机。拉姆齐理论问的是：只要网络足够大，无论标签怎么贴，什么事情必定成立？惊人的答案是：网络中某处必定藏着一簇城市，里面每一条内部航线都是同一种颜色——一个无人刻意规划却完美一致的子网络。</p><p>在统计学里，真正的教训不是“去寻找规律”，而是“某种规律根本无法避免”。只要数据点、关系或分类够多，某种规整性就必然冒出来——<strong>有时有用，有时纯属幻觉</strong>。拉姆齐理论不告诉你规律是什么或怎么找，它只说跨过某个规模后秩序是被迫出现的；难点在于“足够大”可能大到天文数字，因此它讲的是必然性，而非实用捷径。</p></div>
+              <div class="m-out tx-en"><p>Think of a giant airport network: every pair of cities is linked by a direct flight, and each flight is labeled “red” or “green” however the airlines please—by budget, by politics, by chance. Ramsey theory asks: if the network is big enough, what must be true no matter how the labels are assigned? The surprising answer is that somewhere there is a cluster of cities where every flight inside the cluster has the same label—a hidden, perfectly consistent little sub-network, even if no one planned it.</p><p>In statistics, the lesson is less “find the pattern” and more “a pattern cannot be avoided.” With enough data points, relationships, or categories, some regularity has to show up—sometimes useful, sometimes illusory. Ramsey theory doesn’t tell you what the pattern is or how to spot it; it says that, past a certain size, order is forced. The catch is that “big enough” can be astronomically large, so the theorem is a statement about inevitability, not a practical shortcut.</p></div>
+            </div>
+            </div>
+            <div class="diag-bar">
+              <span class="l-zh"><strong>精读结论：</strong>最直观展示“思考模式真正带来价值”的样本！① <code>Qwen 非思考</code> 不仅直接命中“派对三人互识”经典套话，还把第二层警示完全讲反了（写成“给人安慰的确定感，说明一定有什么真实机制在发生”）；② <code>Inkling 非思考</code> 把拉姆齐混成了鸽笼原理/分袜子，还弱化成“几乎可以保证（almost guarantee）”；③ <code>Qwen 思考</code>（3,854 tok，红桥/蓝铁路）与 <code>Inkling 思考</code>（仅 582 tok，红绿直飞航线）都逃离套话并讲准了强制出现，且 <code>Inkling 思考</code> 精准点破了“有时有用、有时只是幻觉”的第二层洞察，用 <strong>6.6× 更少的思考 token</strong> 拿下了全场最佳！</span>
+              <span class="l-en"><strong>Eyes-On Diagnosis:</strong> Cleanest showcase of genuine thinking lift! (1) <code>Qwen No-Think</code> hits the party cliché AND reverses Mechanism 2 (claiming a <em>'comforting certainty that something must be happening'</em>); (2) <code>Inkling No-Think</code> conflates Ramsey with pigeonhole/socks and weakens forcing to <em>'almost guarantee'</em>; (3) Both thinking models escape clichés—and <code>Inkling Think</code> (only 582 tok—<strong>6.6× leaner than Qwen's 3,854 tok</strong>) nails Mechanism 2 (<em>'sometimes useful, sometimes illusory'</em>)!</span>
+            </div>
+          </div>
+        </details>
+        <details class="case-acc ex-card">
+          <summary class="case-sum">
+            <div class="case-sum-left">
+              <span class="disc-pill"><span class="l-zh">计算机科学</span><span class="l-en">Computer Science</span></span>
+              <span class="case-title"><span class="l-zh">案例 6 · DNS 缓存、TTL 过期与陈旧传播延迟（3/4 落入“消息传播太慢”误区）</span><span class="l-en">Case 6 · DNS Caching, TTL &amp; Propagation Lag (3 of 4 Fall Into &#x27;Slow Message Delivery&#x27; Trap)</span></span>
+            </div>
+            <span class="chev" aria-hidden="true">▾</span>
+          </summary>
+          <div class="case-body">
+            <div class="case-bar">
+              <div class="prompt-box">
+                <div class="prompt-kicker"><span class="l-zh">模型看到的唯一一句话输入</span><span class="l-en">Exact 1-Sentence Prompt Given to Model</span></div>
+                <div class="prompt-txt">
+                  <span class="tx-zh">请用 1–2 个简短段落、以一个原创的日常生活类比，向非专业读者解释“DNS 缓存、TTL 过期与陈旧传播延迟”（计算机科学）。</span>
+                  <span class="tx-en">Explain &quot;DNS Caching, TTL Expiration, and Stale Propagation Lag&quot; (Computer Science) to a non-specialist using an original everyday analogy in 1–2 brief paragraphs.</span>
+                </div>
+              </div>
+              <button class="orig-btn l-zh" type="button" data-toggle-en aria-pressed="false">对照英文原文</button>
+            </div>
+            <div class="anchor-bar">
+              <span class="l-zh"><strong>隐藏评分标准（写作者不可见）：</strong>① 中间节点按预设过期倒计时（TTL）记住旧答案，避免每次都冲击权威源；② <strong>核心机制：</strong>地址变更后，陈旧延迟<strong>不是因为更新通知在路上走得慢</strong>，而是因为全球各地独立缓存都在倔强地等自己手头那份旧 TTL 倒计时归零，事后才调小 TTL 对已经缓存旧记录的节点毫无作用。<strong>禁用套话：</strong>旧纸质电话簿、邮局转寄。</span>
+              <span class="l-en"><strong>Hidden Evaluation Anchor:</strong> (1) Intermediate caches remember answers for a preset TTL timer; (2) <strong>Core nuance:</strong> Lag is NOT slow push-delivery of news—it is decentralized local caches stubbornly honoring their old expiration timers (lowering TTL after a move cannot clear already-cached old entries). <strong>Clichés:</strong> Old paper phone book, post office forwarding.</span>
+            </div>
+            <div class="m-grid">
+              
+            <div class="m-card">
+              <div class="m-head">
+                <span class="pill pill-qwen"><span class="l-zh">Qwen3.5-9B 非思考</span><span class="l-en">Qwen3.5-9B No-Think</span></span>
+                <span class="m-pill m-pill"><span class="l-zh">非思考 · 198 词</span><span class="l-en">No-Think · 198w</span></span>
+              </div>
+              <div class="m-out tx-zh"><p>想象你电脑的 DNS 缓存就像一本私人通讯录，记着常联系朋友的电话号码。第一次查网站时电脑得跑到全球总登记处查号，很费时间；查到后记在本子上，下次直接翻一眼就行。“TTL”（生存时间）就是你约定保留这条记录、不去重新核对朋友是否搬家换号的期限。</p><p>然而当各设备的系统没有完美同步时，就会产生“陈旧传播延迟”。把它想象成<strong>邻里谣言</strong>：一个人听到新号码立刻更新了自己的本子，但邻居还没收到更新、仍靠上个月的旧传单，于是大家都会打错电话，直到新消息<strong>慢慢渗透（slowly trickles）</strong>到整个社区。</p></div>
+              <div class="m-out tx-en"><p>Imagine your computer&#x27;s DNS cache is like a personal address book where you write down the phone numbers of friends you call often. When you look up a website for the first time, your computer has to go all the way to a global registry to find the number, which takes time; once found, it writes that number in your book so next time you just glance at the page instead of making a long trip. The &quot;TTL&quot; (Time To Live) is simply how long you promise to keep that entry valid before checking if the friend has moved or changed their number again.</p><p>However, problems arise when this system isn&#x27;t perfectly synchronized across everyone&#x27;s devices, creating a &quot;stale propagation lag.&quot; Think of it like a neighborhood rumor: if one person hears the new phone number and updates their own book immediately, but their neighbors haven&#x27;t received the update yet because they are still relying on an old flyer from last month, everyone will be calling the wrong place until the fresh information slowly trickles through the whole community. This delay means some users might briefly see outdated addresses even after the correct one is available everywhere else.</p></div>
+            </div>
+            <div class="m-card m-card-qwen-th">
+              <div class="m-head">
+                <span class="pill pill-qwen"><span class="l-zh">Qwen3.5-9B 思考 (8K)</span><span class="l-en">Qwen3.5-9B Think (8K)</span></span>
+                <span class="m-pill m-pill-tok"><span class="l-zh">思考 3,768 tok · 246 词</span><span class="l-en">Think 3,768 tok · 246w</span></span>
+              </div>
+              <div class="m-out tx-zh"><p>想象你住在一栋大公寓楼里，冰箱上贴着一张手写邻居门牌表，省得每次都要去敲大门问人。这张手写清单就是<strong>缓存</strong>。你只在一段规定时间内信任它，贴纸写着“30 天有效”，过期就扔掉换新，这就是 <strong>TTL</strong>。</p><p>当大楼布局迅速变化时就会出现<strong>陈旧传播延迟</strong>。假设一位大租客搬走了，但<strong>房东还没把新地图重新分发给每个人</strong>。你的便利贴名义上还有效，所以你照旧找去老门牌，几十位邻居也一样。尽管官方记录刚才就变了，纠正后的地图<strong>传到每户手中替换旧图仍需要时间</strong>；在这波更新完成之前，许多人仍会走错门。</p></div>
+              <div class="m-out tx-en"><p>Imagine you live in a large apartment complex where you keep a handwritten directory on your fridge listing your neighbors’ apartment numbers so you don’t have to knock on the front door and ask for help every single time. That handwritten list acts as <strong>caching</strong>—it stores a convenient, temporary copy of the information right at your station so you don&#x27;t have to travel far to look it up. You trust this list is correct for a set amount of time, marked by a faded sticker that says &quot;Good for 30 Days&quot;; once the sticker wears off, you toss the page and pull a fresh one from the box, representing the <strong>TTL</strong>, ensuring you don&#x27;t navigate the building based on information that is no longer valid.</p><p>Complications arise when the building layout changes quickly, creating a <strong>stale propagation lag</strong>. Suppose a major tenant moves out after you’ve made your list, but the landlord hasn’t redistributed the new maps to everyone yet. You might try to find them at their old door because your sticky note is still technically fresh, and dozens of other neighbors are doing the exact same thing with their outdated directories. Even though the official record changed moments ago, it takes time for the corrected maps to reach every household and replace the old ones. Until that wave of updates finishes, many people will inadvertently head to the wrong destination, stuck on the road to the past while the world has already moved on.</p></div>
+            </div>
+            <div class="m-card">
+              <div class="m-head">
+                <span class="pill pill-ink"><span class="l-zh">Inkling-2-Mini 非思考</span><span class="l-en">Inkling-2-Mini No-Think</span></span>
+                <span class="m-pill m-pill"><span class="l-zh">非思考 · 186 词</span><span class="l-en">No-Think · 186w</span></span>
+              </div>
+              <div class="m-out tx-zh"><p>想象你在派对上，有人告诉你朋友坐在哪儿，你记在心里省得再问——这就是 DNS 缓存，让电脑“记住”网站住址而不必每次翻互联网电话簿。但记忆不是永久的，就像写着日期的便利贴，过一阵子就该过期（TTL），电脑得再去查最新答案。</p><p>现在想象朋友换座位了，但你的便利贴还写着旧位置。在便利贴过期、电脑刷新之前，你会一直走向老地方——这就是陈旧传播延迟。就算过期后，不同人刷新时间也不同，所以有些人在旧记忆消退前仍会按旧答案走。</p></div>
+              <div class="m-out tx-en"><p>Imagine you&#x27;re at a party and someone tells you where a friend is sitting. You remember the spot and don&#x27;t ask again until you need to find them later. That remembered spot is like DNS caching: your computer &quot;remembers&quot; where a website lives instead of asking the internet&#x27;s phone book every single time. But that memory isn&#x27;t permanent—it&#x27;s like a sticky note with a date on it. After a while, the note is supposed to expire (that&#x27;s TTL, or Time to Live), and your computer should check again for the latest answer.</p><p>Now picture that friend moves seats, but your sticky note still says the old spot. Until the note expires and your computer refreshes it, you&#x27;ll keep walking to the wrong place. That&#x27;s stale propagation lag: the gap between when something actually changes and when everyone&#x27;s cached copies catch up. Even after the note expires, different people refresh at different times, so some may still follow the old answer for a while. In short, DNS caching makes the web faster, but it can briefly point you to outdated information while the old memories fade away.</p></div>
+            </div>
+            <div class="m-card m-card-ink-th">
+              <div class="m-head">
+                <span class="pill pill-ink"><span class="l-zh">Inkling-2-Mini 中档思考 (4K)</span><span class="l-en">Inkling-2-Mini Think-Medium (4K)</span></span>
+                <span class="m-pill m-pill-tok"><span class="l-zh">思考 291 tok · 149 词</span><span class="l-en">Think 291 tok · 149w</span></span>
+              </div>
+              <div class="m-out tx-zh"><p>把互联网想象成一座小镇，人人都知道店铺外号，但只有邮局知道确切门牌号。DNS 就是那家邮局；缓存就像邻居把地址抄进随身便签省得每次去问；TTL 是便签上印的“有效期”，提醒邻居信息何时可能过时。</p><p>现在想象面包房搬到了街那头。邮局贴出了新地址，但有些邻居还留着旧便签，<strong>消息以不同速度传开（the news spreads at different speeds）</strong>。那段有人仍按旧便签走、有人已拿到新地址的时间差，就是陈旧传播延迟。</p></div>
+              <div class="m-out tx-en"><p>Think of the internet like a town where everyone knows a shop by its nickname, but only the post office knows the exact street number. DNS is that post office. Caching is like a neighbor copying the address into a pocket note so they don’t have to ask every time; TTL is the “use by” date printed on that note, telling the neighbor when the information might be out of date.</p><p>Now imagine the bakery moves down the street. The new address gets posted at the post office, but some neighbors keep their old pocket notes for a while, and the news spreads at different speeds. That gap—the time when some people still follow the stale note while others already have the fresh one—is stale propagation lag. It’s why a website may work for some people and look wrong for others for a short period after its address changes.</p></div>
+            </div>
+            </div>
+            <div class="diag-bar">
+              <span class="l-zh"><strong>精读结论：</strong>极其精准地击中了计算机系统里最容易被外行误解的机制！<code>Qwen 非思考</code>（邻里谣言“慢慢渗透”）、<code>Qwen 思考</code>（3,768 tok，“房东还没把新地图分发到每户，更新浪潮慢慢推进”）、<code>Inkling 思考</code>（“邮局贴出新地址，消息以不同速度传开”）<strong>全部滑进了“把缓存过期当成推送消息走得慢”的经典误区</strong>！反倒是 <code>Inkling 非思考</code> 抓住了“各自便利贴到期时间不同、到期前不回头查”的拉取模型（只是顺嘴用了“互联网电话簿”套话）。</span>
+              <span class="l-en"><strong>Eyes-On Diagnosis:</strong> Exposes the classic systems misconception cleanly! <code>Qwen No-Think</code> (<em>'neighborhood rumor slowly trickles'</em>), <code>Qwen Think</code> (3,768 tok, <em>'landlord hasn't redistributed maps... wave of updates'</em>), and <code>Inkling Think</code> (<em>'post office... news spreads at different speeds'</em>) ALL fall into treating TTL lag as slow push-delivery! Ironically, <code>Inkling No-Think</code> gets closest to the pull-expiration mechanism (only slipping on the <em>'internet's phone book'</em> cliché).</span>
+            </div>
+          </div>
+        </details>
+</main>
+
+<script>
+(function(){
+  var langBtns = document.querySelectorAll(".lang-btn");
+  function setLang(lang) {
+    document.documentElement.setAttribute("data-lang", lang);
+    document.documentElement.lang = lang === "en" ? "en" : "zh-CN";
+    try { localStorage.setItem("analogy_open1line_notes_lang", lang); } catch (e) {}
+  }
+  langBtns.forEach(function(btn) {
+    btn.addEventListener("click", function() { setLang(btn.getAttribute("data-set")); });
+  });
+
+  document.querySelectorAll("[data-toggle-en]").forEach(function(btn) {
+    btn.addEventListener("click", function() {
+      var card = btn.closest(".ex-card");
+      if (!card) return;
+      var showEn = card.classList.toggle("show-en");
+      btn.setAttribute("aria-pressed", showEn ? "true" : "false");
+      btn.textContent = showEn ? "切回中文译文" : "对照英文原文";
+    });
+  });
+})();
+</script>
+</body>
+</html>

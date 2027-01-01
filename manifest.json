@@ -19,6 +19,15 @@
       "created": "2027-01-01",
       "updated": "2027-01-01"
     },
+    "analogy-open-prompt-notes": {
+      "title": "Deep Conceptual Analogy — Open 1-Line Prompt Notes",
+      "source_file": "open1line_eyes_on_report.html",
+      "source_sha256": "88dc7ca9ff9acc4409c4d7622be3ca0d09400f01a3c85c92d9f9f011b5395169",
+      "published_sha256": "9c90715ade8e63b12fb2b6f497a9e7581601696e3c0957a76ed2615ff7147e2c",
+      "indexed": false,
+      "created": "2027-01-01",
+      "updated": "2027-01-01"
+    },
     "befm2-behavior-code-trace-audit": {
       "title": "BeFM2 Behavior-Code Trace Audit",
       "source_file": "befm2-behavior-code-trace-audit.html",
