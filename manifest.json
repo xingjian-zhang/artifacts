@@ -4,8 +4,8 @@
     "analogy-dev-calib": {
       "title": "Deep Conceptual Analogy — 16-Pair Dev Blind Calibration",
       "source_file": "dev_calib_16pairs_blind.html",
-      "source_sha256": "0a55d8118f26dbab8d0625dcdebff50c1f62942b46d019ebfe32b271e598cab1",
-      "published_sha256": "1bbe0e5418d5f10ac14a8461a32c606ff7804656f66fae744808d1b0e5927c1e",
+      "source_sha256": "80eb3368b5036f835bd81552b99b6b3bf062c6168df0129d9aa6813c01abc2e3",
+      "published_sha256": "432bc94749aa20336e430cf49597bf1462477693ab94de67121ba558b82db3a6",
       "indexed": false,
       "created": "2027-01-01",
       "updated": "2027-01-01"
