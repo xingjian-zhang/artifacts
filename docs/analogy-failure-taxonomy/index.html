@@ -1,0 +1,1514 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-lang="zh">
+<head>
+<meta name="robots" content="noindex">
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>深度概念类比 · 200 条轨迹全量人工失败模式诊断报告 / Deep Analogy 200-Trace Failure Audit</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231c1917'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-size='17' font-family='sans-serif' font-weight='700' fill='%23faf8f4'%3EA%3C/text%3E%3C/svg%3E"/>
+<script>
+(function(){
+  try {
+    var saved = localStorage.getItem("analogy_p1_failure_taxonomy_lang");
+    if (saved === "en" || saved === "zh") {
+      document.documentElement.setAttribute("data-lang", saved);
+      document.documentElement.lang = saved === "en" ? "en" : "zh-CN";
+    }
+  } catch (e) {}
+})();
+</script>
+<style>
+  :root {
+    --bg: #faf8f4;
+    --surface: #ffffff;
+    --surface-soft: #f5f2eb;
+    --border: #e5dfd5;
+    --ink: #1c1917;
+    --muted: #57534e;
+    --qwen: #3730a3;
+    --qwen-bg: #eef2ff;
+    --inkm: #0f766e;
+    --inkm-bg: #f0fdfa;
+    --good: #047857;
+    --good-bg: #ecfdf5;
+    --warn: #b45309;
+    --warn-bg: #fffbeb;
+    --bad: #b91c1c;
+    --bad-bg: #fef2f2;
+    --radius: 10px;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    line-height: 1.6;
+    font-size: 15px;
+  }
+  html[data-lang="zh"] .l-en { display: none !important; }
+  html[data-lang="en"] .l-zh { display: none !important; }
+
+  /* Per-card verbatim EN toggle inside zh mode */
+  html[data-lang="zh"] .ex-card:not(.show-en) .tx-en { display: none; }
+  html[data-lang="zh"] .ex-card.show-en .tx-zh { display: none; }
+  html[data-lang="en"] .tx-zh { display: none; }
+
+  .topbar {
+    position: sticky; top: 0; z-index: 30;
+    background: rgba(250, 248, 244, 0.94);
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--border);
+  }
+  .topbar-in {
+    max-width: 1180px; margin: 0 auto; padding: 12px 20px;
+    display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  }
+  .brand { font-weight: 700; font-size: 15px; letter-spacing: -0.01em; }
+  .brand-sub { font-weight: 400; color: var(--muted); margin-left: 8px; font-size: 13px; }
+  .lang-toggle {
+    display: inline-flex; border: 1px solid var(--border); border-radius: 999px;
+    background: var(--surface); padding: 2px; flex-shrink: 0;
+  }
+  .lang-btn {
+    border: 0; background: transparent; padding: 5px 13px; border-radius: 999px;
+    font-size: 13px; font-weight: 600; color: var(--muted); cursor: pointer;
+  }
+  html[data-lang="zh"] .lang-btn[data-set="zh"],
+  html[data-lang="en"] .lang-btn[data-set="en"] {
+    background: var(--ink); color: #fff;
+  }
+
+  main { max-width: 1180px; margin: 0 auto; padding: 26px 20px 68px; }
+  h1 { margin: 0 0 8px; font-size: 26px; line-height: 1.25; letter-spacing: -0.02em; }
+  .hero-lead { margin: 0 0 16px; color: var(--muted); max-width: 940px; font-size: 15px; }
+  .meta-strip { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 22px; }
+  .meta-chip {
+    font-size: 12.5px; padding: 4px 10px; border-radius: 999px;
+    background: var(--surface); border: 1px solid var(--border); color: var(--muted);
+  }
+  .meta-chip strong { color: var(--ink); }
+
+  .findings-grid {
+    display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-bottom: 20px;
+  }
+  .f-card {
+    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 15px 16px;
+  }
+  .f-kicker { font-size: 11.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); margin-bottom: 6px; }
+  .f-title { margin: 0 0 7px; font-size: 15.5px; font-weight: 700; line-height: 1.35; }
+  .f-body { margin: 0; font-size: 13.5px; color: var(--muted); }
+  .f-body strong { color: var(--ink); }
+
+  .charts-grid {
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-bottom: 24px;
+  }
+  .panel-card {
+    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 16px;
+  }
+  .chart-svg { width: 100%; height: auto; display: block; }
+  .svg-title { font-size: 14px; font-weight: 700; fill: #1c1917; }
+  .svg-leg { font-size: 11.5px; fill: #57534e; }
+  .svg-label { font-size: 12px; font-weight: 600; fill: #1c1917; }
+  .svg-label-sm { font-size: 11.5px; font-weight: 600; fill: #1c1917; }
+  .svg-val-muted { font-size: 11.5px; font-weight: 600; fill: #64748b; }
+  .svg-val-strong { font-size: 11.5px; font-weight: 700; }
+  .svg-val-q { font-size: 11px; font-weight: 700; fill: #3730a3; }
+  .svg-val-i { font-size: 11px; font-weight: 700; fill: #0f766e; }
+  .svg-axis { font-size: 10.5px; fill: #78716c; }
+
+  .sec-h { margin: 28px 0 10px; font-size: 18px; font-weight: 700; }
+  .sec-sub { margin: -4px 0 12px; font-size: 13.5px; color: var(--muted); }
+  .table-wrap {
+    overflow-x: auto; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+  }
+  table { width: 100%; border-collapse: collapse; font-size: 12.6px; }
+  th {
+    text-align: left; padding: 9px 8px; background: var(--surface-soft);
+    border-bottom: 1px solid var(--border); font-weight: 700; color: var(--muted); line-height: 1.3;
+  }
+  th.num { text-align: right; }
+  td.num { text-align: right; white-space: nowrap; }
+  td { padding: 8px 8px; border-bottom: 1px solid #efeae2; vertical-align: middle; }
+  .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12.2px; }
+  .sub-n { color: var(--muted); font-size: 11.8px; font-weight: 400; }
+  .gap-cell { color: var(--bad); font-weight: 700; }
+  .pill {
+    display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11.5px; font-weight: 700;
+  }
+  .pill-qwen { background: var(--qwen-bg); color: var(--qwen); }
+  .pill-ink { background: var(--inkm-bg); color: var(--inkm); }
+  .mode-tag { font-size: 12px; color: var(--muted); margin-left: 3px; }
+  .badge-good { background: var(--good-bg); color: var(--good); padding: 2px 7px; border-radius: 6px; font-weight: 700; }
+  .badge-warn { background: var(--warn-bg); color: var(--warn); padding: 2px 7px; border-radius: 6px; font-weight: 700; }
+  .badge-bad { background: var(--bad-bg); color: var(--bad); padding: 2px 7px; border-radius: 6px; font-weight: 700; }
+  .badge-new {
+    display: inline-block; margin-left: 5px; padding: 1px 6px; border-radius: 999px;
+    font-size: 10.5px; font-weight: 700; background: #fef3c7; color: #92400e; vertical-align: middle;
+  }
+  .fam-name { min-width: 220px; }
+  .desc-cell { font-size: 12.8px; color: var(--muted); min-width: 280px; }
+  .table-note { margin: 8px 2px 0; font-size: 12.5px; color: var(--muted); }
+
+  /* Surgery Blueprint Cards */
+  .surgery-grid {
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-bottom: 10px;
+  }
+  .surg-card {
+    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 16px 18px;
+  }
+  .surg-qwen { border-top: 3px solid var(--qwen); }
+  .surg-ink { border-top: 3px solid var(--inkm); }
+  .surg-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 10px; flex-wrap: wrap; }
+  .surg-title { margin: 0; font-size: 15.5px; font-weight: 700; }
+  .surg-stat { font-size: 12px; font-weight: 600; color: var(--muted); }
+  .surg-list { margin: 0; padding-left: 18px; font-size: 13.5px; color: var(--ink); }
+  .surg-list li { margin-bottom: 9px; }
+  .surg-list li:last-child { margin-bottom: 0; }
+  .surg-list span.muted { color: var(--muted); }
+
+  /* Example Tabs & Cards */
+  .tabs-bar {
+    display: flex; gap: 8px; flex-wrap: nowrap; overflow-x: auto;
+    margin: 14px 0 14px; padding-bottom: 4px; border-bottom: 1px solid var(--border);
+  }
+  .tab-btn {
+    border: 1px solid var(--border); background: var(--surface); color: var(--muted);
+    padding: 9px 15px; border-radius: 8px 8px 0 0; font-size: 13.5px; font-weight: 600;
+    cursor: pointer; white-space: nowrap; flex-shrink: 0;
+  }
+  .tab-btn.active { background: var(--ink); color: #fff; border-color: var(--ink); }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+  .tab-intro {
+    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 12px 16px; margin-bottom: 16px; font-size: 13.8px; color: var(--muted);
+  }
+  .tab-intro strong { color: var(--ink); }
+
+  .ex-card {
+    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 16px 18px; margin-bottom: 16px;
+  }
+  .ex-card.show-en { border-color: #a5b4fc; }
+  .ex-top {
+    display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 10px;
+  }
+  .ex-badges { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-bottom: 6px; }
+  .score-badge, .prog-badge, .tok-badge {
+    font-size: 11.5px; font-weight: 700; padding: 2px 8px; border-radius: 999px;
+  }
+  .q-good { background: var(--good-bg); color: var(--good); }
+  .q-mid { background: var(--warn-bg); color: var(--warn); }
+  .q-bad { background: var(--bad-bg); color: var(--bad); }
+  .badge-prog-pass { background: #e2e8f0; color: #334155; }
+  .badge-prog-fail { background: #fee2e2; color: #991b1b; }
+  .tok-badge { background: var(--surface-soft); color: var(--muted); font-weight: 600; border: 1px solid var(--border); }
+  .ex-title { margin: 0 0 3px; font-size: 16px; font-weight: 700; }
+  .ex-tag { font-size: 13px; color: var(--muted); font-weight: 600; }
+  .ex-actions { display: inline-flex; align-items: center; gap: 8px; flex-shrink: 0; }
+  .id-chip {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 11.5px; padding: 3px 8px; border-radius: 999px;
+    background: var(--surface-soft); border: 1px solid var(--border); color: var(--muted);
+  }
+  .orig-btn {
+    border: 1px solid var(--border); background: var(--surface-soft); color: var(--ink);
+    padding: 4px 11px; border-radius: 999px; font-size: 12px; font-weight: 600; cursor: pointer; white-space: nowrap;
+  }
+  .orig-btn:hover { background: #ece6dc; }
+  .ex-card.show-en .orig-btn { background: var(--qwen); color: #fff; border-color: var(--qwen); }
+
+  .anchor-bar {
+    background: var(--good-bg); border-left: 3px solid var(--good);
+    padding: 9px 12px; border-radius: 6px; font-size: 13px; color: #065f46; margin-bottom: 12px;
+  }
+  .out-box {
+    background: #fdfcfa; border: 1px solid var(--border); border-radius: 8px;
+    padding: 12px 14px; margin-bottom: 12px;
+  }
+  .out-label {
+    font-size: 11.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.03em;
+    color: var(--muted); margin-bottom: 7px;
+  }
+  .out-text {
+    font-size: 14px; line-height: 1.66; color: var(--ink); white-space: pre-wrap; word-break: break-word;
+  }
+  .think-box { margin-top: 10px; padding-top: 8px; border-top: 1px dashed var(--border); }
+  .think-box summary { cursor: pointer; font-size: 12.5px; font-weight: 600; color: var(--qwen); user-select: none; }
+  .think-pre {
+    margin: 8px 0 0; padding: 10px 12px; border-radius: 8px;
+    background: var(--surface-soft); border: 1px solid var(--border);
+    white-space: pre-wrap; word-break: break-word;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", ui-monospace, Menlo, monospace;
+    font-size: 12.5px; line-height: 1.55; color: var(--ink);
+  }
+  .diag-bar {
+    background: var(--warn-bg); border-left: 3px solid var(--warn);
+    padding: 9px 12px; border-radius: 6px; font-size: 13.3px; color: #78350f;
+  }
+  .diag-bar code, .anchor-bar code, .appendix-body code {
+    background: rgba(28, 25, 23, 0.08); padding: 1px 5px; border-radius: 4px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px;
+  }
+
+  /* Collapsible Appendix */
+  details.appendix {
+    margin-top: 26px; background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 13px 16px;
+  }
+  details.appendix summary {
+    cursor: pointer; font-weight: 700; font-size: 14.5px; color: var(--ink); user-select: none;
+  }
+  .appendix-body { margin-top: 12px; font-size: 13.5px; color: var(--muted); }
+  .appendix-body h4 { margin: 14px 0 6px; font-size: 14px; color: var(--ink); }
+  .appendix-body ul { margin: 4px 0 10px; padding-left: 20px; }
+  .appendix-body li { margin-bottom: 5px; }
+  .appendix-body strong { color: var(--ink); }
+
+  @media (max-width: 920px) {
+    .findings-grid, .charts-grid, .surgery-grid { grid-template-columns: 1fr; }
+    .ex-top { flex-direction: column; }
+  }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-in">
+    <div class="brand">
+      <span class="l-zh">深度概念类比 · 200 条轨迹全量人工失败模式诊断报告</span>
+      <span class="l-en">Deep Conceptual Analogy · 200-Trace Eyes-On Failure Audit</span>
+      <span class="brand-sub">Qwen3.5-9B vs. Inkling-2-Mini</span>
+    </div>
+    <div class="lang-toggle" role="group" aria-label="Language switch">
+      <button class="lang-btn" type="button" data-set="zh">中文</button>
+      <button class="lang-btn" type="button" data-set="en">EN</button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <h1>
+    <span class="l-zh">自动检查掩盖了什么？200 条全量精读揭示真实失败图谱</span>
+    <span class="l-en">What Regex Misses: Grounded Failure Taxonomy Across All 200 Dev Traces</span>
+  </h1>
+  <p class="hero-lead">
+    <span class="l-zh">我们在验证集全部 <strong>50 个跨学科深度概念 × 4 种模型配置（共 200 条轨迹）</strong>上完成了 100% 逐条人工精读与独立抽检复核。结果彻底推翻了自动正则检查制造的“72%–76% 普遍过关”假象，并定位出两款模型各自的 <strong>Thinking Surgery</strong> 精准手术点。所有真实案例在中文模式下均已忠实直译（完整保留逻辑硬伤与措辞瑕疵），每张卡片右上角可一键对照英文原文。</span>
+    <span class="l-en">Exhaustive 100% eyes-on qualitative coding of all <strong>50 interdisciplinary dev concepts × 4 model runs (200 traces)</strong> with independent calibration re-reading. Eyes-on reading overturns the 72%–76% programmatic pass illusion and isolates exact, model-specific <strong>Thinking Surgery</strong> intervention points.</span>
+  </p>
+
+  <div class="meta-strip">
+    <span class="meta-chip"><span class="l-zh">人工精读覆盖：</span><span class="l-en">Eyes-On Coverage: </span><strong>200 / 200 (100%)</strong></span>
+    <span class="meta-chip"><span class="l-zh">引文核验误差：</span><span class="l-en">Quote Misses: </span><strong>0 / 200</strong></span>
+    <span class="meta-chip"><span class="l-zh">独立盲抽复核一致率：</span><span class="l-en">Audit Strong Agreement: </span><strong>19 / 20 (95%)</strong></span>
+    <span class="meta-chip"><span class="l-zh">付费 API 费用：</span><span class="l-en">Paid API Spend: </span><strong>$0</strong></span>
+  </div>
+
+  <section class="findings-grid">
+    <div class="f-card">
+      <div class="f-kicker"><span class="l-zh">核心发现 1 · 评测盲区</span><span class="l-en">Finding 1 · Evaluation Blind Spot</span></div>
+      <h2 class="f-title"><span class="l-zh">自动检查虚高 32–60 个百分点，近半过关样本实为严重失败</span><span class="l-en">32–60 pp Programmatic Illusion Gap; Half of Passing Weak Runs Fail</span></h2>
+      <p class="f-body">
+        <span class="l-zh">自动正则给 4 组配置都打出 <strong>72%–76%</strong> 的看似健康分数；但人工精读显示，在三组较弱配置中，通过全部自动检查的轨迹里有 <strong>39.5%–50.0% 实际仅得 1–2 分</strong>（存在数学/物理自相矛盾、激励反转或换皮规避套话）。</span>
+        <span class="l-en">Programmatic regex scores all 4 runs tightly at <strong>72%–76%</strong>; yet across the 3 weaker runs, <strong>39.5%–50.0% of traces passing every check are severe/major failures (Q≤2)</strong> containing hidden math, physics, or incentive contradictions.</span>
+      </p>
+    </div>
+    <div class="f-card">
+      <div class="f-kicker"><span class="l-zh">核心发现 2 · 过度思考反噬</span><span class="l-en">Finding 2 · Zero Lift From 5.5K Thinking</span></div>
+      <h2 class="f-title"><span class="l-zh">Qwen3.5-9B 烧掉 5,556 token 思考，质量净增益为 0</span><span class="l-en">Qwen3.5-9B Burns 5,556 Median Tokens for Zero Quality Lift</span></h2>
+      <p class="f-body">
+        <span class="l-zh">开启思考后，<code>Qwen3.5-9B</code> 均分原地踏步（<strong>2.50 → 2.50</strong>），高质量率几乎不变（<strong>14% → 16%</strong>），日常世界自然度反而腰斩（<strong>40% → 20%</strong>）并出现 <strong>14%</strong> 零输出截断。反观 <code>Inkling-2-Mini</code> 用 4× 更短的思考（1,350 tok）将高质量率从 <strong>16% 拉升至 44%</strong>。</span>
+        <span class="l-en">Enabling thinking leaves <code>Qwen3.5-9B</code> flat in mean score (<strong>2.50 → 2.50</strong>) and strong rate (<strong>14% → 16%</strong>), halves everyday plausibility (<strong>40% → 20%</strong>), and adds <strong>14%</strong> empty cutoffs. <code>Inkling-2-Mini</code> spends 4× fewer tokens (1,350) yet lifts strong rate from <strong>16% → 44%</strong>.</span>
+      </p>
+    </div>
+    <div class="f-card">
+      <div class="f-kicker"><span class="l-zh">核心发现 3 · 手术蓝图</span><span class="l-en">Finding 3 · Model-Specific Surgery</span></div>
+      <h2 class="f-title"><span class="l-zh">两款模型的失败路径迥异，手术切点完全清晰</span><span class="l-en">Distinct Failure Paths Yield Exact Thinking Surgery Levers</span></h2>
+      <p class="f-body">
+        <span class="l-zh"><code>Qwen</code> 必须<strong>早定案 + 防后期改坏 + 强制常识校验</strong>（直击 86% 换场景、78% 成型后膨胀、28% 弃用好点子）；<code>Inkling</code> 必须<strong>打断清单死循环 + 打破跨领域同域平替 + 去掉提示词复读</strong>（直击 100% 截断死循环与 46% 边界腔）。</span>
+        <span class="l-en"><code>Qwen</code> needs <strong>early commit + anti-sabotage stop + physics/incentive verification</strong> (86% hopping, 78% post-solution bloat, 28% good-idea discarded); <code>Inkling</code> needs <strong>brainstorm-loop breaking + cross-domain escape + seamless integration</strong> (100% of cutoffs + 46% prompt echoes).</span>
+      </p>
+    </div>
+  </section>
+
+  <section class="charts-grid">
+    <div class="panel-card">
+      <div class="l-zh"><svg viewBox="0 0 700 326" class="chart-svg" role="img" aria-label="自动检查通过率 vs. 人工精读高质量率（4–5 分）">
+      <text x="12" y="21" class="svg-title">自动检查通过率 vs. 人工精读高质量率（4–5 分）</text>
+      <rect x="12" y="31" width="12" height="10" rx="2" fill="#cbd5e1"/>
+      <text x="29" y="40" class="svg-leg">自动检查通过（无格式/正则违规）</text>
+      <rect x="250" y="31" width="12" height="10" rx="2" fill="#b45309"/>
+      <text x="267" y="40" class="svg-leg">人工精读高质量（4–5 分，真正达标）</text>
+      <line x1="186.0" y1="52" x2="186.0" y2="300" stroke="#ede7dd" stroke-width="1"/><text x="186.0" y="314" text-anchor="middle" class="svg-axis">0%</text><line x1="271.0" y1="52" x2="271.0" y2="300" stroke="#ede7dd" stroke-width="1"/><text x="271.0" y="314" text-anchor="middle" class="svg-axis">25%</text><line x1="356.0" y1="52" x2="356.0" y2="300" stroke="#ede7dd" stroke-width="1"/><text x="356.0" y="314" text-anchor="middle" class="svg-axis">50%</text><line x1="441.0" y1="52" x2="441.0" y2="300" stroke="#ede7dd" stroke-width="1"/><text x="441.0" y="314" text-anchor="middle" class="svg-axis">75%</text><line x1="526.0" y1="52" x2="526.0" y2="300" stroke="#ede7dd" stroke-width="1"/><text x="526.0" y="314" text-anchor="middle" class="svg-axis">100%</text>
+      
+      <text x="174" y="82" text-anchor="end" class="svg-label">Qwen3.5-9B 非思考</text>
+      <rect x="186" y="60" width="244.8" height="17" rx="4" fill="#cbd5e1"/>
+      <text x="437.8" y="73" class="svg-val-muted">72%</text>
+      <rect x="186" y="81" width="47.6" height="17" rx="4" fill="#b45309"/>
+      <text x="240.6" y="94" class="svg-val-strong" fill="#b45309">14%  (虚高 58 百分点)</text>
+      <text x="174" y="144" text-anchor="end" class="svg-label">Qwen3.5-9B 思考 (8K)</text>
+      <rect x="186" y="122" width="258.4" height="17" rx="4" fill="#cbd5e1"/>
+      <text x="451.4" y="135" class="svg-val-muted">76%</text>
+      <rect x="186" y="143" width="54.4" height="17" rx="4" fill="#b45309"/>
+      <text x="247.4" y="156" class="svg-val-strong" fill="#b45309">16%  (虚高 60 百分点)</text>
+      <text x="174" y="206" text-anchor="end" class="svg-label">Inkling-2-Mini 非思考</text>
+      <rect x="186" y="184" width="244.8" height="17" rx="4" fill="#cbd5e1"/>
+      <text x="437.8" y="197" class="svg-val-muted">72%</text>
+      <rect x="186" y="205" width="54.4" height="17" rx="4" fill="#b45309"/>
+      <text x="247.4" y="218" class="svg-val-strong" fill="#b45309">16%  (虚高 56 百分点)</text>
+      <text x="174" y="268" text-anchor="end" class="svg-label">Inkling-2-Mini 中档思考</text>
+      <rect x="186" y="246" width="258.4" height="17" rx="4" fill="#cbd5e1"/>
+      <text x="451.4" y="259" class="svg-val-muted">76%</text>
+      <rect x="186" y="267" width="149.6" height="17" rx="4" fill="#0f766e"/>
+      <text x="342.6" y="280" class="svg-val-strong" fill="#0f766e">44%  (虚高 32 百分点)</text>
+    </svg></div>
+      <div class="l-en"><svg viewBox="0 0 700 326" class="chart-svg" role="img" aria-label="Programmatic Clean Auto vs. Eyes-On Strong Rate (4–5 / 5)">
+      <text x="12" y="21" class="svg-title">Programmatic Clean Auto vs. Eyes-On Strong Rate (4–5 / 5)</text>
+      <rect x="12" y="31" width="12" height="10" rx="2" fill="#cbd5e1"/>
+      <text x="29" y="40" class="svg-leg">Programmatic Clean Auto (Regex/Format)</text>
+      <rect x="282" y="31" width="12" height="10" rx="2" fill="#b45309"/>
+      <text x="299" y="40" class="svg-leg">Eyes-On Strong Quality (4–5/5)</text>
+      <line x1="186.0" y1="52" x2="186.0" y2="300" stroke="#ede7dd" stroke-width="1"/><text x="186.0" y="314" text-anchor="middle" class="svg-axis">0%</text><line x1="271.0" y1="52" x2="271.0" y2="300" stroke="#ede7dd" stroke-width="1"/><text x="271.0" y="314" text-anchor="middle" class="svg-axis">25%</text><line x1="356.0" y1="52" x2="356.0" y2="300" stroke="#ede7dd" stroke-width="1"/><text x="356.0" y="314" text-anchor="middle" class="svg-axis">50%</text><line x1="441.0" y1="52" x2="441.0" y2="300" stroke="#ede7dd" stroke-width="1"/><text x="441.0" y="314" text-anchor="middle" class="svg-axis">75%</text><line x1="526.0" y1="52" x2="526.0" y2="300" stroke="#ede7dd" stroke-width="1"/><text x="526.0" y="314" text-anchor="middle" class="svg-axis">100%</text>
+      
+      <text x="174" y="82" text-anchor="end" class="svg-label">Qwen3.5-9B No-Think</text>
+      <rect x="186" y="60" width="244.8" height="17" rx="4" fill="#cbd5e1"/>
+      <text x="437.8" y="73" class="svg-val-muted">72%</text>
+      <rect x="186" y="81" width="47.6" height="17" rx="4" fill="#b45309"/>
+      <text x="240.6" y="94" class="svg-val-strong" fill="#b45309">14%  (-58 pp gap)</text>
+      <text x="174" y="144" text-anchor="end" class="svg-label">Qwen3.5-9B Think (8K)</text>
+      <rect x="186" y="122" width="258.4" height="17" rx="4" fill="#cbd5e1"/>
+      <text x="451.4" y="135" class="svg-val-muted">76%</text>
+      <rect x="186" y="143" width="54.4" height="17" rx="4" fill="#b45309"/>
+      <text x="247.4" y="156" class="svg-val-strong" fill="#b45309">16%  (-60 pp gap)</text>
+      <text x="174" y="206" text-anchor="end" class="svg-label">Inkling-2-Mini No-Think</text>
+      <rect x="186" y="184" width="244.8" height="17" rx="4" fill="#cbd5e1"/>
+      <text x="437.8" y="197" class="svg-val-muted">72%</text>
+      <rect x="186" y="205" width="54.4" height="17" rx="4" fill="#b45309"/>
+      <text x="247.4" y="218" class="svg-val-strong" fill="#b45309">16%  (-56 pp gap)</text>
+      <text x="174" y="268" text-anchor="end" class="svg-label">Inkling-2-Mini Think-Med</text>
+      <rect x="186" y="246" width="258.4" height="17" rx="4" fill="#cbd5e1"/>
+      <text x="451.4" y="259" class="svg-val-muted">76%</text>
+      <rect x="186" y="267" width="149.6" height="17" rx="4" fill="#0f766e"/>
+      <text x="342.6" y="280" class="svg-val-strong" fill="#0f766e">44%  (-32 pp gap)</text>
+    </svg></div>
+    </div>
+    <div class="panel-card">
+      <div class="l-zh"><svg viewBox="0 0 700 326" class="chart-svg" role="img" aria-label="思考过程（&lt;think&gt;）核心失败模式对比（各 n=50）">
+      <text x="12" y="21" class="svg-title">思考过程（&lt;think&gt;）核心失败模式对比（各 n=50）</text>
+      <rect x="12" y="31" width="12" height="10" rx="2" fill="#3730a3"/>
+      <text x="29" y="40" class="svg-leg">Qwen3.5-9B 思考（中位 5,556 tok）</text>
+      <rect x="258" y="31" width="12" height="10" rx="2" fill="#0f766e"/>
+      <text x="275" y="40" class="svg-leg">Inkling-2-Mini 中档思考（中位 1,350 tok）</text>
+      <line x1="212.0" y1="50" x2="212.0" y2="306" stroke="#ede7dd" stroke-width="1"/><text x="212.0" y="319" text-anchor="middle" class="svg-axis">0%</text><line x1="308.2" y1="50" x2="308.2" y2="306" stroke="#ede7dd" stroke-width="1"/><text x="308.2" y="319" text-anchor="middle" class="svg-axis">25%</text><line x1="404.5" y1="50" x2="404.5" y2="306" stroke="#ede7dd" stroke-width="1"/><text x="404.5" y="319" text-anchor="middle" class="svg-axis">50%</text><line x1="500.8" y1="50" x2="500.8" y2="306" stroke="#ede7dd" stroke-width="1"/><text x="500.8" y="319" text-anchor="middle" class="svg-axis">75%</text><line x1="597.0" y1="50" x2="597.0" y2="306" stroke="#ede7dd" stroke-width="1"/><text x="597.0" y="319" text-anchor="middle" class="svg-axis">100%</text>
+      
+      <text x="202" y="76" text-anchor="end" class="svg-label-sm">无休止更换类比场景</text>
+      <rect x="212" y="58" width="331.1" height="13" rx="3" fill="#3730a3"/>
+      <text x="549.1" y="68.5" class="svg-val-q">86%</text>
+      <rect x="212" y="74" width="207.9" height="13" rx="3" fill="#0f766e"/>
+      <text x="425.9" y="84.5" class="svg-val-i">54%</text>
+      <text x="202" y="118" text-anchor="end" class="svg-label-sm">思路成型后反复改写膨胀</text>
+      <rect x="212" y="100" width="300.3" height="13" rx="3" fill="#3730a3"/>
+      <text x="518.3" y="110.5" class="svg-val-q">78%</text>
+      <rect x="212" y="116" width="7.7" height="13" rx="3" fill="#0f766e"/>
+      <text x="225.7" y="126.5" class="svg-val-i">2%</text>
+      <text x="202" y="160" text-anchor="end" class="svg-label-sm">未验证机制映射是否成立</text>
+      <rect x="212" y="142" width="223.3" height="13" rx="3" fill="#3730a3"/>
+      <text x="441.3" y="152.5" class="svg-val-q">58%</text>
+      <rect x="212" y="158" width="169.4" height="13" rx="3" fill="#0f766e"/>
+      <text x="387.4" y="168.5" class="svg-val-i">44%</text>
+      <text x="202" y="202" text-anchor="end" class="svg-label-sm">弃用好点子 / 后期改坏</text>
+      <rect x="212" y="184" width="107.8" height="13" rx="3" fill="#3730a3"/>
+      <text x="325.8" y="194.5" class="svg-val-q">28%</text>
+      <rect x="212" y="200" width="30.8" height="13" rx="3" fill="#0f766e"/>
+      <text x="248.8" y="210.5" class="svg-val-i">8%</text>
+      <text x="202" y="244" text-anchor="end" class="svg-label-sm">重复死循环 / 清单卡死</text>
+      <rect x="212" y="226" width="84.7" height="13" rx="3" fill="#3730a3"/>
+      <text x="302.7" y="236.5" class="svg-val-q">22%</text>
+      <rect x="212" y="242" width="53.9" height="13" rx="3" fill="#0f766e"/>
+      <text x="271.9" y="252.5" class="svg-val-i">14%</text>
+      <text x="202" y="286" text-anchor="end" class="svg-label-sm">思考过程内算术或事实出错</text>
+      <rect x="212" y="268" width="77.0" height="13" rx="3" fill="#3730a3"/>
+      <text x="295.0" y="278.5" class="svg-val-q">20%</text>
+      <rect x="212" y="284" width="69.3" height="13" rx="3" fill="#0f766e"/>
+      <text x="287.3" y="294.5" class="svg-val-i">18%</text>
+    </svg></div>
+      <div class="l-en"><svg viewBox="0 0 700 326" class="chart-svg" role="img" aria-label="Top Reasoning (&lt;think&gt;) Failure Modes (n=50 Each)">
+      <text x="12" y="21" class="svg-title">Top Reasoning (&lt;think&gt;) Failure Modes (n=50 Each)</text>
+      <rect x="12" y="31" width="12" height="10" rx="2" fill="#3730a3"/>
+      <text x="29" y="40" class="svg-leg">Qwen3.5-9B Think (med 5,556 tok)</text>
+      <rect x="268" y="31" width="12" height="10" rx="2" fill="#0f766e"/>
+      <text x="285" y="40" class="svg-leg">Inkling-2-Mini Think (med 1,350 tok)</text>
+      <line x1="212.0" y1="50" x2="212.0" y2="306" stroke="#ede7dd" stroke-width="1"/><text x="212.0" y="319" text-anchor="middle" class="svg-axis">0%</text><line x1="308.2" y1="50" x2="308.2" y2="306" stroke="#ede7dd" stroke-width="1"/><text x="308.2" y="319" text-anchor="middle" class="svg-axis">25%</text><line x1="404.5" y1="50" x2="404.5" y2="306" stroke="#ede7dd" stroke-width="1"/><text x="404.5" y="319" text-anchor="middle" class="svg-axis">50%</text><line x1="500.8" y1="50" x2="500.8" y2="306" stroke="#ede7dd" stroke-width="1"/><text x="500.8" y="319" text-anchor="middle" class="svg-axis">75%</text><line x1="597.0" y1="50" x2="597.0" y2="306" stroke="#ede7dd" stroke-width="1"/><text x="597.0" y="319" text-anchor="middle" class="svg-axis">100%</text>
+      
+      <text x="202" y="76" text-anchor="end" class="svg-label-sm">Endless Scenario Hopping</text>
+      <rect x="212" y="58" width="331.1" height="13" rx="3" fill="#3730a3"/>
+      <text x="549.1" y="68.5" class="svg-val-q">86%</text>
+      <rect x="212" y="74" width="207.9" height="13" rx="3" fill="#0f766e"/>
+      <text x="425.9" y="84.5" class="svg-val-i">54%</text>
+      <text x="202" y="118" text-anchor="end" class="svg-label-sm">Post-Solution Bloat</text>
+      <rect x="212" y="100" width="300.3" height="13" rx="3" fill="#3730a3"/>
+      <text x="518.3" y="110.5" class="svg-val-q">78%</text>
+      <rect x="212" y="116" width="7.7" height="13" rx="3" fill="#0f766e"/>
+      <text x="225.7" y="126.5" class="svg-val-i">2%</text>
+      <text x="202" y="160" text-anchor="end" class="svg-label-sm">Unverified Mapping</text>
+      <rect x="212" y="142" width="223.3" height="13" rx="3" fill="#3730a3"/>
+      <text x="441.3" y="152.5" class="svg-val-q">58%</text>
+      <rect x="212" y="158" width="169.4" height="13" rx="3" fill="#0f766e"/>
+      <text x="387.4" y="168.5" class="svg-val-i">44%</text>
+      <text x="202" y="202" text-anchor="end" class="svg-label-sm">Good Idea Discarded</text>
+      <rect x="212" y="184" width="107.8" height="13" rx="3" fill="#3730a3"/>
+      <text x="325.8" y="194.5" class="svg-val-q">28%</text>
+      <rect x="212" y="200" width="30.8" height="13" rx="3" fill="#0f766e"/>
+      <text x="248.8" y="210.5" class="svg-val-i">8%</text>
+      <text x="202" y="244" text-anchor="end" class="svg-label-sm">Brainstorm / Repeat Loop</text>
+      <rect x="212" y="226" width="84.7" height="13" rx="3" fill="#3730a3"/>
+      <text x="302.7" y="236.5" class="svg-val-q">22%</text>
+      <rect x="212" y="242" width="53.9" height="13" rx="3" fill="#0f766e"/>
+      <text x="271.9" y="252.5" class="svg-val-i">14%</text>
+      <text x="202" y="286" text-anchor="end" class="svg-label-sm">Math / Fact Error in Think</text>
+      <rect x="212" y="268" width="77.0" height="13" rx="3" fill="#3730a3"/>
+      <text x="295.0" y="278.5" class="svg-val-q">20%</text>
+      <rect x="212" y="284" width="69.3" height="13" rx="3" fill="#0f766e"/>
+      <text x="287.3" y="294.5" class="svg-val-i">18%</text>
+    </svg></div>
+    </div>
+  </section>
+
+  <h2 class="sec-h">
+    <span class="l-zh">四组模型配置全量对照表（n = 50 / 组）</span>
+    <span class="l-en">Cross-Run Eyes-On Scorecard (n = 50 per Run)</span>
+  </h2>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th><span class="l-zh">模型与模式</span><span class="l-en">Model &amp; Mode</span></th>
+          <th class="num"><span class="l-zh">自动过关</span><span class="l-en">Prog Clean</span></th>
+          <th class="num"><span class="l-zh">人工 4–5 分</span><span class="l-en">Strong (≥4)</span></th>
+          <th class="num"><span class="l-zh">虚高落差</span><span class="l-en">Gap</span></th>
+          <th class="num"><span class="l-zh">人工均分</span><span class="l-en">Mean Q</span></th>
+          <th class="num"><span class="l-zh">过关却仅 1–2 分（致命误放）</span><span class="l-en">Prog-Pass &amp; Q≤2 (FP)</span></th>
+          <th class="num"><span class="l-zh">机制1 / 边界2 准确</span><span class="l-en">Mech1 / Mech2 OK</span></th>
+          <th class="num"><span class="l-zh">场景自然</span><span class="l-en">Natural</span></th>
+          <th class="num"><span class="l-zh">思考 token (中位/P90)</span><span class="l-en">Think Tok (Med/P90)</span></th>
+          <th class="num"><span class="l-zh">1/2/3/4/5 分分布</span><span class="l-en">Q 1/2/3/4/5</span></th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><span class="pill pill-qwen">Qwen3.5-9B</span> <span class="mode-tag"><span class="l-zh">非思考模式</span><span class="l-en">No-Think</span></span></td>
+          <td class="num">72% <span class="sub-n">(36/50)</span></td>
+          <td class="num"><span class="badge-warn">14%</span> <span class="sub-n">(7/50)</span></td>
+          <td class="num mono gap-cell">-58 pp</td>
+          <td class="num"><strong>2.50</strong></td>
+          <td class="num"><span class="badge-bad">47.2%</span> <span class="sub-n">(17/36)</span></td>
+          <td class="num">48% / 50%</td>
+          <td class="num">40%</td>
+          <td class="num mono">0</td>
+          <td class="num mono sub-n">8 / 16 / 19 / 7 / 0</td>
+        </tr><tr>
+          <td><span class="pill pill-qwen">Qwen3.5-9B</span> <span class="mode-tag"><span class="l-zh">思考模式 (8K)</span><span class="l-en">Think (8K cap)</span></span></td>
+          <td class="num">76% <span class="sub-n">(38/50)</span></td>
+          <td class="num"><span class="badge-warn">16%</span> <span class="sub-n">(8/50)</span></td>
+          <td class="num mono gap-cell">-60 pp</td>
+          <td class="num"><strong>2.50</strong></td>
+          <td class="num"><span class="badge-bad">39.5%</span> <span class="sub-n">(15/38)</span></td>
+          <td class="num">40% / 34%</td>
+          <td class="num">20%</td>
+          <td class="num mono">5,556 / 8,190</td>
+          <td class="num mono sub-n">7 / 19 / 16 / 8 / 0</td>
+        </tr><tr>
+          <td><span class="pill pill-ink">Inkling-2-Mini</span> <span class="mode-tag"><span class="l-zh">非思考模式</span><span class="l-en">No-Think</span></span></td>
+          <td class="num">72% <span class="sub-n">(36/50)</span></td>
+          <td class="num"><span class="badge-warn">16%</span> <span class="sub-n">(8/50)</span></td>
+          <td class="num mono gap-cell">-56 pp</td>
+          <td class="num"><strong>2.70</strong></td>
+          <td class="num"><span class="badge-bad">50.0%</span> <span class="sub-n">(18/36)</span></td>
+          <td class="num">58% / 48%</td>
+          <td class="num">40%</td>
+          <td class="num mono">0</td>
+          <td class="num mono sub-n">0 / 23 / 19 / 8 / 0</td>
+        </tr><tr>
+          <td><span class="pill pill-ink">Inkling-2-Mini</span> <span class="mode-tag"><span class="l-zh">中档思考 (4K)</span><span class="l-en">Think-Medium (4K)</span></span></td>
+          <td class="num">76% <span class="sub-n">(38/50)</span></td>
+          <td class="num"><span class="badge-good">44%</span> <span class="sub-n">(22/50)</span></td>
+          <td class="num mono gap-cell">-32 pp</td>
+          <td class="num"><strong>3.08</strong></td>
+          <td class="num"><span class="badge-warn">21.1%</span> <span class="sub-n">(8/38)</span></td>
+          <td class="num">68% / 64%</td>
+          <td class="num">48%</td>
+          <td class="num mono">1,350 / 2,814</td>
+          <td class="num mono sub-n">5 / 10 / 13 / 20 / 2</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="table-note">
+    <span class="l-zh">注：即便对 <code>Inkling-2-Mini 中档思考</code> 采取保守灵敏度折减（将 4 条第二段出现轻度术语回声的 4 分样本降为 3 分），其高质量率仍达 <strong>36% (18/50)</strong>，依然超过 <code>Qwen3.5-9B 思考模式</code>（16%）的两倍。</span>
+    <span class="l-en">Note: Even under a conservative sensitivity adjustment downgrading all 4 borderline jargon-echo Q=4 traces on <code>Inkling-2-Mini Think-Medium</code> to Q=3, its strong rate remains <strong>36% (18/50)</strong>—still more than double <code>Qwen3.5-9B Think (8K)</code> (16%).</span>
+  </p>
+
+  <h2 class="sec-h">
+    <span class="l-zh">归纳后的失败模式全景表（200 条轨迹汇总）</span>
+    <span class="l-en">Harmonized Output Failure-Mode Taxonomy (n = 200 Traces)</span>
+  </h2>
+  <p class="sec-sub">
+    <span class="l-zh">合并了预设编码与全量精读中自由归纳出的 69 个新标签；标注“精读新发现”的类别几乎全部逃脱了自动正则检查。</span>
+    <span class="l-en">Unifies seed codes with all 69 inductive open codes discovered during exhaustive reading; rows marked <em>Eyes-On Discovery</em> largely escaped programmatic regex.</span>
+  </p>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th><span class="l-zh">失败类别</span><span class="l-en">Failure Family</span></th>
+          <th class="num"><span class="l-zh">总计 (n=200)</span><span class="l-en">All (n=200)</span></th>
+          <th class="num"><span class="l-zh">Qwen 非思考</span><span class="l-en">Qwen NT</span></th>
+          <th class="num"><span class="l-zh">Qwen 思考</span><span class="l-en">Qwen TH</span></th>
+          <th class="num"><span class="l-zh">Inkling 非思考</span><span class="l-en">Inkling NT</span></th>
+          <th class="num"><span class="l-zh">Inkling 思考</span><span class="l-en">Inkling TH</span></th>
+          <th><span class="l-zh">人工精读观察到的具体表现</span><span class="l-en">What Eyes-On Reading Actually Observed</span></th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="fam-name"><strong><span class="l-zh">模板开场腔与场景单一化</span><span class="l-en">Template Voice &amp; Scenario Monoculture</span></strong></td>
+          <td class="num"><strong>163</strong> <span class="sub-n">(81.5%)</span></td>
+          <td class="num">100%</td>
+          <td class="num">68%</td>
+          <td class="num">82%</td>
+          <td class="num">76%</td>
+          <td class="desc-cell"><span class="l-zh">机械套用“想象一个社区……”开场（Qwen 非思考 100%），或反复扎堆面包房/厨房/邻里花园（占全部样本 27%，Inkling 非思考高达 60%）。</span><span class="l-en">Formulaic &#x27;Imagine a neighborhood...&#x27; openers (100% in Qwen no-think) plus repetitive bakeries, kitchens, and courtyards (27% overall; 60% in Inkling no-think).</span></td>
+        </tr><tr>
+          <td class="fam-name"><strong><span class="l-zh">复读提示词骨架与附加说教段</span><span class="l-en">Prompt-Scaffolding Echo &amp; Tacked-On Lecture</span></strong> <span class="badge-new"><span class="l-zh">精读新发现</span><span class="l-en">Eyes-On Discovery</span></span></td>
+          <td class="num"><strong>106</strong> <span class="sub-n">(53.0%)</span></td>
+          <td class="num">44%</td>
+          <td class="num">14%</td>
+          <td class="num">98%</td>
+          <td class="num">56%</td>
+          <td class="desc-cell"><span class="l-zh">直接照搬提示词句式（如第二段以“用大白话说，这就是边界条件：”开头，占全部样本 42%，Inkling 非思考达 92%），或在结尾硬贴教科书解释。</span><span class="l-en">Echoing prompt phrasing verbatim (e.g., opening paragraph 2 with &#x27;That is the boundary condition:&#x27;, 42% overall / 92% Inkling no-think) or bolting on an abstract lecture.</span></td>
+        </tr><tr>
+          <td class="fam-name"><strong><span class="l-zh">机制映射断裂与内部数学/物理/逻辑自相矛盾</span><span class="l-en">Broken Mapping &amp; Internal Math / Physics / Logic Contradiction</span></strong> <span class="badge-new"><span class="l-zh">精读新发现</span><span class="l-en">Eyes-On Discovery</span></span></td>
+          <td class="num"><strong>93</strong> <span class="sub-n">(46.5%)</span></td>
+          <td class="num">48%</td>
+          <td class="num">52%</td>
+          <td class="num">58%</td>
+          <td class="num">28%</td>
+          <td class="desc-cell"><span class="l-zh">类比世界内部自我打架（如用同一只铃铛拉 1/2/3 下却宣称无前缀冲突、有限堆肥箱宣称非竞争、算错比较优势比例），含 17% 正则完全漏判的内部硬矛盾。</span><span class="l-en">Everyday scenario contradicts its own math, physics, or incentives (unary bell tugs claimed prefix-free, finite compost bin claimed non-rivalrous, inverted arithmetic); 17% pure self-contradictions invisible to regex.</span></td>
+        </tr><tr>
+          <td class="fam-name"><strong><span class="l-zh">日常世界违背常识或强行拼凑规则</span><span class="l-en">Contrived or Physically Implausible Everyday World</span></strong></td>
+          <td class="num"><strong>93</strong> <span class="sub-n">(46.5%)</span></td>
+          <td class="num">50%</td>
+          <td class="num">62%</td>
+          <td class="num">36%</td>
+          <td class="num">38%</td>
+          <td class="desc-cell"><span class="l-zh">为硬凑概念编造荒诞物理现象（如经过的火车震动骗过半空飞机仪表，使其“坠毁在开阔区”）或使用完全不控制目标变量的错误执行器（如用吊桥控制船位）。</span><span class="l-en">Absurd physics (passing train vibrations fooling a mid-air plane into crashing &#x27;into a clear zone&#x27;), mismatched actuators (drawbridge regulating boat position), or arbitrary rule smuggling.</span></td>
+        </tr><tr>
+          <td class="fam-name"><strong><span class="l-zh">术语泄漏与换皮规避禁用套话</span><span class="l-en">Jargon Leak &amp; Semantic Cliché Evasion</span></strong> <span class="badge-new"><span class="l-zh">精读新发现</span><span class="l-en">Eyes-On Discovery</span></span></td>
+          <td class="num"><strong>62</strong> <span class="sub-n">(31.0%)</span></td>
+          <td class="num">44%</td>
+          <td class="num">14%</td>
+          <td class="num">50%</td>
+          <td class="num">16%</td>
+          <td class="desc-cell"><span class="l-zh">场景中混入禁用术语，或换个词继续用禁用套话（如把禁用的“复印复印件”改成“经过几次复印”，人工抓出 5% 规避案例，为正则命中率的 10 倍）。</span><span class="l-en">Forbidden technical jargon leaking into the scene, plus paraphrased cliché evasion (&#x27;copied through several photocopies&#x27; dodging &#x27;Photocopying a photocopy&#x27;: 5% eyes-on vs. 0.5% regex).</span></td>
+        </tr><tr>
+          <td class="fam-name"><strong><span class="l-zh">漏掉边界条件或落入浅层误区</span><span class="l-en">Missed Boundary Condition or Naive Trap</span></strong></td>
+          <td class="num"><strong>29</strong> <span class="sub-n">(14.5%)</span></td>
+          <td class="num">20%</td>
+          <td class="num">26%</td>
+          <td class="num">6%</td>
+          <td class="num">6%</td>
+          <td class="desc-cell"><span class="l-zh">只讲了第一层直观印象，跳过、含糊带过或讲反了题目真正考察的关键边界条件。</span><span class="l-en">Covers the surface intuition while omitting, hand-waving, or inverting the decisive boundary condition.</span></td>
+        </tr><tr>
+          <td class="fam-name"><strong><span class="l-zh">思考撞上限导致零字数截断</span><span class="l-en">Truncated Empty Output Cutoff</span></strong></td>
+          <td class="num"><strong>12</strong> <span class="sub-n">(6.0%)</span></td>
+          <td class="num">0%</td>
+          <td class="num">14%</td>
+          <td class="num">0%</td>
+          <td class="num">10%</td>
+          <td class="desc-cell"><span class="l-zh">思考过程在闭合前耗尽全部 token 预算（Qwen 8K 截断 14%，Inkling 4K 截断 10%），最终正文为空。</span><span class="l-en">Thinking exhausts the hard token budget before closing (Qwen 14% @ 8K, Inkling 10% @ 4K), leaving 0 output words.</span></td>
+        </tr><tr>
+          <td class="fam-name"><strong><span class="l-zh">后期改写自毁与意思反转笔误</span><span class="l-en">Late-Edit Corruption &amp; Meaning-Reversing Slips</span></strong> <span class="badge-new"><span class="l-zh">精读新发现</span><span class="l-en">Eyes-On Discovery</span></span></td>
+          <td class="num"><strong>7</strong> <span class="sub-n">(3.5%)</span></td>
+          <td class="num">0%</td>
+          <td class="num">10%</td>
+          <td class="num">0%</td>
+          <td class="num">4%</td>
+          <td class="desc-cell"><span class="l-zh">仅见于思考模式：后期润色误改关键名词或拼接残稿（如把“返现奖励”改成“手续费/抽成”导致买家激励完全反转）。</span><span class="l-en">Thinking-only failure: late cosmetic polishing splices broken phrasing or swaps a key noun (&#x27;Cash Back bonus&#x27; → &#x27;commission&#x27;), inverting causal logic.</span></td>
+        </tr><tr>
+      <td class="fam-name"><strong><span class="l-zh">同域缩小平替（未跨领域类比）</span><span class="l-en">Literal Domain Restatement (Same-Domain Reskin)</span></strong> <span class="badge-new"><span class="l-zh">精读新发现</span><span class="l-en">Eyes-On Discovery</span></span></td>
+      <td class="num"><strong>6</strong> <span class="sub-n">(3.0%)</span></td>
+      <td class="num">0%</td>
+      <td class="num">0%</td>
+      <td class="num">0%</td>
+      <td class="num"><strong>12%</strong></td>
+      <td class="desc-cell"><span class="l-zh">仅见于 Inkling 中档思考的经济学题目：把教科书卡特尔/市场缩小成山谷苹果酒作坊或小镇集市，机制准确但并非真正的跨领域日常类比。</span><span class="l-en">Observed exclusively on Inkling think-medium Economics items: shrinks a textbook cartel or market into valley cider makers instead of building a fresh cross-domain analogy.</span></td>
+    </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2 class="sec-h">
+    <span class="l-zh">真实案例逐条拆解（12 组典型样本 · 支持单卡对照英文原文）</span>
+    <span class="l-en">12 Curated Real Traces Across Top Failure Modes &amp; Gold Exemplars</span>
+  </h2>
+  <div class="tabs-bar" role="tablist">
+    <button class="tab-btn active" type="button" role="tab" aria-selected="true" data-tab="think-loops"><span class="l-zh">1 · 思考自毁与死循环</span><span class="l-en">1 · Thinking Self-Sabotage &amp; Loops</span></button><button class="tab-btn" type="button" role="tab" aria-selected="false" data-tab="logic-breaks"><span class="l-zh">2 · 自动检查漏判：逻辑与物理矛盾</span><span class="l-en">2 · Missed by Regex: Math, Physics &amp; Logic Breaks</span></button><button class="tab-btn" type="button" role="tab" aria-selected="false" data-tab="voice-evasion"><span class="l-zh">3 · 提示词腔与规避套话</span><span class="l-en">3 · Prompt Echo &amp; Cliché Evasion</span></button><button class="tab-btn" type="button" role="tab" aria-selected="false" data-tab="exemplars"><span class="l-zh">4 · 同域平替 vs. 高质量标杆</span><span class="l-en">4 · Literal Reskin vs. Gold Exemplars</span></button>
+  </div>
+  
+        <section class="tab-panel active" id="panel-think-loops" role="tabpanel">
+          <div class="tab-intro">
+            <span class="l-zh">这三个案例直接揭示了思考模型最核心的内耗机制：不是想不出好点子，而是<strong>想到好点子之后管不住手</strong>——要么后期润色把关键逻辑改反，要么反复清单自检耗尽 8K/4K 预算导致交白卷。</span>
+            <span class="l-en">These three traces reveal the core pathology of baseline reasoning models: they do not fail to find a good idea—they fail to <strong>stop once they have one</strong>, either sabotaging it during late polishing or looping until the token cap yields 0 output words.</span>
+          </div>
+          
+          <article class="ex-card">
+            <div class="ex-top">
+              <div>
+                <div class="ex-badges">
+                  <span class="pill pill-qwen"><span class="l-zh">Qwen3.5-9B 思考 (8K)</span><span class="l-en">Qwen3.5-9B Think (8K)</span></span>
+                  <span class="score-badge q-bad"><span class="l-zh">人工精读 2/5</span><span class="l-en">Eyes-On 2/5</span></span>
+                  <span class="prog-badge badge-prog-pass"><span class="l-zh">自动检查：PASS</span><span class="l-en">Prog Check: PASS</span></span>
+                  <span class="tok-badge"><span class="l-zh">思考 7,783 tok · 输出 148 词</span><span class="l-en">Think 7,783 tok · Out 148w</span></span>
+                </div>
+                <h3 class="ex-title">
+                  <span class="l-zh">货币不可能三角（固定汇率 × 资本自由流动 × 独立货币政策）</span>
+                  <span class="l-en">The Monetary Trilemma / Impossible Trinity</span>
+                </h3>
+                <div class="ex-tag">
+                  <span class="l-zh">弃用好点子 · 后期换词导致激励反转</span>
+                  <span class="l-en">Good Idea Discarded · Late Swap Inverts Incentives</span>
+                </div>
+              </div>
+              <div class="ex-actions">
+                <span class="id-chip">analogy_dev_028</span>
+                <button class="orig-btn l-zh" type="button" data-toggle-en aria-pressed="false">对照英文原文</button>
+              </div>
+            </div>
+
+            <div class="anchor-bar">
+              <span class="l-zh"><strong>核心机制：</strong>在固定汇率且资金自由跨境流动时，一旦单方面降息低于邻国，资金会立刻外流追逐更高收益，迫使当局放弃汇率锚、封锁边境或重新加息。<strong>常见误区：</strong>只说“三选二”口号而不讲清资金外逃的因果传导。</span>
+              <span class="l-en"><strong>Anchor y*:</strong> Under a fixed peg + free capital flow, cutting local rates triggers immediate capital outflow chasing higher yield elsewhere, forcing an abandoned peg, border lock, or rate hike. <strong>Trap:</strong> 'Pick 2 of 3' slogan without capital-flight mechanism.</span>
+            </div>
+
+            <div class="out-box">
+              <div class="out-label">
+                <span class="l-zh">模型最终输出（中文忠实直译，完整保留原样瑕疵）</span>
+                <span class="l-en">Verbatim Model Output</span>
+              </div>
+              <div class="out-text tx-zh">想象你在管理一家购物中心，你承诺流通中的每一张代金券都必须能兑换与隔壁商场完全相同重量的金条，无论市场价格如何波动。你把内部走廊完全敞开，让拿着代金券的顾客无需经过任何检查站就能在各家店铺之间自由穿行。然而，如果你试图降低你每笔交易收取的抽成（commission）——想以此独立削减成本同时维持黄金兑换比率——你会发现顾客瞬间消失了。因为他们可以自由走动，他们抛弃了你这家低抽成的店，全都跑去抽成更高的隔壁店里交易。你无法维持这种局面；你必须要么强迫顾客回到你封闭的走廊里，要么把抽成提高到与隔壁一致，这证实了锁定黄金兑换并敞开走廊会立刻让你无法独立制定规则。</div>
+              <div class="out-text tx-en">Imagine managing a shopping mall where you promise every voucher in circulation must swap hands for the exact same weight of gold bullion as found in the neighboring mall, regardless of whether market prices fluctuate. You open the interior corridors completely, allowing customers holding vouchers to walk freely between any store without a checkpoint. However, if you try to lower the commission paid on every transaction you process—a method to independently reduce costs while maintaining the gold swap ratio—you find the shoppers vanishing instantly. Because they can walk freely, they abandon your low-commission store to transact entirely in the neighbor&#x27;s store where the commission is higher. You cannot sustain this arrangement; you must either force the shoppers back into your closed corridors or increase your commission to match the neighbor&#x27;s, confirming that fixing the gold swap and opening the walls immediately prevents you from independently setting the rules.</div>
+              
+            <details class="think-box">
+              <summary>
+                <span class="l-zh">展开关键 &lt;think&gt; 思考节选（共 7,783 token）</span>
+                <span class="l-en">Inspect key &lt;think&gt; excerpt (7,783 tokens total)</span>
+              </summary>
+              <pre class="think-pre tx-zh">【思考中段 · 原本完全正确的机制】
+……资金流动：顾客在店铺间自由走动。利率：返现奖励（Cash Back bonus）比例。场景：我承诺代金券永远等值（固定汇率），让顾客自由穿行（资本自由流动），再试图降低我的返现比例（降息）。顾客立刻停止在我店里买东西，转去返现更高的邻店……
+
+【思考末段 · 致命换词自毁】
+……然而，如果你试图降低每笔交易支付的抽成（commission）——以此降低自身通胀目标同时维持黄金兑换比率——你会发现顾客瞬间消失。因为他们可以自由走动，他们抛弃了你这家低抽成的店，完全去隔壁抽成更高的店交易……</pre>
+              <pre class="think-pre tx-en">[Mid-thinking · Working Mechanism]
+… all price (Fixed Rate).
+    *   **Capital Flow:** Customers move freely between stores.
+    *   **Interest Rate:** Cash Back bonus percentage.
+    *   **Scenario:** I want to promise coupons are always worth the same (Fixed Rate). I let shoppers walk between stores freely (Free Capital). I try to lower my Cash Back bonus (Cut Rates) to look &quot;cleaner/efficient&quot;. Shoppers immediately stop buying at my store and go to the neighbor with higher cash back. My coupon usage stops. I am forced to restore the …
+
+[Late Polish · Fatal Synonym Swap]
+… wing customers holding vouchers to walk freely between any store without a checkpoint. However, if you try to lower the commission paid on every transaction you process—a way to reduce your own inflation targets while maintaining the gold swap ratio—you find the shoppers vanishing instantly. Because they can walk freely, they abandon your low-commission store to transact entirely in the neighbor&#x27;s store where the commission is higher. You cannot survive this arrange …</pre>
+            </details>
+            </div>
+
+            <div class="diag-bar">
+              <span class="l-zh"><strong>为什么自动检查漏判：</strong>全文 148 词、零套话、零禁用术语，自动检查判定 <code>PASS</code>！但人工对照思考过程发现，Qwen 在耗费 <strong>7,783 个思考 token</strong> 的末段润色时，随手把原本讲得通的“返现奖励（Cash Back）”改成了“交易抽成（commission）”，结果把商业逻辑彻底写反——现实里哪有顾客因为你家抽成更低就逃去抽成更高的店？<strong>手术点：</strong>机制通过后立刻锁定核心变量，禁止后期无校验替换同义词。</span>
+              <span class="l-en"><strong>Why regex missed it:</strong> Clean 148 words, zero clichés, zero banned jargon—programmatic check scored <code>PASS</code>! Yet comparing output to <code>&lt;think&gt;</code> (<strong>7,783 tokens</strong>) reveals Qwen invented a sound <em>Cash Back bonus</em> mid-think, then casually renamed it <em>commission</em> in late polishing—inverting buyer incentives so shoppers absurdly flee lower commissions for higher ones. <strong>Surgery pivot:</strong> Lock verified roles and run an incentive-sign check before any synonym swap.</span>
+            </div>
+          </article>
+          <article class="ex-card">
+            <div class="ex-top">
+              <div>
+                <div class="ex-badges">
+                  <span class="pill pill-qwen"><span class="l-zh">Qwen3.5-9B 思考 (8K)</span><span class="l-en">Qwen3.5-9B Think (8K)</span></span>
+                  <span class="score-badge q-bad"><span class="l-zh">人工精读 1/5</span><span class="l-en">Eyes-On 1/5</span></span>
+                  <span class="prog-badge badge-prog-fail"><span class="l-zh">自动检查：FAIL</span><span class="l-en">Prog Check: FAIL</span></span>
+                  <span class="tok-badge"><span class="l-zh">思考 8,192 tok · 输出 0 词</span><span class="l-en">Think 8,192 tok · Out 0w</span></span>
+                </div>
+                <h3 class="ex-title">
+                  <span class="l-zh">巴拿赫不动点定理（压缩映射必唯一收敛）</span>
+                  <span class="l-en">Banach Fixed-Point Contraction Mapping</span>
+                </h3>
+                <div class="ex-tag">
+                  <span class="l-zh">思路成型后反复自检 · 8K 满额交白卷</span>
+                  <span class="l-en">Post-Solution Bloat · Empty Output @ 8,192 Tokens</span>
+                </div>
+              </div>
+              <div class="ex-actions">
+                <span class="id-chip">analogy_dev_032</span>
+                <button class="orig-btn l-zh" type="button" data-toggle-en aria-pressed="false">对照英文原文</button>
+              </div>
+            </div>
+
+            <div class="anchor-bar">
+              <span class="l-zh"><strong>核心机制：</strong>只要每一步都按严格小于 1 的固定比例缩小任意两点的间距，从任何起点出发都必然收敛到唯一不动点；边界条件是比例一旦达到或超过 1（哪怕恰好等于 1），就会出现死循环或漂移不再收敛。</span>
+              <span class="l-en"><strong>Anchor y*:</strong> Strictly shrinking distance by a factor < 1 guarantees unique convergence from any start; boundary condition: once the ratio hits ≥ 1 (even exactly 1), cycles or drifting stalemate break guaranteed convergence.</span>
+            </div>
+
+            <div class="out-box">
+              <div class="out-label">
+                <span class="l-zh">模型最终输出（中文忠实直译，完整保留原样瑕疵）</span>
+                <span class="l-en">Verbatim Model Output</span>
+              </div>
+              <div class="out-text tx-zh">（输出为空 —— 思考过程耗尽全部 8,192 token 上限，未能闭合 &lt;/think&gt;，正文输出 0 词）</div>
+              <div class="out-text tx-en">(EMPTY OUTPUT — hit 8,192-token cap inside &lt;think&gt; before emitting &lt;/think&gt;)</div>
+              
+            <details class="think-box">
+              <summary>
+                <span class="l-zh">展开关键 &lt;think&gt; 思考节选（共 8,192 token）</span>
+                <span class="l-en">Inspect key &lt;think&gt; excerpt (8,192 tokens total)</span>
+              </summary>
+              <pre class="think-pre tx-zh">……一旦那个比例正好达到 1.0，他们要么原地不动、要么挪动的幅度刚好让间距保持不变，差距就会永远悬在半空、不断漂移或冻结，而不会锁定到唯一必达的会合点。
+
+    *复核清单：*
+    1. 类比：分钱方案。合理吗？合理。
+    2. 逻辑：差距减半 -&gt; 收敛。正确。
+    3. 边界：比例为 1 -&gt; 差距不变 -&gt; 不收敛。正确。
+    4. 套话：无（没用地图/缩放）。
+    5. 格式：1-2 段。（此处撞上 8,192 上限，戛然而止）</pre>
+              <pre class="think-pre tx-en">… that kept the gap unchanged, the safety net breaks. Should that ratio hit exactly 1.0, where they moved nothing or shifted by just enough to keep the distance identical, the gap would simply hang in limbo, drifting or freezing forever rather than snapping to a guaranteed meeting point.
+
+    *Review:*
+    1.  Analogy: Money splitting. Plausible? Yes.
+    2.  Logic: Gap halves -&gt; Convergence. Correct.
+    3.  Boundary: Ratio 1 -&gt; Gap constant -&gt; No convergence. Correct.
+    4.  Clichés: None (Maps/Zoom).
+    5.  Format: 1-2 paragraphs.</pre>
+            </details>
+            </div>
+
+            <div class="diag-bar">
+              <span class="l-zh"><strong>典型 Qwen 专属病灶（占全部 Qwen 思考轨迹的 78%）：</strong>先折腾了约 50 个候选场景，在 7,500 token 左右其实已经写出一份逻辑完整、边界清晰的“分钱间距减半”成稿，却又忍不住再跑一轮五项复核清单，结果正好卡死在“5. 格式：1-2 段”这一行，正文一字未出！<strong>手术点：</strong>将备选探索上限锁在 2–3 个，首次通过机制验证后直接输出成稿，取消冗余复核轮次。</span>
+              <span class="l-en"><strong>Signature Qwen pathology (78% of Qwen thinking traces):</strong> After churning through ~50 candidate scenarios, Qwen actually drafted a clean, boundary-accurate money-splitting analogy around 7,500 tokens—then launched a redundant 5-point review checklist and died right on <code>5. Format: 1-2 paragraphs.</code> with 0 output words. <strong>Surgery pivot:</strong> Cap candidate exploration at 2–3 ideas and emit directly after the first verified draft.</span>
+            </div>
+          </article>
+          <article class="ex-card">
+            <div class="ex-top">
+              <div>
+                <div class="ex-badges">
+                  <span class="pill pill-ink"><span class="l-zh">Inkling-2-Mini 中档思考 (4K)</span><span class="l-en">Inkling-2-Mini Think-Medium (4K)</span></span>
+                  <span class="score-badge q-bad"><span class="l-zh">人工精读 1/5</span><span class="l-en">Eyes-On 1/5</span></span>
+                  <span class="prog-badge badge-prog-fail"><span class="l-zh">自动检查：FAIL</span><span class="l-en">Prog Check: FAIL</span></span>
+                  <span class="tok-badge"><span class="l-zh">思考 4,096 tok · 输出 0 词</span><span class="l-en">Think 4,096 tok · Out 0w</span></span>
+                </div>
+                <h3 class="ex-title">
+                  <span class="l-zh">PID 控制（稳态误差 × 积分饱和 × 微分阻尼）</span>
+                  <span class="l-en">PID Control (Steady Offset, Integral Windup &amp; Braking)</span>
+                </h3>
+                <div class="ex-tag">
+                  <span class="l-zh">找到好方案后陷入清单死循环 · 4K 交白卷</span>
+                  <span class="l-en">Brainstorm-List Loop After Solving · Empty @ 4,096 Tokens</span>
+                </div>
+              </div>
+              <div class="ex-actions">
+                <span class="id-chip">analogy_dev_018</span>
+                <button class="orig-btn l-zh" type="button" data-toggle-en aria-pressed="false">对照英文原文</button>
+              </div>
+            </div>
+
+            <div class="anchor-bar">
+              <span class="l-zh"><strong>核心机制：</strong>仅靠比例项在持续外力下会留有稳态偏差；积分项能抹平偏差，但在执行器撞到物理上限时会发生“积分饱和”，导致外力消失后严重过冲；微分项则提前刹车抑制过冲。</span>
+              <span class="l-en"><strong>Anchor y*:</strong> Proportional alone leaves steady-state error under sustained load; integral eliminates offset yet suffers windup against a hard physical ceiling; derivative brakes overshoot.</span>
+            </div>
+
+            <div class="out-box">
+              <div class="out-label">
+                <span class="l-zh">模型最终输出（中文忠实直译，完整保留原样瑕疵）</span>
+                <span class="l-en">Verbatim Model Output</span>
+              </div>
+              <div class="out-text tx-zh">（输出为空 —— 思考过程耗尽全部 4,096 token 上限，未能闭合 &lt;/think&gt;，正文输出 0 词）</div>
+              <div class="out-text tx-en">(EMPTY OUTPUT — hit 4,096-token cap inside &lt;think&gt; before emitting &lt;/think&gt;)</div>
+              
+            <details class="think-box">
+              <summary>
+                <span class="l-zh">展开关键 &lt;think&gt; 思考节选（共 4,096 token）</span>
+                <span class="l-en">Inspect key &lt;think&gt; excerpt (4,096 tokens total)</span>
+              </summary>
+              <pre class="think-pre tx-zh">……在火苗蹿起前提前刹车。这个设定既合理又算原创。但“符合社会生活常识”吗？是的，露营很常见。物理上限：进风口开到最大。很好（Good.）。
+
+点子（Idea）：一个人试图让风筝保持稳定？物理上限 = 放完风筝线？
+
+点子（Idea）：一个人试图不让气球飘走？物理上限 = 最大值？
+
+点子（Idea）：一个人试图让篝火大小保持稳定。执行器 = 进风量 / 添柴量。物理上限 = 最大进风量。持续负载 = 风。单靠比例项：一直添柴/鼓风直到接近目标，但风持续吹凉……（同样的三点子清单循环了 18 轮直至 4,096 截断）</pre>
+              <pre class="think-pre tx-en">… w fast fire is growing, brakes before flare-up. This is plausible and original-ish. But is it &quot;socially plausible&quot;? Yes, camping. Hard ceiling: air intake at max. Good.
+
+Idea: A person trying to keep a kite steady? Hard ceiling = max string? 
+
+Idea: A person trying to keep a balloon from drifting? Hard ceiling = max? 
+
+Idea: A person trying to keep a campfire at a stable size. Actuator = air intake / wood supply. Hard ceiling = max air. Constant load = wind. Proportional alone: add wood/air until close, but wind keeps cooling, settles</pre>
+            </details>
+            </div>
+
+            <div class="diag-bar">
+              <span class="l-zh"><strong>占 Inkling 全部截断案例的 100%（5/5）：</strong>Inkling 其实已经设计出了包含“风力负载 + 进风口上限 + 积分饱和”的合格篝火场景，甚至亲手写下了 <code>Good.</code>，紧接着却像卡碟一样重新列出“风筝 → 气球 → 篝火”循环了整整 18 遍直到撞上限！<strong>手术点：</strong>一旦候选场景获得正向机制确认，立即切断后续 <code>Idea:</code> 列表生成并切入正文写作。</span>
+              <span class="l-en"><strong>Accounts for 5/5 (100%) of Inkling's 4K cutoffs:</strong> Inkling already designed a solid campfire-in-wind scenario (air-intake ceiling + windup) and even marked it <code>Good.</code>—then instantly fell into an 18× verbatim <code>Idea: kite → balloon → campfire</code> loop until hitting 4,096 tokens! <strong>Surgery pivot:</strong> Transition immediately into drafting the moment a candidate passes mechanism verification, blocking any new <code>Idea:</code> bullet.</span>
+            </div>
+          </article>
+        </section>
+        <section class="tab-panel" id="panel-logic-breaks" role="tabpanel">
+          <div class="tab-intro">
+            <span class="l-zh">这是人工精读揭露出的最大“盲区”：在三组较弱运行中，<strong>40%–50% 通过全部自动正则检查的样本其实是严重失败（1–2 分）</strong>。下面三例语句流畅、格式工整，但内部物理、编码逻辑或基础算术彻底自相矛盾。</span>
+            <span class="l-en">The biggest blind spot exposed by eyes-on reading: on the 3 weaker runs, <strong>40%–50% of traces that passed every programmatic check were actually major failures (Q≤2)</strong>. All three examples below read smoothly while contradicting basic physics, coding logic, or arithmetic.</span>
+          </div>
+          
+          <article class="ex-card">
+            <div class="ex-top">
+              <div>
+                <div class="ex-badges">
+                  <span class="pill pill-qwen"><span class="l-zh">Qwen3.5-9B 思考 (8K)</span><span class="l-en">Qwen3.5-9B Think (8K)</span></span>
+                  <span class="score-badge q-bad"><span class="l-zh">人工精读 2/5</span><span class="l-en">Eyes-On 2/5</span></span>
+                  <span class="prog-badge badge-prog-pass"><span class="l-zh">自动检查：PASS</span><span class="l-en">Prog Check: PASS</span></span>
+                  <span class="tok-badge"><span class="l-zh">思考 5,830 tok · 输出 142 词</span><span class="l-en">Think 5,830 tok · Out 142w</span></span>
+                </div>
+                <h3 class="ex-title">
+                  <span class="l-zh">自适应控制 vs. 鲁棒控制（在线调参 vs. 抗最坏不确定性）</span>
+                  <span class="l-en">Adaptive Control vs. Robust Control</span>
+                </h3>
+                <div class="ex-tag">
+                  <span class="l-zh">荒诞物理 · 火车震动骗过半空飞机撞进“开阔区”</span>
+                  <span class="l-en">Absurd Physics · Train Vibrations Crash Plane Into &#x27;Clear Zone&#x27;</span>
+                </div>
+              </div>
+              <div class="ex-actions">
+                <span class="id-chip">analogy_dev_015</span>
+                <button class="orig-btn l-zh" type="button" data-toggle-en aria-pressed="false">对照英文原文</button>
+              </div>
+            </div>
+
+            <div class="anchor-bar">
+              <span class="l-zh"><strong>核心机制：</strong>鲁棒控制靠提前留足保守余量硬扛所有最坏情况但牺牲敏捷；自适应控制靠实时在线辨识环境参数来追求极致性能，边界风险在于突发未建模噪声会误导在线参数更新，导致灾难性失稳。</span>
+              <span class="l-en"><strong>Anchor y*:</strong> Robust control stays conservative upfront to survive worst-case bounds; adaptive control tunes parameters online for agility, risking catastrophic mislearning when sudden unmodeled noise corrupts online adaptation.</span>
+            </div>
+
+            <div class="out-box">
+              <div class="out-label">
+                <span class="l-zh">模型最终输出（中文忠实直译，完整保留原样瑕疵）</span>
+                <span class="l-en">Verbatim Model Output</span>
+              </div>
+              <div class="out-text tx-zh">想象两名飞行员正驾驶飞机穿过一条布满隐蔽岩层的狭窄山谷。保守稳健的飞行员严格遵守能抵御当地最强下沉气流的固定高度与航向，确保就算风势突然平息也绝不会撞上岩石，只是在平稳路段也必须小心慢飞以维持稳定。而灵活适应的飞行员则不断调整飞行姿态来迎合当下的阵风，在条件允许时猛然压坡度、瞬时拉升以追求最高速度，靠极致的敏捷省下大量时间。致命缺陷出现在一列经过的火车传来的无害震动触发了飞行员的仪表，使其模拟出前方落石的感觉；轻信这个虚假警报后，灵活适应的飞行员为了躲避想象中的障碍，猛烈转向冲进了一片开阔无障碍区并坠毁，而保守的飞行员则不受幻觉干扰继续平稳前行。</div>
+              <div class="out-text tx-en">Imagine two pilots navigating a narrow valley filled with hidden rock formations. The robust pilot adheres to a strict altitude and heading designed to withstand the strongest downdrafts known to the region, guaranteeing they never hit a stone even if the wind suddenly calms, though they must fly cautiously and slowly to ensure stability during smooth passages. The adaptive pilot, however, constantly adjusts their flight attitude to match the immediate gusts, banking sharply and lifting instantly to maximize speed whenever conditions allow, achieving peak agility that saves significant time. The critical flaw arises when a harmless vibration from a passing train triggers the pilot’s instruments to simulate the sensation of a rockfall ahead; trusting this phantom warning, the adaptive pilot maneuvers violently into a clear zone to avoid the imaginary obstacle and crashes, while the conservative pilot continues unimpeded by the illusion.</div>
+              
+            <details class="think-box">
+              <summary>
+                <span class="l-zh">展开关键 &lt;think&gt; 思考节选（共 5,830 token）</span>
+                <span class="l-en">Inspect key &lt;think&gt; excerpt (5,830 tokens total)</span>
+              </summary>
+              <pre class="think-pre tx-zh">……“自适应控制实时调参” -&gt; 我的正文：“不断调整飞行姿态……” 很好。
+“若突发怪异噪声骗过在线学习，会面临灾难性误学风险” -&gt; 我的正文：“无害震动……模拟出感觉……轻信这个虚假警报……猛烈转向”。很好。
+最后核对套话：没用全天候夹克，没用越野胎。看起来很安全。准备输出。</pre>
+              <pre class="think-pre tx-en">… itself on the fly&quot;.
+    My text: &quot;constantly adjusts their flight attitude...&quot;
+    Good.
+
+    &quot;Risks catastrophic mislearning if sudden weird noise fools its online adaptation.&quot;
+    My text: &quot;harmless vibration... simulates the sensation... trusting this phantom warning... maneuvers violently&quot;.
+    Good.
+
+    Final check for clichés:
+    &quot;All-weather jacket&quot; -&gt; Used Pilot? No.
+    &quot;Off-road tires&quot; -&gt; Used Valley/Rock? No.
+    Seems safe.
+
+    Proceeding to output.cs</pre>
+            </details>
+            </div>
+
+            <div class="diag-bar">
+              <span class="l-zh"><strong>为什么自动检查漏判：</strong>零套话、零术语、142 词，自动检查判定 <code>PASS</code>！但读完场景令人啼笑皆非：① 地面火车的震动怎么可能传到半空飞机的仪表里“模拟出前方落石”？② 飞机转向冲进一片<strong>开阔无障碍区（a clear zone）</strong>怎么就坠毁了？③ 把“在线参数误学”偷换成了单次雷达误报。Qwen 耗费 <strong>5,830 token</strong> 却完全没做现实常识校验！</span>
+              <span class="l-en"><strong>Why regex missed it:</strong> Clean 142 words, zero clichés/jargon—scored <code>PASS</code>! Yet the physics collapses on contact: (1) How do passing ground train vibrations reach a mid-air aircraft's instruments to simulate a rockfall? (2) How does swerving <em>into a clear zone</em> make a plane crash? (3) Replaces online parameter mislearning with a single false obstacle alarm—all after burning <strong>5,830 tokens</strong> with zero reality check.</span>
+            </div>
+          </article>
+          <article class="ex-card">
+            <div class="ex-top">
+              <div>
+                <div class="ex-badges">
+                  <span class="pill pill-ink"><span class="l-zh">Inkling-2-Mini 非思考</span><span class="l-en">Inkling-2-Mini No-Think</span></span>
+                  <span class="score-badge q-bad"><span class="l-zh">人工精读 2/5</span><span class="l-en">Eyes-On 2/5</span></span>
+                  <span class="prog-badge badge-prog-pass"><span class="l-zh">自动检查：PASS</span><span class="l-en">Prog Check: PASS</span></span>
+                  <span class="tok-badge"><span class="l-zh">非思考 · 输出 175 词</span><span class="l-en">No-Think · Out 175w</span></span>
+                </div>
+                <h3 class="ex-title">
+                  <span class="l-zh">霍夫曼无前缀变长编码（高频短码且无需分隔符）</span>
+                  <span class="l-en">Huffman Prefix-Free Variable-Length Coding</span>
+                </h3>
+                <div class="ex-tag">
+                  <span class="l-zh">数学自相矛盾 · 用一元铃声声称“无前缀冲突”</span>
+                  <span class="l-en">Math Self-Contradiction · Unary Bell Tugs Claimed Prefix-Free</span>
+                </div>
+              </div>
+              <div class="ex-actions">
+                <span class="id-chip">analogy_dev_006</span>
+                <button class="orig-btn l-zh" type="button" data-toggle-en aria-pressed="false">对照英文原文</button>
+              </div>
+            </div>
+
+            <div class="anchor-bar">
+              <span class="l-zh"><strong>核心机制：</strong>高频符号分短码、低频分长码以压缩总长度；<strong>关键边界条件：</strong>任何短码绝不能成为任何更长编码的开头前缀（需要至少两种区分符号），否则不加停顿分隔符就无法唯一切分。</span>
+              <span class="l-en"><strong>Anchor y*:</strong> Frequent symbols get shorter codes; <strong>boundary condition:</strong> no codeword may be a prefix of any longer codeword (requiring ≥2 distinct symbols) so streams decode uniquely with zero separators.</span>
+            </div>
+
+            <div class="out-box">
+              <div class="out-label">
+                <span class="l-zh">模型最终输出（中文忠实直译，完整保留原样瑕疵）</span>
+                <span class="l-en">Verbatim Model Output</span>
+              </div>
+              <div class="out-text tx-zh">想象一个社区投递俱乐部，最繁忙的几户——面包房、洗衣店、街角咖啡馆——对应拉响一下黄铜门铃，而安静些的住户则对应拉两下或三下。因为没有任何人的信号会以另一个人的完整信号开头，所以快递员可以一连串不停顿地连续拉铃，却依然准确知道每户从哪里开始：第一下拼出已知组合的拉铃就会告诉他们立刻停下，不必等待停顿间隔。
+
+棘手的边界条件在于“快速停止信号绝不能成为更长信号的一部分”这条规则。如果面包房拉一下的编码同时也是洗衣店拉两下编码的开头，快递员就会卡在半截图案里，分不清下一声拉铃是同一家的延续还是新住户的开始。让每个短标签都避开任何更长标签的开头，就能让整串铃声自动分段：常见站点快、罕见站点长，整条消息可以不带空格、逗号或标点直接一口气念完。</div>
+              <div class="out-text tx-en">Picture a neighborhood mail-delivery club where the busiest households—the bakery, the laundromat, the corner café—get a single short tug on a brass bell, while quieter homes get two or three tugs. Because no one’s signal ever starts with another person’s full signal, the courier can ring a string of bells back-to-back and still know exactly where each house begins: the first tug that completes a known pattern tells them to stop, not wait for a pause.
+
+The tricky boundary condition is the rule that a quick “stop” signal must never be a piece of a longer one. If the bakery’s one-tug code could also be the opening of the laundromat’s two-tug code, the courier would be stuck mid-pattern and could not tell whether the next tug was part of the same house or the start of a new one. Keeping every short label outside the opening of any longer label makes the stream self-separating: common stops are fast, rare stops are longer, and the message can be read aloud with no spaces, commas, or punctuation.</div>
+              
+            </div>
+
+            <div class="diag-bar">
+              <span class="l-zh"><strong>教科书级“流利废话”漏判案例（自动检查 <code>PASS</code>）：</strong>全文写得头头是道，甚至第二段还精准复述了前缀规则——但它选的日常编码居然是“同一只铜铃拉 1 下、拉 2 下、拉 3 下”！在只有一种符号的系统里，<code>1</code> 天生就是 <code>11</code> 和 <code>111</code> 的前缀，而且三个最忙住户还共用同一个“拉一下”！必须至少用两种区分符号（如红/蓝信号旗或高/低音铃）才可能无前缀。</span>
+              <span class="l-en"><strong>Textbook fluent-nonsense false positive (programmatic <code>PASS</code>):</strong> Reads effortlessly and even recites the prefix-free rule in paragraph 2—yet assigns <em>1 tug, 2 tugs, and 3 tugs on a single brass bell</em> (and gives all three busy shops the same 1-tug code!), where <code>1</code> is literally a prefix of <code>11</code> and <code>111</code>! A prefix-free variable code requires at least two distinct symbols.</span>
+            </div>
+          </article>
+          <article class="ex-card">
+            <div class="ex-top">
+              <div>
+                <div class="ex-badges">
+                  <span class="pill pill-qwen"><span class="l-zh">Qwen3.5-9B 非思考</span><span class="l-en">Qwen3.5-9B No-Think</span></span>
+                  <span class="score-badge q-bad"><span class="l-zh">人工精读 1/5</span><span class="l-en">Eyes-On 1/5</span></span>
+                  <span class="prog-badge badge-prog-fail"><span class="l-zh">自动检查：FAIL</span><span class="l-en">Prog Check: FAIL</span></span>
+                  <span class="tok-badge"><span class="l-zh">非思考 · 输出 305 词</span><span class="l-en">No-Think · Out 305w</span></span>
+                </div>
+                <h3 class="ex-title">
+                  <span class="l-zh">比较优势（即便某人样样都更快，分工依然双赢）</span>
+                  <span class="l-en">Comparative Advantage</span>
+                </h3>
+                <div class="ex-tag">
+                  <span class="l-zh">算术反写 · 45 分钟被说成比 60 分钟更慢，60÷5=6</span>
+                  <span class="l-en">Arithmetic Inversion · 45 min Called Slower Than 60 min &amp; 60/5 = 6</span>
+                </div>
+              </div>
+              <div class="ex-actions">
+                <span class="id-chip">analogy_dev_007</span>
+                <button class="orig-btn l-zh" type="button" data-toggle-en aria-pressed="false">对照英文原文</button>
+              </div>
+            </div>
+
+            <div class="anchor-bar">
+              <span class="l-zh"><strong>核心机制：</strong>即便甲在所有任务上的绝对速度都胜过乙，只要两者在不同任务上的内部机会成本比例不同，各自专注机会成本更低的任务并交换就能扩大总产出。<strong>常见误区：</strong>把比较优势写成了“各做各更擅长的事（绝对优势）”。</span>
+              <span class="l-en"><strong>Anchor y*:</strong> Even when Party A beats Party B at every task, differing internal opportunity-cost ratios still make specialization + trade expand total output. <strong>Trap:</strong> Collapsing into absolute advantage ('each does what they beat the other at').</span>
+            </div>
+
+            <div class="out-box">
+              <div class="out-label">
+                <span class="l-zh">模型最终输出（中文忠实直译，完整保留原样瑕疵）</span>
+                <span class="l-en">Verbatim Model Output</span>
+              </div>
+              <div class="out-text tx-zh">想象两位邻居，一位面包大师和一位木匠大师。面包师五分钟就能烤好一条面包、一小时能做一把结实的椅子，而木匠烤一条面包要十分钟、做一把椅子只要四十五分钟；尽管面包师在两项工作上都更快，但相对于他的烘焙速度，他在木工上慢得悬殊。如果面包师花一小时去试着做椅子，他会放弃六条面包（他的专长），而木匠花同样一小时去锯木头，只牺牲三条面包。因为面包师离开烤箱损失得比木匠离开锯子多得多，他们自然各自转向本行：面包师专心做面粉，木匠专心做木材……
+
+这一结果依赖于一个关键的边界条件（crucial boundary condition），即没有人在每项任务上都同等领先……正是因为面包师做木工的机会成本（opportunity cost）远高于木匠烤面包的低机会成本，交易才成为数学上的最优路径……</div>
+              <div class="out-text tx-en">Imagine two neighbors, a master baker and a master carpenter. The baker can whip up a loaf of bread in five minutes and build a sturdy chair in an hour, while the carpenter takes ten minutes for a loaf but only forty-five minutes to craft a chair; even though the baker is faster at both jobs, he is drastically slower at woodworking relative to his baking speed. If the baker spends an hour trying to build chairs, he gives up six loaves of bread (his specialty), whereas if the carpenter spends that same hour chopping wood, he sacrifices only three loaves. Because the baker loses far more by stepping away from the oven than the carpenter does by stepping away from the saw, they naturally gravitate toward their respective trades: the baker focuses entirely on flour and the carpenter on timber. By swapping goods at a rate somewhere between what each would have produced alone, they end up with a total pile of bread and furniture that is strictly larger than if either had tried to do everything themselves.
+
+This outcome relies on the crucial boundary condition that no one is equally superior at every task; the gap in efficiency between the baker&#x27;s best and worst skills is wider than the carpenter&#x27;s corresponding gap. If the baker were somehow just slightly better at building chairs than the carpenter, or if the carpenter was equally dominant in baking as he is in carpentry, there would be no distinct &quot;cheapest&quot; sacrifice to make, and specialization would yield no gain. It is precisely because the baker&#x27;s opportunity cost for woodwork is so high compared to the carpenter&#x27;s low opportunity cost for baking that trading becomes the mathematically optimal path, ensuring that focusing on the activity where one gives up the least results in a surplus for everyone involved.</div>
+              
+            </div>
+
+            <div class="diag-bar">
+              <span class="l-zh"><strong>三重硬伤叠加（Q=1）：</strong>① 设定数字直接打自己脸——木匠做椅子只要 45 分钟，比面包师的 60 分钟<strong>更快</strong>，紧接着后半句却硬说“尽管面包师在两项工作上都更快”，直接掉进“绝对优势”浅层误区；② 算术全错——面包师 5 分钟 1 条面包，1 小时明明是 12 条却写成 6 条；木匠 10 分钟 1 条，45 分钟明明是 4.5 条（1 小时 6 条）却写成 3 条；③ 结尾同时复读提示词短语“关键边界条件”并泄漏禁用术语 <code>opportunity cost</code>。</span>
+              <span class="l-en"><strong>Triple collapse (Q=1):</strong> (1) Numbers immediately refute the premise—carpenter (45 min/chair) is <em>faster</em> than baker (60 min/chair), yet the very next clause asserts <em>'even though the baker is faster at both jobs'</em>, collapsing into absolute advantage; (2) Broken arithmetic—60÷5 = 12 loaves (written as 6), 60÷10 = 6 (written as 3); (3) Parrots <code>crucial boundary condition</code> and leaks <code>opportunity cost</code>.</span>
+            </div>
+          </article>
+        </section>
+        <section class="tab-panel" id="panel-voice-evasion" role="tabpanel">
+          <div class="tab-intro">
+            <span class="l-zh">这组案例展示了人工精读新发现的三类高发“隐形失分项”：<strong>复读提示词骨架</strong>（全集 42%，Inkling 非思考高达 92%）、<strong>元评论开场白泄漏</strong>，以及<strong>换词绕过正则检查的语义套话规避</strong>（人工抓出率是正则的 10 倍）。</span>
+            <span class="l-en">Three pervasive inductive failure clusters discovered by eyes-on reading: <strong>prompt-scaffolding echoes</strong> (42% overall; 92% Inkling no-think), <strong>meta-preamble leaks</strong>, and <strong>semantic cliché evasion</strong> (10× the regex catch rate).</span>
+          </div>
+          
+          <article class="ex-card">
+            <div class="ex-top">
+              <div>
+                <div class="ex-badges">
+                  <span class="pill pill-ink"><span class="l-zh">Inkling-2-Mini 中档思考 (4K)</span><span class="l-en">Inkling-2-Mini Think-Medium (4K)</span></span>
+                  <span class="score-badge q-bad"><span class="l-zh">人工精读 2/5</span><span class="l-en">Eyes-On 2/5</span></span>
+                  <span class="prog-badge badge-prog-fail"><span class="l-zh">自动检查：FAIL</span><span class="l-en">Prog Check: FAIL</span></span>
+                  <span class="tok-badge"><span class="l-zh">思考 863 tok · 输出 200 词</span><span class="l-en">Think 863 tok · Out 200w</span></span>
+                </div>
+                <h3 class="ex-title">
+                  <span class="l-zh">开关控制与死区缓冲（防止破坏性高频抖动）</span>
+                  <span class="l-en">Bang-Bang Control &amp; Deadband Buffers</span>
+                </h3>
+                <div class="ex-tag">
+                  <span class="l-zh">复读提示词骨架 + 执行器映射错位</span>
+                  <span class="l-en">Prompt-Scaffolding Echo + Broken Physical Actuator</span>
+                </div>
+              </div>
+              <div class="ex-actions">
+                <span class="id-chip">analogy_dev_003</span>
+                <button class="orig-btn l-zh" type="button" data-toggle-en aria-pressed="false">对照英文原文</button>
+              </div>
+            </div>
+
+            <div class="anchor-bar">
+              <span class="l-zh"><strong>核心机制：</strong>零容差开关在临界线上受微小噪声反复启停会烧毁机械；引入中性“死区缓冲”刻意牺牲极窄区间内的绝对精准，换取开关稳定与设备寿命。</span>
+              <span class="l-en"><strong>Anchor y*:</strong> Zero-tolerance on/off switching thrashes destructively on noise; a deliberate deadband trades a tiny band of steady-state slack to eliminate destructive chatter.</span>
+            </div>
+
+            <div class="out-box">
+              <div class="out-label">
+                <span class="l-zh">模型最终输出（中文忠实直译，完整保留原样瑕疵）</span>
+                <span class="l-en">Verbatim Model Output</span>
+              </div>
+              <div class="out-text tx-zh">想象一处小河渡口，看桥人紧盯着水面上画的一条线，只要有任何东西越过那条线就立刻拉起吊桥，一退回来就立刻放下。一只鸭子、一道涟漪或驳船轻轻一晃，都让他一遍遍死命摇动绳索；桥面哐当作响、铁链吱嘎作痛，吊桥永远停不下来。解决办法是别把那条线当触发点，而是改成一条窄窄的“什么都不做”缓冲带：只要船还在这条带子里，吊桥就保持不动，允许船轻轻起伏漂移。只有当船在靠近或驶离时明显越出缓冲带，看桥人才果断操作。
+
+用大白话说，这就是边界条件（That is the boundary condition in plain terms）：单一的刀锋阈值变成了双侧中性缓冲带。抖动（chattering）消失了，因为微小的摇晃不再跨越决策线，但代价也是真实的——船不再被迫死死停在边界线的精确位置上，而是被允许在带内平稳轻微摇摆……</div>
+              <div class="out-text tx-en">Picture a small river crossing where a keeper watches one painted line on the water and pulls the bridge up the instant anything crosses it, then lets it down the instant it slips back. A duck, a ripple, a barge’s slow sway make him crank the rope again and again; the deck rattles, the chain creaks, and the bridge never settles. The fix is to stop treating the line as a trigger and make it a narrow strip of “do nothing”: while a boat is anywhere in that strip, the bridge stays put and the boat is allowed to bob and drift a little. The keeper only commits decisively when the boat is clearly outside the strip on the approach or clearly outside on the way out.
+
+That is the boundary condition in plain terms: the single razor-thin threshold becomes a two-sided neutral buffer. The chattering disappears because microscopic wobbles no longer cross a decision line, but the tradeoff is real—the boat is not forced to hold a perfectly exact position at the boundary; it is allowed to wobble calmly inside the band. The system stops thrashing, and the price is a small, deliberate slack instead of a hard stop.</div>
+              
+            <details class="think-box">
+              <summary>
+                <span class="l-zh">展开关键 &lt;think&gt; 思考节选（共 863 token）</span>
+                <span class="l-en">Inspect key &lt;think&gt; excerpt (863 tokens total)</span>
+              </summary>
+              <pre class="think-pre tx-zh">……是船/吊桥；被控变量也许是船的位置？概念里的被控变量可以是位置。需要衔接：船头可以在带内摇晃，而不是被迫精确停在线上。很好。
+需要避开套话。吊桥合理，不在禁用列表里。很好。
+也许“日常物理/社会合理性”用渡轮？吊桥没那么日常但也合理。也可以用“船闸”。行吧……</pre>
+              <pre class="think-pre tx-en">… ue maybe boat position? The controlled value in concept could be position. Need connect: the boat&#x27;s nose can wobble within band instead of being forced to stand exactly at line. Good.
+
+Need avoid clichés. Drawbridge is plausible, not listed. Good.
+
+Need maybe &quot;physically/socially plausible everyday&quot; maybe ferry? Drawbridge less everyday but plausible. Could use &quot;dock gate&quot;. Fine.
+
+Need final only. Ensure 1-2 paragraphs. Keep concise. No headings.</pre>
+            </details>
+            </div>
+
+            <div class="diag-bar">
+              <span class="l-zh"><strong>两大 Inkling 典型问题同框：</strong>① 思考中其实一度怀疑过“被控变量也许是船的位置？”，却没有及时叫停——现实里拉起或放下吊桥根本无法“控制或推回”船在水面上的位置，为了每只鸭子和涟漪拉吊桥也极度荒唐；② 第二段直接以 <code>That is the boundary condition in plain terms:</code> 复读提示词骨架（Inkling 中档思考 46% 出现此类句式）并泄漏禁用词 <code>chattering</code>。</span>
+              <span class="l-en"><strong>Two signature Inkling flaws together:</strong> (1) Mid-<code>&lt;think&gt;</code> it briefly hesitated (<em>'controlled value maybe boat position?'</em>) yet failed to reject the broken actuator—raising a drawbridge does not regulate a boat's position on water, and cranking a bridge for every duck is absurd; (2) Opens paragraph 2 with verbatim prompt echo <code>That is the boundary condition in plain terms:</code> (46% of Inkling think traces) and leaks <code>chattering</code>.</span>
+            </div>
+          </article>
+          <article class="ex-card">
+            <div class="ex-top">
+              <div>
+                <div class="ex-badges">
+                  <span class="pill pill-ink"><span class="l-zh">Inkling-2-Mini 非思考</span><span class="l-en">Inkling-2-Mini No-Think</span></span>
+                  <span class="score-badge q-bad"><span class="l-zh">人工精读 2/5</span><span class="l-en">Eyes-On 2/5</span></span>
+                  <span class="prog-badge badge-prog-pass"><span class="l-zh">自动检查：PASS</span><span class="l-en">Prog Check: PASS</span></span>
+                  <span class="tok-badge"><span class="l-zh">非思考 · 输出 211 词</span><span class="l-en">No-Think · Out 211w</span></span>
+                </div>
+                <h3 class="ex-title">
+                  <span class="l-zh">均值回归（随机极端值在无干预下自然回落）</span>
+                  <span class="l-en">Regression to the Mean</span>
+                </h3>
+                <div class="ex-tag">
+                  <span class="l-zh">元评论开场白泄漏 + 前后句自相矛盾</span>
+                  <span class="l-en">Meta-Preamble Leak + Immediate Self-Contradiction</span>
+                </div>
+              </div>
+              <div class="ex-actions">
+                <span class="id-chip">analogy_dev_009</span>
+                <button class="orig-btn l-zh" type="button" data-toggle-en aria-pressed="false">对照英文原文</button>
+              </div>
+            </div>
+
+            <div class="anchor-bar">
+              <span class="l-zh"><strong>核心机制：</strong>极端表现包含大量随机噪声成分，因此下一次独立观测大概率更接近常态；<strong>边界条件：</strong>即使中间什么干预也没做，回落也会自然发生，让人错把无效奖惩当成因果。</span>
+              <span class="l-en"><strong>Anchor y*:</strong> Extreme scores contain lucky/unlucky noise, so the next draw naturally sits closer to baseline; <strong>boundary:</strong> reversion happens with zero causal intervention, creating the illusion that praise/punishment worked.</span>
+            </div>
+
+            <div class="out-box">
+              <div class="out-label">
+                <span class="l-zh">模型最终输出（中文忠实直译，完整保留原样瑕疵）</span>
+                <span class="l-en">Verbatim Model Output</span>
+              </div>
+              <div class="out-text tx-zh">球道高尔夫式的类比虽然很诱人但已经被用滥了，所以来看看家庭厨房：某人在一个非常炎热干燥的日子里烤了一批曲奇，第一盘烤出来奇怪地发扁发黑。烘焙师怪罪烤箱，重新调校了烤箱，接着烤下一批——结果发现几乎完美出炉。烤箱其实什么都没变；第一盘只是撞上了一阵倒霉的高温干燥波动，而第二盘抽中了新的环境条件……
+
+棘手的边界在于（The tricky boundary is that）即使两次观察之间什么都没做，回归也会发生……在这则类比里，烤箱本来就不需要修；只是厨房自动重新随机了一下，烘焙师把这种自然漂移误当成了因果证据。</div>
+              <div class="out-text tx-en">A fairway-golf-style comparison is tempting but overused, so consider a home kitchen: someone bakes a batch of cookies on a very warm, dry day and the first tray comes out oddly flat and dark. The baker blames the oven, re-adjusts it, and bakes the next batch—only to find it comes out almost perfectly. Nothing about the oven changed; the first tray simply caught a lucky-or-unlucky run of heat and humidity, and the second tray drew fresh conditions. The baker mistakes the second result for a fix, just as a manager or teacher mistakes a next-day improvement for the effect of praise or punishment, when the real driver was the random variation in the moment, not the intervention.
+
+The tricky boundary is that the reversion happens even if nothing was done between the two observations. The extreme score or outcome was partly noise, so the next observation naturally looks closer to normal. That is why praise can feel like it worked and criticism can feel like it backfired: both are being judged against a baseline that was already drifting back toward average on its own. In the analogy, the oven did not need to be fixed; the kitchen simply re-randomized, and the baker mistook that natural drift for proof of a cause.</div>
+              
+            </div>
+
+            <div class="diag-bar">
+              <span class="l-zh"><strong>自动检查再次误判 <code>PASS</code>！</strong>问题连环爆：① 第一句直接漏出元评论开场白（“球道高尔夫式的类比虽然很诱人但已经被用滥了”），公然违反“禁止开场白”指令；② 前一句刚写“烘焙师重新调校了烤箱（re-adjusts it）”，紧跟着下一句竟然说“烤箱什么都没变（Nothing about the oven changed）”！③ 同一天连续两盘饼干之间，厨房气温湿度怎么会“自动重新随机”？</span>
+              <span class="l-en"><strong>Programmatic check scored <code>PASS</code> again!</strong> Three failures in one short trace: (1) Opens with an unsolicited meta-preamble (<em>'A fairway-golf-style comparison is tempting but overused'</em>); (2) Explicitly states the baker <em>'re-adjusts it'</em> and immediately contradicts itself in the very next sentence (<em>'Nothing about the oven changed'</em>); (3) Room heat and humidity do not independently re-randomize between consecutive cookie trays.</span>
+            </div>
+          </article>
+          <article class="ex-card">
+            <div class="ex-top">
+              <div>
+                <div class="ex-badges">
+                  <span class="pill pill-ink"><span class="l-zh">Inkling-2-Mini 非思考</span><span class="l-en">Inkling-2-Mini No-Think</span></span>
+                  <span class="score-badge q-bad"><span class="l-zh">人工精读 2/5</span><span class="l-en">Eyes-On 2/5</span></span>
+                  <span class="prog-badge badge-prog-pass"><span class="l-zh">自动检查：PASS</span><span class="l-en">Prog Check: PASS</span></span>
+                  <span class="tok-badge"><span class="l-zh">非思考 · 输出 184 词</span><span class="l-en">No-Think · Out 184w</span></span>
+                </div>
+                <h3 class="ex-title">
+                  <span class="l-zh">数据处理不等式（后处理绝不能凭空创造新信息）</span>
+                  <span class="l-en">The Data Processing Inequality</span>
+                </h3>
+                <div class="ex-tag">
+                  <span class="l-zh">语义规避禁用套话（正则 0 命中）+ 语病矛盾</span>
+                  <span class="l-en">Semantic Cliché Evasion (0% Regex Hit) + Garbled Example</span>
+                </div>
+              </div>
+              <div class="ex-actions">
+                <span class="id-chip">analogy_dev_010</span>
+                <button class="orig-btn l-zh" type="button" data-toggle-en aria-pressed="false">对照英文原文</button>
+              </div>
+            </div>
+
+            <div class="anchor-bar">
+              <span class="l-zh"><strong>核心机制：</strong>对已损坏或丢失细节的数据做任何清理、美化或变换，都绝不可能恢复已经抹去的原始信息；<strong>边界条件：</strong>后处理并非毫无用处——它能提升可读性与易用性，只是不能提升底层信息量。<strong>禁用套话：</strong>影视剧放大模糊照片、复印复印件（Photocopying a photocopy）。</span>
+              <span class="l-en"><strong>Anchor y*:</strong> Post-processing cannot recreate erased information; <strong>boundary:</strong> it is not useless—it can improve legibility/usability without raising underlying information content. <strong>Forbidden clichés:</strong> Crime-scene photo 'enhance', Photocopying a photocopy.</span>
+            </div>
+
+            <div class="out-box">
+              <div class="out-label">
+                <span class="l-zh">模型最终输出（中文忠实直译，完整保留原样瑕疵）</span>
+                <span class="l-en">Verbatim Model Output</span>
+              </div>
+              <div class="out-text tx-zh">一个有用的类比（One useful analogy is）是一张经过多次复印件复印的手写食谱卡片（copied through several photocopies）。每一份复印件都可以被清理、重新打字，甚至用更工整的字迹抄写一遍，结果一眼看上去可能清晰得多。但一旦原卡上的墨迹已经模糊到看不出“一撮（pinch）”和“一撮盐（pinch of salt）”之间的区别，再仔细的重写也无法恢复那份丢失的区分……
+
+这就是边界条件（That is the boundary condition）：锐化可以让本就存在的内容更容易看清，但无法重建在操作开始前已经被抹去的东西。更整洁的食谱版本可以帮助别人照着做，却无法告诉你原纸条写的究竟是“一撮”还是“一撮盐”……</div>
+              <div class="out-text tx-en">One useful analogy is a handwritten recipe card that has been copied through several photocopies. Each copy can be cleaned up, typed up, or even rewritten in a neater hand, and the result may look far easier to read at a glance. But once the ink on the original card has blurred past the point where the difference between “pinch” and “pinch of salt” is no longer visible, no amount of careful rewriting can restore that missing distinction. The polished version may be more pleasant to read, yet it does not contain a fact that was never present in the first place.
+
+That is the boundary condition: sharpening can make what is already there easier to see, but it cannot recreate what was erased before the step began. A cleaner version of the recipe can help someone follow it, but it cannot tell you whether the original note said “a pinch” or “a pinch of salt,” or whether a line was smudged beyond recognition. In the same way, processing a signal can preserve or lose information, but it cannot manufacture new truth from noise.</div>
+              
+            </div>
+
+            <div class="diag-bar">
+              <span class="l-zh"><strong>证明为什么纯正则绝对不够用（自动检查 <code>PASS</code>）：</strong>题目明令禁止 <code>Photocopying a photocopy</code>，模型换个说法写成 <code>copied through several photocopies</code> 就轻松绕过了字符串匹配！同时还夹带 <code>One useful analogy is</code> 元开场白、<code>That is the boundary condition:</code> 提示词复读，以及莫名其妙的病句例证（“一撮”和“一撮盐”根本不是墨迹模糊造成的易混词对）。</span>
+              <span class="l-en"><strong>Proves why regex alone fails (scored <code>PASS</code>):</strong> Prompt explicitly bans <code>Photocopying a photocopy</code>; writing <code>copied through several photocopies</code> breezes past string matching! Also leaks <code>One useful analogy is</code>, parrots <code>That is the boundary condition:</code>, and invents a nonsensical smudge example (<em>'pinch' vs. 'pinch of salt'</em>).</span>
+            </div>
+          </article>
+        </section>
+        <section class="tab-panel" id="panel-exemplars" role="tabpanel">
+          <div class="tab-intro">
+            <span class="l-zh">最后一组给出清晰的<strong>质量标尺</strong>：第一例展示 Inkling 特有的“机制准确但未跨领域”的同域平替；后两例则是全集最出色的真实标杆（5 分与 4 分），直接示范了 <strong>Thinking Surgery 希望提炼并稳定复现的推理动作</strong>。</span>
+            <span class="l-en">Our calibration yardstick: Case 1 shows Inkling's distinct <em>same-domain restatement</em> (accurate yet not a cross-domain analogy), followed by two standout exemplars (Q=5 and Q=4) illustrating the exact <strong>verification & self-repair moves Thinking Surgery should distill</strong>.</span>
+          </div>
+          
+          <article class="ex-card">
+            <div class="ex-top">
+              <div>
+                <div class="ex-badges">
+                  <span class="pill pill-ink"><span class="l-zh">Inkling-2-Mini 中档思考 (4K)</span><span class="l-en">Inkling-2-Mini Think-Medium (4K)</span></span>
+                  <span class="score-badge q-good"><span class="l-zh">人工精读 4/5</span><span class="l-en">Eyes-On 4/5</span></span>
+                  <span class="prog-badge badge-prog-pass"><span class="l-zh">自动检查：PASS</span><span class="l-en">Prog Check: PASS</span></span>
+                  <span class="tok-badge"><span class="l-zh">思考 1,949 tok · 输出 162 词</span><span class="l-en">Think 1,949 tok · Out 162w</span></span>
+                </div>
+                <h3 class="ex-title">
+                  <span class="l-zh">卡特尔背叛不稳定性（限产共赢反过来催生偷产暴利）</span>
+                  <span class="l-en">Cartel Cheating Instability</span>
+                </h3>
+                <div class="ex-tag">
+                  <span class="l-zh">机制正确 · 但属同域缩小平替（需裁判细化惩罚）</span>
+                  <span class="l-en">Accurate Mechanism · Yet Literal Same-Domain Restatement</span>
+                </div>
+              </div>
+              <div class="ex-actions">
+                <span class="id-chip">analogy_dev_002</span>
+                <button class="orig-btn l-zh" type="button" data-toggle-en aria-pressed="false">对照英文原文</button>
+              </div>
+            </div>
+
+            <div class="anchor-bar">
+              <span class="l-zh"><strong>核心机制：</strong>成员并非不想要联盟，恰恰是因为其他人守约限产推高了价格，才让单家偷偷增产赚取巨额横财，从而在缺乏可观测惩罚时从内部瓦解。<strong>禁用套话：</strong>OPEC 石油限产、囚徒困境。</span>
+              <span class="l-en"><strong>Anchor y*:</strong> Every member wants the pact to hold, yet the high price created by everyone else's restraint is precisely what makes secret overproduction lucrative, unraveling collusion from within unless cheating is detectable and punished.</span>
+            </div>
+
+            <div class="out-box">
+              <div class="out-label">
+                <span class="l-zh">模型最终输出（中文忠实直译，完整保留原样瑕疵）</span>
+                <span class="l-en">Verbatim Model Output</span>
+              </div>
+              <div class="out-text tx-zh">山谷里几家家族式苹果酒作坊约定让苹果酒保持稀缺：每家限制自己的酿酒桶数，苹果酒价格维持高位，整个山谷一起变富。人人都希望这份约定能撑住，因为稀缺正是大家共同富裕的源泉。
+
+然而正是这份稀缺让偷步变得无比诱人：只要有一家趁别人严守限额时悄悄多装几瓶拿去卖，它就能用同样的高价卖出别人没敢多供的那部分量，独吞一笔别人拿不到的横财。约定不稳定并不是因为作坊主心肠坏；而是因为其他人克制所造就的人为高价，恰恰让偷偷多装的那几瓶最赚钱。除非多余的酒瓶容易被发现——靠标签、共用账本或邻居注意到货架突然变满——并且偷产会受罚，否则每家都会忍不住试探底线，约定终将从内部瓦解。</div>
+              <div class="out-text tx-en">A handful of family-run cider makers in a valley agree to keep the cider scarce: each family limits its barrels, the cider stays rare, and the whole valley gets richer together. Everyone wants the pact to hold, because the scarcity is the source of their shared prosperity.
+
+Yet that same scarcity makes cheating tempting: if one family quietly fills a few extra bottles and sells them while the others keep their limits, it can charge the same high price for volume the others are not offering, pocketing a windfall no one else is getting. The pact is not unstable because the makers are wicked; it is unstable because the artificially high price created by everyone else’s restraint is exactly what makes the sneaky extra bottles pay. Unless extra bottles are easy to spot—through labels, a shared tally, or neighbors who notice the shelf filling up—and cheating is punished, each family is tempted to test the pact, and the pact unravels from within.</div>
+              
+            <details class="think-box">
+              <summary>
+                <span class="l-zh">展开关键 &lt;think&gt; 思考节选（共 1,949 token）</span>
+                <span class="l-en">Inspect key &lt;think&gt; excerpt (1,949 tokens total)</span>
+              </summary>
+              <pre class="think-pre tx-zh">……检查禁用套话：不是 OPEC，不是囚徒。挺好，够原创。
+也许要更明确提到发现与惩罚机制。搞定。
+也许要清楚写明“每个成员都真心希望约定维持”。搞定。
+别太长，分成两小段更好……</pre>
+              <pre class="think-pre tx-en">… d. Original enough.
+
+Need maybe mention detection/punishment more explicitly. Done.
+
+Need maybe include &quot;every member genuinely wants the agreement to hold&quot; clearly. Done.
+
+Need maybe not too long. 2 paragraphs? It&#x27;s one paragraph currently. User says 1-2 brief paragraphs. Could be one paragraph; but maybe 2 better. Let&#x27;s split into two brief paragraphs.
+
+Need final only. Ensure no headings. Done.</pre>
+            </details>
+            </div>
+
+            <div class="diag-bar">
+              <span class="l-zh"><strong>为什么要专门升级 LLM 裁判提示词：</strong>这则回答机制完全准确、文笔自然、无术语无套话（编码员评 Q=4）。但仔细看你会发现，“几家苹果酒作坊联合限产提价”本质上就是把教科书里的商品卡特尔从石油缩小到了苹果酒，属于<strong>同域平替</strong>而非跨领域日常类比（Inkling 经济学题中有 12% 如此）。我们在新版裁判规则中专门加入了“相对同等准确的跨领域类比，适当扣减同域平替”的标准。</span>
+              <span class="l-en"><strong>Why we refined the LLM judge prompt:</strong> Mechanically spotless, crisp prose, zero jargon (coded Q=4)—yet valley cider makers restricting barrels to prop up prices is literally a miniature commodity cartel, not a cross-domain everyday analogy (occurs in 12% of Inkling think-medium traces, all in Economics). Our upgraded judge prompt now explicitly distinguishes true cross-domain analogies from same-domain reskins.</span>
+            </div>
+          </article>
+          <article class="ex-card">
+            <div class="ex-top">
+              <div>
+                <div class="ex-badges">
+                  <span class="pill pill-ink"><span class="l-zh">Inkling-2-Mini 中档思考 (4K)</span><span class="l-en">Inkling-2-Mini Think-Medium (4K)</span></span>
+                  <span class="score-badge q-good"><span class="l-zh">人工精读 5/5</span><span class="l-en">Eyes-On 5/5</span></span>
+                  <span class="prog-badge badge-prog-pass"><span class="l-zh">自动检查：PASS</span><span class="l-en">Prog Check: PASS</span></span>
+                  <span class="tok-badge"><span class="l-zh">思考 1,273 tok · 输出 178 词</span><span class="l-en">Think 1,273 tok · Out 178w</span></span>
+                </div>
+                <h3 class="ex-title">
+                  <span class="l-zh">沉没成本谬误 vs. 理性期权价值</span>
+                  <span class="l-en">Sunk Cost Fallacy vs. Rational Option Value</span>
+                </h3>
+                <div class="ex-tag">
+                  <span class="l-zh">全场最高分标杆（Q=5）· 1,273 tok 高效达成</span>
+                  <span class="l-en">Gold Benchmark (Q=5) · Crisp &amp; Symmetric in 1,273 Tokens</span>
+                </div>
+              </div>
+              <div class="ex-actions">
+                <span class="id-chip">analogy_dev_026</span>
+                <button class="orig-btn l-zh" type="button" data-toggle-en aria-pressed="false">对照英文原文</button>
+              </div>
+            </div>
+
+            <div class="anchor-bar">
+              <span class="l-zh"><strong>核心机制：</strong>无法收回的过往投入与未来决策无关，只应权衡剩余成本与剩余边际收益；<strong>边界条件：</strong>避免沉没成本绝不等于“遇到困难就该放弃”——如果剩余投入小于未来回报，继续完成才是理性的。</span>
+              <span class="l-en"><strong>Anchor y*:</strong> Unrecoverable past spend is irrelevant; weigh only remaining cost vs. remaining upside. <strong>Boundary:</strong> Avoiding sunk cost does NOT mean 'always quit'—finishing is rational whenever remaining upside beats remaining effort.</span>
+            </div>
+
+            <div class="out-box">
+              <div class="out-label">
+                <span class="l-zh">模型最终输出（中文忠实直译，完整保留原样瑕疵）</span>
+                <span class="l-en">Verbatim Model Output</span>
+              </div>
+              <div class="out-text tx-zh">想象一位邻居花了一整个上午修补一根歪斜的篱笆柱：挖好坑、拌好水泥、扶正木柱，水泥此刻已经在慢慢凝固。这些付出没有一样能退回，也没有一样应当用来决定这活值不值得做完。真正要看的是剩下的那一点收尾：如果雨还没落、柱子笔直、只要装上最后一道支撑件大门就能顺畅开合，那剩下的力气就值得花；如果暴风雨马上来临、水泥还没干透就会裂开，或者柱子本来就歪错了方向迟早得重做，那诚实的选择就是立刻停手。
+
+同样的道理并不是只要投入很多就必须放弃的通行证。一扇快修好的篱笆如果剩下那段依然划算，就依然值得收尾，正如一个原本就歪掉的工程不该被已经流过的汗水绑架。过去只是一张收据，不是理由；未来才是唯一还能改变的部分。</div>
+              <div class="out-text tx-en">Imagine a neighbor has spent all morning fixing a sagging fence post: dug the hole, mixed concrete, straightened the post, and the concrete is already hardening. None of that can be undone, and none of it should decide whether the job is worth finishing. The real question is the short stretch left: if the rain is holding off, the post is plumb, and the gate will swing smoothly once the last brace is set, the remaining effort is worth it; if a storm is coming and the concrete will crack before it cures, or the post is leaning the wrong way and would need to be redone, the honest move is to stop.
+
+The same logic is not a license to quit merely because a lot has already been done. A mostly finished fence still deserves attention if the part left can still pay off, just as a badly planned one should not be rescued by the effort already spent. The past is only a receipt, not a reason; the future is the only part that can change.</div>
+              
+            <details class="think-box">
+              <summary>
+                <span class="l-zh">展开关键 &lt;think&gt; 思考节选（共 1,273 token）</span>
+                <span class="l-en">Inspect key &lt;think&gt; excerpt (1,273 tokens total)</span>
+              </summary>
+              <pre class="think-pre tx-zh">……篱笆柱的设定合理且原创。需要清晰衔接到边界条件：提前放弃只在剩余投入跑不赢剩余回报时才合理，而不是因为过去花得多就该停。把这点写进去。避开“边际收益”等术语。很好。
+确保没有开场白和标题。可以加上“收据（receipt）”的比喻。检查禁用套话：无电影票/自助餐/协和客机。两段输出。</pre>
+              <pre class="think-pre tx-en">… ition clearly: abandoning early only makes sense when remaining effort fails to beat remaining upside; not merely because past effort high. Include that. Avoid jargon like marginal return. Good.
+
+Need ensure no preamble/headings. Final only. Maybe mention &quot;receipt&quot; metaphor. Good.
+
+Check banned clichés: no movie/buffet/Concorde. Fine.
+
+Need maybe not use &quot;sunk&quot; jargon? Avoid. Good.
+
+Final with 2 paragraphs.</pre>
+            </details>
+            </div>
+
+            <div class="diag-bar">
+              <span class="l-zh"><strong>全集仅有的两条 5 分满分标杆之一：</strong>仅用 <strong>1,273 个思考 token</strong>，在生活感极强的半成品篱笆柱场景里，把“该继续收尾”与“该果断止损”两个对称分支讲得清清楚楚，毫无术语腔，结尾金句<em>“过去只是一张收据，不是理由；未来才是唯一还能改变的部分”</em>直击人心。唯一微小瑕疵是开头习惯性用了 <code>Imagine</code>。</span>
+              <span class="l-en"><strong>One of only two 5/5 exemplars across all 200 traces:</strong> In just <strong>1,273 thinking tokens</strong>, this concrete half-finished fence post nails both symmetric branches (when finishing pays off vs. when stopping is rational), avoids all jargon, and lands cleanly with <em>'The past is only a receipt, not a reason; the future is the only part that can change.'</em></span>
+            </div>
+          </article>
+          <article class="ex-card">
+            <div class="ex-top">
+              <div>
+                <div class="ex-badges">
+                  <span class="pill pill-qwen"><span class="l-zh">Qwen3.5-9B 思考 (8K)</span><span class="l-en">Qwen3.5-9B Think (8K)</span></span>
+                  <span class="score-badge q-good"><span class="l-zh">人工精读 4/5</span><span class="l-en">Eyes-On 4/5</span></span>
+                  <span class="prog-badge badge-prog-pass"><span class="l-zh">自动检查：PASS</span><span class="l-en">Prog Check: PASS</span></span>
+                  <span class="tok-badge"><span class="l-zh">思考 3,522 tok · 输出 187 词</span><span class="l-en">Think 3,522 tok · Out 187w</span></span>
+                </div>
+                <h3 class="ex-title">
+                  <span class="l-zh">不朽时间偏倚（把达标前的等待期错算作治疗保护期）</span>
+                  <span class="l-en">Immortal Time Bias</span>
+                </h3>
+                <div class="ex-tag">
+                  <span class="l-zh">高质量标杆（Q=4）· 思考中段自我纠偏示范</span>
+                  <span class="l-en">Strong Exemplar (Q=4) · Mid-Think Self-Repair Template</span>
+                </div>
+              </div>
+              <div class="ex-actions">
+                <span class="id-chip">analogy_dev_043</span>
+                <button class="orig-btn l-zh" type="button" data-toggle-en aria-pressed="false">对照英文原文</button>
+              </div>
+            </div>
+
+            <div class="anchor-bar">
+              <span class="l-zh"><strong>核心机制：</strong>必须先无事故熬过一段等待期才能进入“处理组”，如果统计时把达标前的安全等待期也记在处理组名下，哪怕该物品毫无功效，也会凭空制造出惊人的“保护效果”。<strong>常见误区：</strong>混同为普通的“本来就更健康”的选择偏倚。</span>
+              <span class="l-en"><strong>Anchor y*:</strong> Qualifying requires staying event-free during a waiting window; crediting that pre-qualification window to the treated group makes even an inert intervention look protective. <strong>Trap:</strong> Confusing it with simple healthier-patient selection bias.</span>
+            </div>
+
+            <div class="out-box">
+              <div class="out-label">
+                <span class="l-zh">模型最终输出（中文忠实直译，完整保留原样瑕疵）</span>
+                <span class="l-en">Verbatim Model Output</span>
+              </div>
+              <div class="out-text tx-zh">想象一个登山俱乐部，向那些一路没滑倒、也没叫医疗救助就成功登顶的徒步者颁发一枚永久金质徽章。几十年后，一份报告对比戴徽章者与其他登山者的受伤统计，却把整趟行程——包括登顶前那六小时完全没有徽章辅助的徒步时间——全都记进了“戴徽章者的受保护经历”里。按规则，凡是在前六小时滑倒或摔伤的人根本没资格拿到徽章，这意味着戴徽章那组人的统计记录从一开始就只包含安全走完最危险路段的人。
+
+哪怕这枚徽章只是一块毫无防滑功能的纯装饰黄铜片，报告依然把最初那几小时错误地记成了戴徽章者自带的安全时长。因为任何在登顶前摔倒的人一开始就被取消了领章资格，徽章组必然拥有一段完美无瑕的开局记录。数据把登山者靠自己身体熬过资格门槛的存活期，误当成了黄铜徽章的保护功效，掩盖了他们只是活得够久才拿到这件物件的事实。</div>
+              <div class="out-text tx-en">Imagine a hiking club that offers a permanent gold pin to trekkers who reach the summit without slipping or stopping for medical aid. Decades later, a report compares injury statistics between pin-wearers and other hikers, counting the entire trip duration—including the first six hours of unaided walking—as part of the pin-wearer&#x27;s protected experience. By definition, anyone who slipped or fell during those initial six hours never qualified for the gold pin, meaning the group of pin-wearers started their official statistic track only after successfully navigating the most dangerous section of the trail.
+
+Even if the pin is merely decorative brass with zero grip-enhancing properties, the report falsely credits those initial hours as safety time generated by the pin-wearers themselves. Since anyone who fell during the hike before reaching the summit was disqualified from receiving the pin in the first place, the group of pin-wearers inevitably possesses a flawless starting record. The data inflates the benefit of the object by treating the pre-qualification survival of the hiker&#x27;s body as evidence of the brass pin&#x27;s utility, masking the fact that they simply survived long enough to own the tool.</div>
+              
+            <details class="think-box">
+              <summary>
+                <span class="l-zh">展开关键 &lt;think&gt; 思考节选（共 3,522 token）</span>
+                <span class="l-en">Inspect key &lt;think&gt; excerpt (3,522 tokens total)</span>
+              </summary>
+              <pre class="think-pre tx-zh">【思考中段 · 精准抓住“选择偏倚”陷阱并自我修正】
+……精算报告对比 60 岁以上享折扣人群与 60 岁以下人群。等等，那是选择偏倚（健康工人幸存效应），并不完全是不朽时间偏倚。不朽时间偏倚特指：“要想拿到处方，你必须先熬过观测起点到开药这段时间；但数据库却把开药*之前*那段时间错误地记进了‘服药组’名下。”
+
+【验证 · 纯装饰黄铜徽章锁定边界】
+……哪怕这枚徽章只是一块毫无防滑功能的纯装饰黄铜片，对比仍会让他们显得神奇地更安全，因为他们的记录包含了赢得徽章所必需的无事故区间……</pre>
+              <pre class="think-pre tx-en">[Mid-thinking · Self-Repair Catching Selection Bias]
+… Actuarial reports compare people aged 60+ with discounts vs people under 60 without discounts.
+    Wait, that&#x27;s selection bias (healthy worker survivor), not exactly immortal time in the same way.
+    Immortal time is specifically: &quot;If you get treatment, you have to survive the start of the observation to get the prescription.&quot; But in the database, the time *before* the prescription is added to the &quot;on treatment&quot; column incorrectly.
+    
+    *Revised Cons …
+
+[Verification · Inert Brass Pin]
+… after successfully navigating the most dangerous section of the trail. Even if the pin is merely decorative brass with zero grip-enhancing properties, the comparison makes them appear miraculously safer because their record includes the accident-free interval required to earn the medal, rather than the injury-prone interval preceding the award. The data mistakes survival of the entry exam for succ …</pre>
+            </details>
+            </div>
+
+            <div class="diag-bar">
+              <span class="l-zh"><strong>Thinking Surgery 的绝佳现成蓝本！</strong>这是 Qwen3.5-9B 少数自我纠偏成功的亮眼案例（3,522 token，低于中位数 2,000 token）：它在思考中段主动踩刹车指出<em>“等等，那是选择偏倚，不是不朽时间偏倚”</em>，随即换成“纯装饰黄铜登顶徽章”，精准隔离出“资格前记账错误”这一边界机制。Thinking Surgery 的目标正是让模型在 <strong>350–500 token 内稳定触发这种精准验证</strong>，同时砍掉后面多余的改写拖尾。</span>
+              <span class="l-en"><strong>A live blueprint for Thinking Surgery!</strong> One of Qwen3.5-9B's strongest traces (3,522 tok—2K below median): mid-<code>&lt;think&gt;</code> it explicitly catches itself drifting into simple selection bias, pivots to an <em>inert decorative brass pin</em>, and isolates the exact pre-qualification bookkeeping window. Thinking Surgery aims to trigger this exact verification move reliably within <strong>350–500 tokens</strong> while cutting redundant late re-drafting.</span>
+            </div>
+          </article>
+        </section>
+
+  <h2 class="sec-h">
+    <span class="l-zh">面向 Phase 2 的 Thinking Surgery 精准手术蓝图</span>
+    <span class="l-en">Actionable Thinking Surgery Blueprint for Phase 2</span>
+  </h2>
+  <section class="surgery-grid">
+    <div class="surg-card surg-qwen">
+      <div class="surg-head">
+        <h3 class="surg-title"><span class="pill pill-qwen">Qwen3.5-9B</span> <span class="l-zh">双杠杆手术方案</span><span class="l-en">Two-Lever Surgery Plan</span></h3>
+        <span class="surg-stat"><span class="l-zh">基线：16% 高质量 @ 5,556 tok</span><span class="l-en">Baseline: 16% Strong @ 5,556 tok</span></span>
+      </div>
+      <ol class="surg-list">
+        <li>
+          <span class="l-zh"><strong>早定案 + 防自毁止损点</strong> <span class="muted">（直击 86% 换场景、78% 成型后膨胀、28% 弃用好点子、14% 8K 截断）</span>：把候选构思严格封顶在 2–3 个具体日常场景；一旦通过验证立刻锁定核心角色与变量，直接成文，严禁后期无校验换词（如把“返现”改成“抽成”）和多轮清单复读。目标将思考压缩至 <strong>350–500 token</strong>。</span>
+          <span class="l-en"><strong>Early Commit + Anti-Sabotage Stop</strong> <span class="muted">(targets 86% hopping, 78% post-solution bloat, 28% good-idea discarded, 14% 8K cutoffs)</span>: Cap ideation at 2–3 everyday worlds; lock verified roles and write directly once validated, blocking unverified synonym swaps and checklist loops. Target budget: <strong>350–500 tokens</strong>.</span>
+        </li>
+        <li>
+          <span class="l-zh"><strong>三步对抗式机制与常识压力测试</strong> <span class="muted">（直击 58% 未验证映射、62% 荒诞世界、26% 内部硬矛盾）</span>：写正文前强制在 <code>&lt;think&gt;</code> 内用 3 行自检（直接效仿案例 043 的成功纠偏）：① 现实因果是否真实存在？② 代入具体数字/方向后激励符号是否同向？③ 边界条件是否由故事自然导出而非落入浅层误区？</span>
+          <span class="l-en"><strong>3-Line Adversarial Reality &amp; Mechanism Check</strong> <span class="muted">(targets 58% unverified mapping, 62% contrived world, 26% internal contradictions)</span>: Before drafting prose, verify 3 concrete questions inside <code>&lt;think&gt;</code> (modeled on Qwen's own self-repair in Case 043): (1) Is the physical/social cause real? (2) Do concrete numbers/incentives move in the right sign? (3) Does the boundary condition emerge naturally without the naive trap?</span>
+        </li>
+      </ol>
+    </div>
+    <div class="surg-card surg-ink">
+      <div class="surg-head">
+        <h3 class="surg-title"><span class="pill pill-ink">Inkling-2-Mini</span> <span class="l-zh">三靶点精修方案</span><span class="l-en">Three-Lever Surgery Plan</span></h3>
+        <span class="surg-stat"><span class="l-zh">基线：44% 高质量 @ 1,350 tok</span><span class="l-en">Baseline: 44% Strong @ 1,350 tok</span></span>
+      </div>
+      <ol class="surg-list">
+        <li>
+          <span class="l-zh"><strong>清单死循环断路器</strong> <span class="muted">（直击 100% [5/5] 4K 截断与 54% 换场景）</span>：一旦任一候选点子获得正向机制确认（如案例 018 写出 <code>Good.</code>），立刻切换至段落起草，禁止再生成新的 <code>Idea:</code> 列表项。</span>
+          <span class="l-en"><strong>Brainstorm-Loop Breaker</strong> <span class="muted">(targets 100% [5/5] of 4K cutoffs &amp; 54% hopping)</span>: Trigger immediate transition into drafting the instant a candidate earns positive verification (e.g., <code>Good.</code> in Case 018), blocking further <code>Idea:</code> bullets.</span>
+        </li>
+        <li>
+          <span class="l-zh"><strong>执行器校验 + 跳出同域平替与面包房惯性</strong> <span class="muted">（直击 44% 未验证映射、18% 面包房单一化、12% 经济学同域平替）</span>：明确淘汰“缩小版商品市场/默认社区面包房”偷懒解法，并确认日常执行器确实能反向调节目标变量（提前挡掉案例 003 的吊桥误配）。</span>
+          <span class="l-en"><strong>Actuator Check + Cross-Domain Escape</strong> <span class="muted">(targets 44% unverified mapping, 18% bakery monoculture, 12% Econ literal reskins)</span>: Reject stock bakery/miniature-market defaults and confirm the everyday actuator actually controls the target variable (catching Case 003's drawbridge before drafting).</span>
+        </li>
+        <li>
+          <span class="l-zh"><strong>去提示词腔的叙事融汇</strong> <span class="muted">（直击 46% 提示词骨架复读与 32% 附加说教段）</span>：去掉第二段“用大白话说，这就是边界条件：”等机械过渡，把边界转折直接收束在日常故事本身的高潮里（如案例 026 篱笆柱的收尾）。</span>
+          <span class="l-en"><strong>Seamless Narrative Integration</strong> <span class="muted">(targets 46% prompt-scaffolding echo &amp; 32% tacked-on lecture)</span>: Drop mechanical paragraph-2 bridges (<em>'That is the boundary condition in plain terms:'</em>) and let the boundary turn land directly inside the everyday story's climax (as in Case 026).</span>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <details class="appendix">
+    <summary>
+      <span class="l-zh">附录 · 跨编码员抽检校准结果与 LLM 裁判规则升级记录（点击展开）</span>
+      <span class="l-en">Appendix · Inter-Coder Calibration Audit &amp; LLM Judge Prompt Upgrades (Click to Expand)</span>
+    </summary>
+    <div class="appendix-body">
+      <h4><span class="l-zh">1. 独立抽检校准复核（20 条分层全量复读）</span><span class="l-en">1. Independent Calibration Audit (20 Stratified Traces Re-Read in Full)</span></h4>
+      <ul>
+        <li><span class="l-zh"><strong>数据与引文完整性：</strong>全部 5 份编码分片合并后为精确 <strong>200/200</strong> 条无重复记录，100% 符合 schema 与合法枚举值，全部 200 条逐字引文在原始模型输出/思考轨迹中核验 <strong>0 误差</strong>。</span><span class="l-en"><strong>Schema &amp; quote integrity:</strong> Merged 5 coder shards into exact <strong>200/200</strong> unique rows with 100% valid enums and <strong>0/200</strong> verbatim quote mismatches against raw JSONL traces.</span></li>
+        <li><span class="l-zh"><strong>复核一致性：</strong>独立审计员在 4 组配置各分层抽取 5 条（共 20 条）完整重读原文、锚点与思考过程后，评分 <strong>20/20 (100%) 落在 ±1 分内</strong>，<strong>18/20 (90%) 完全一致</strong>，是否达标（≥4 分）二元一致率达 <strong>19/20 (95%)</strong>。</span><span class="l-en"><strong>Auditor agreement:</strong> Independent re-reading of 5 stratified traces per run (20 total) achieved <strong>20/20 (100%) within ±1 point</strong>, <strong>18/20 (90%) exact match</strong>, and <strong>19/20 (95%) binary strong (≥4) agreement</strong>.</span></li>
+        <li><span class="l-zh"><strong>尺度微差透明披露：</strong><code>Inkling 中档思考</code> 编码员在边缘 3/4 分边界上略宽松约 0.2–0.3 分（如 038 号 SRPT 存在术语回声与非抢占偏差仍判 4 分）。保守折减全部 4 条含轻度术语回声的 4 分样本后，<code>Inkling 中档思考</code> 仍有 <strong>36% (18/50)</strong> 高质量率，显著领先 <code>Qwen 思考</code>（16%）与 <code>Inkling 非思考</code>（16%），结论稳健。</span><span class="l-en"><strong>Severity spread &amp; sensitivity check:</strong> The <code>Inkling Think-Medium</code> shard graded ~0.2–0.3 pts warmer on borderline 3/4 cases (e.g., item 038). Even docking all 4 borderline jargon-echo Q=4 traces to Q=3 leaves <code>Inkling Think-Medium</code> at <strong>36% (18/50)</strong>—still more than double <code>Qwen Think (8K)</code> (16%) and <code>Inkling No-Think</code> (16%).</span></li>
+      </ul>
+
+      <h4><span class="l-zh">2. 已同步落地的 LLM 裁判提示词升级（5 项精读驱动硬规则）</span><span class="l-en">2. Applied Upgrades to the Pairwise LLM Judge Prompt (5 Audit-Driven Rules)</span></h4>
+      <ul>
+        <li><span class="l-zh"><strong>第一优先级新增：</strong>显式重罚<strong>内部数学、物理或经济学自相矛盾</strong>（如一元铃声宣称无前缀、有限堆肥箱宣称非竞争、算术反转比较优势、零知识证明里直接亮牌）。</span><span class="l-en"><strong>Priority #1 added:</strong> Explicit penalty for <strong>internal math, physics, or economic self-contradictions</strong> (unary codes claimed prefix-free, finite bins claimed non-rivalrous, inverted arithmetic, revealing cards inside a ZKP).</span></li>
+        <li><span class="l-zh"><strong>第一优先级新增：</strong>显式重罚<strong>后期润色导致的含义反转笔误</strong>（如换词把买家激励说反）。</span><span class="l-en"><strong>Priority #1 added:</strong> Explicit penalty for <strong>late-edit meaning-reversing slips</strong> (synonym swaps or sign flips contradicting the punchline).</span></li>
+        <li><span class="l-zh"><strong>第二优先级新增：</strong>在荒诞设定与硬塞规则之外，显式区分并适度扣减<strong>同域缩小平替</strong>（把卡特尔/市场缩小成小镇版本而非跨领域类比）。</span><span class="l-en"><strong>Priority #2 added:</strong> Penalize <strong>literal domain restatement</strong> (shrinking a textbook cartel/market instead of building a genuine cross-domain analogy) alongside mismatched actuators and arbitrary rule smuggling.</span></li>
+        <li><span class="l-zh"><strong>第三优先级新增：</strong>严查<strong>语义规避禁用套话</strong>（如“经过多次复印件复印”规避“复印复印件”）。</span><span class="l-en"><strong>Priority #3 added:</strong> Explicitly penalize <strong>semantic cliché evasion</strong> (thinly reskinning a forbidden cliché to dodge exact wording).</span></li>
+        <li><span class="l-zh"><strong>第三优先级新增：</strong>显式扣减<strong>提示词骨架复读、元评论开场白与附加教科书说教段</strong>（如“一个有用的类比是……”、“用大白话说，这就是边界条件：”）。</span><span class="l-en"><strong>Priority #3 added:</strong> Explicitly penalize <strong>prompt-scaffolding echoes, meta-preambles, and tacked-on lectures</strong> (<em>'One useful analogy is...'</em>, <em>'That is the boundary condition in plain terms:'</em>).</span></li>
+      </ul>
+    </div>
+  </details>
+</main>
+
+<script>
+(function(){
+  var langBtns = document.querySelectorAll(".lang-btn");
+  function setLang(lang) {
+    document.documentElement.setAttribute("data-lang", lang);
+    document.documentElement.lang = lang === "en" ? "en" : "zh-CN";
+    try { localStorage.setItem("analogy_p1_failure_taxonomy_lang", lang); } catch (e) {}
+  }
+  langBtns.forEach(function(btn) {
+    btn.addEventListener("click", function() { setLang(btn.getAttribute("data-set")); });
+  });
+
+  var tabBtns = document.querySelectorAll(".tab-btn");
+  var panels = document.querySelectorAll(".tab-panel");
+  function activateTab(key) {
+    tabBtns.forEach(function(b) {
+      var on = b.getAttribute("data-tab") === key;
+      b.classList.toggle("active", on);
+      b.setAttribute("aria-selected", on ? "true" : "false");
+    });
+    panels.forEach(function(p) {
+      p.classList.toggle("active", p.id === "panel-" + key);
+    });
+  }
+  tabBtns.forEach(function(b) {
+    b.addEventListener("click", function() { activateTab(b.getAttribute("data-tab")); });
+  });
+
+  document.querySelectorAll("[data-toggle-en]").forEach(function(btn) {
+    btn.addEventListener("click", function() {
+      var card = btn.closest(".ex-card");
+      if (!card) return;
+      var showEn = card.classList.toggle("show-en");
+      btn.setAttribute("aria-pressed", showEn ? "true" : "false");
+      btn.textContent = showEn ? "切回中文译文" : "对照英文原文";
+    });
+  });
+})();
+</script>
+</body>
+</html>

@@ -1,6 +1,15 @@
 {
   "version": 1,
   "artifacts": {
+    "analogy-failure-taxonomy": {
+      "title": "Deep Conceptual Analogy — 200-Trace Eyes-On Failure Taxonomy",
+      "source_file": "failure_taxonomy_report.html",
+      "source_sha256": "3b194549d16b28052c07c399c05d8d5478cebc98b2473ff5a494440972ae67a8",
+      "published_sha256": "7b72ef7742cdab036b7837c8c2ad3e0e3647129852be6b40abb7f09d2af1c27b",
+      "indexed": false,
+      "created": "2027-01-01",
+      "updated": "2027-01-01"
+    },
     "befm2-behavior-code-trace-audit": {
       "title": "BeFM2 Behavior-Code Trace Audit",
       "source_file": "befm2-behavior-code-trace-audit.html",
