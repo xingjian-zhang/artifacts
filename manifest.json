@@ -109,15 +109,6 @@
       "created": "2026-12-30",
       "updated": "2026-12-30"
     },
-    "socratic-dev-calib": {
-      "title": "Socratic Hint — 20-Pair Dev Blind Calibration",
-      "source_file": "dev_calib_20pairs_blind.html",
-      "source_sha256": "0e4593f00c5c46dbf00bec8205ebdb99065774dddf0f2bb00c1b54a9c69b6ec0",
-      "published_sha256": "e72f3964609e4ce44b9b47bb4f26ec8b2339b16e629627eb2e27b6f4a139968f",
-      "indexed": false,
-      "created": "2026-12-30",
-      "updated": "2026-12-30"
-    },
     "thinking-surgery-creative-writing": {
       "title": "From Guided Hints to Thinking Surgery",
       "source_file": "thinking-surgery-creative-writing.html",
