@@ -1,0 +1,582 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta name="robots" content="noindex">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23205948'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='Georgia,serif' font-size='16' fill='%23f5f2ea'%3EA%3C/text%3E%3C/svg%3E">
+<script>
+const storeKey="analogy_p1_holdout10_v1";
+try { if(localStorage.getItem(storeKey+"_language")==="en") document.documentElement.lang="en"; } catch {}
+</script>
+<title>深度概念类比 · 10 组留出盲测</title>
+<style>
+:root{
+  --ink:#252722;
+  --soft:#63665e;
+  --paper:#f5f2ea;
+  --leaf:#205948;
+  --leaf-soft:#eaf3ef;
+  --slate:#2f4c67;
+  --slate-soft:#edf3f8;
+  --rust:#a14424;
+  --rust-soft:#fcf0eb;
+  --ochre:#7c561d;
+  --ochre-soft:#fbf4e6;
+  --rule:#dcd8cc;
+  --card:#fffef9;
+  --serif:Georgia,'Times New Roman','Songti SC',STSong,serif;
+  --mono:ui-monospace,'SFMono-Regular',Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:14.5px/1.55 system-ui,-apple-system,'PingFang SC','Hiragino Sans GB','Microsoft Yahei',sans-serif}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:0;padding:6px 10px;border-radius:7px;transition:background .12s,border-color .12s,color .12s}
+button:hover{background:#e9e7dc}
+button:disabled{opacity:.38;cursor:default}
+:focus-visible{outline:3px solid #c77348;outline-offset:2px}
+
+.wrap{width:min(1480px,96%);margin:auto}
+header,.row,.brand,.langs,.controls,.dots,.actions{display:flex;align-items:center}
+
+/* Compact Top Bar */
+header{gap:14px;min-height:46px;border-bottom:1px solid var(--rule)}
+.brand{font:600 17px var(--serif);gap:9px;letter-spacing:.02em;margin-right:auto}
+.brand-mark{width:24px;height:24px;border-radius:6px;background:var(--leaf);color:var(--paper);display:inline-grid;place-items:center;font:700 13.5px var(--serif);flex-shrink:0}
+.langs{color:var(--soft);font-size:13.5px;gap:4px}
+.langs button{padding:4px 5px}
+.langs [aria-pressed=true]{color:var(--leaf);font-weight:750;text-decoration:underline;text-underline-offset:4px}
+.line{border:1px solid #bbbeb3;background:var(--card);color:var(--leaf);font-weight:600;padding:5px 13px}
+.filled,.filled:hover{color:#fff;background:var(--leaf);border-color:var(--leaf)}
+
+/* 10-Dot Progress Strip */
+.controls{gap:18px;margin:8px 0 11px}
+#meter{font-size:13px;min-width:100px;color:var(--leaf);font-variant-numeric:tabular-nums;font-weight:600}
+.track{height:4px;border-radius:8px;background:#d8dbd1;margin-top:4px;overflow:hidden}
+#fill{background:var(--leaf);height:100%;transition:width .18s ease}
+.dots{flex:1;display:grid;grid-template-columns:repeat(10,1fr)}
+.dots button{display:grid;place-items:center;height:24px;padding:0}
+.dots button:after{content:"";border:1px solid #a9ab9c;width:11px;height:11px;border-radius:50%;transition:transform .12s}
+.dots .rated:after{background:var(--leaf);border-color:var(--leaf)}
+.dots [aria-current=true]:after{outline:2px solid var(--rust);outline-offset:3px;border-color:var(--rust);transform:scale(1.08)}
+
+/* Clean Minimal Prompt Card (ZERO prescriptive rubric boxes!) */
+.prompt-card{
+  background:var(--card);
+  border:1px solid #dcd8cc;
+  border-radius:11px;
+  padding:12px 18px 13px;
+  margin-bottom:13px;
+  box-shadow:0 2px 6px rgba(68,49,15,.035);
+}
+.prompt-head{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:6px}
+.pair-kicker{font:700 12px/1.3 system-ui;color:var(--rust);letter-spacing:.05em}
+.topic-badge{font-size:11.8px;color:var(--soft);background:var(--paper);border:1px solid var(--rule);padding:1px 9px;border-radius:999px}
+.concept-title{margin:0 0 9px;font:600 17.5px/1.35 var(--serif);color:var(--ink)}
+html[lang="zh-CN"] .concept-title{font:650 17px/1.42 system-ui,-apple-system,'PingFang SC','Hiragino Sans GB','Microsoft Yahei',sans-serif}
+
+.prompt-strip{
+  background:var(--slate-soft);
+  border:1px solid #c5d6e6;
+  border-radius:8px;
+  padding:8px 12px;
+  display:flex;
+  align-items:baseline;
+  gap:9px;
+  flex-wrap:wrap;
+  font-size:13.8px;
+  line-height:1.5;
+}
+.prompt-label{
+  font-size:11.2px;
+  font-weight:700;
+  color:var(--slate);
+  letter-spacing:.03em;
+  white-space:nowrap;
+  background:#fff;
+  border:1px solid #c5d6e6;
+  padding:1px 8px;
+  border-radius:999px;
+}
+.prompt-text{
+  color:var(--ink);
+  font-family:var(--serif);
+  flex:1;
+  min-width:220px;
+}
+html[lang="zh-CN"] .prompt-text{
+  font-family:system-ui,-apple-system,'PingFang SC','Hiragino Sans GB','Microsoft Yahei',sans-serif;
+  font-weight:500;
+}
+
+/* Optional Collapsed 2-Sentence Concept Background */
+.bg-details{
+  margin-top:9px;
+  border:1px dashed #cfcbb8;
+  border-radius:8px;
+  background:#faf8f2;
+  padding:6px 12px;
+}
+.bg-details summary{
+  cursor:pointer;
+  font-size:12.6px;
+  font-weight:600;
+  color:var(--soft);
+  user-select:none;
+  list-style:none;
+  display:flex;
+  align-items:center;
+  gap:6px;
+}
+.bg-details summary::-webkit-details-marker{display:none}
+.bg-details summary:before{
+  content:"▸";
+  font-size:11px;
+  color:var(--leaf);
+  transition:transform .14s;
+  display:inline-block;
+}
+.bg-details[open] summary:before{transform:rotate(90deg)}
+.bg-details[open] summary{color:var(--leaf);margin-bottom:5px}
+.bg-body{
+  margin:0;
+  font-size:13.2px;
+  line-height:1.58;
+  color:#3c3f37;
+}
+
+/* Side-by-Side Analogies */
+.columns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+article{
+  background:var(--card);
+  border:1px solid #dcd8cc;
+  border-radius:11px;
+  padding:15px 20px 18px;
+  box-shadow:0 2px 7px rgba(68,49,15,.04);
+  display:flex;
+  flex-direction:column;
+}
+article.is-picked{border-color:var(--leaf);box-shadow:0 0 0 2px rgba(32,89,72,.15)}
+h2{font:600 15.5px/1.3 var(--serif);margin:0 0 10px;display:flex;gap:9px;align-items:center;color:var(--leaf)}
+article h2:after{content:"";flex:1;height:1px;background:var(--rule)}
+.analogy-text{margin:0;overflow-wrap:anywhere;font-size:15.2px;line-height:1.72;color:var(--ink)}
+.analogy-text p{margin:0 0 12px}
+.analogy-text p:last-child,.analogy-text ul:last-child,.analogy-text ol:last-child{margin-bottom:0}
+.analogy-text strong{font-weight:700;color:var(--ink)}
+.analogy-text em{font-style:italic}
+.analogy-text code{font-family:var(--mono);font-size:.88em;background:rgba(32,89,72,.08);padding:1px 5px;border-radius:4px}
+.analogy-text ul,.analogy-text ol{margin:0 0 12px;padding-left:20px}
+.analogy-text li{margin-bottom:4px}
+.analogy-text h3{font-size:15px;font-weight:700;margin:0 0 6px;color:var(--leaf)}
+html[lang="en"] .analogy-text{font:15px/1.62 var(--serif)}
+.verbatim-tag{font:500 11px system-ui;color:var(--soft);background:var(--paper);border:1px solid var(--rule);padding:1px 7px;border-radius:999px}
+
+/* Sticky Rating Footer — 4 Crisp Choice Buttons */
+footer{
+  position:sticky;bottom:0;
+  background:#fcfbf6;
+  border-top:1px solid #d4d2c6;
+  box-shadow:0 -4px 16px rgba(51,40,7,.05);
+  padding:9px 0 max(9px,env(safe-area-inset-bottom));
+  margin-top:16px;
+}
+footer .wrap{max-width:1260px}
+.actions{gap:8px}
+.choice{
+  flex:1;
+  background:var(--card);
+  border:1px solid #869c8f;
+  color:var(--leaf);
+  padding:9px 6px;
+  font-weight:600;
+  font-size:14.2px;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:6px;
+  white-space:nowrap;
+}
+.choice:hover{background:#e6efe6}
+.choice[aria-pressed=true]{background:var(--leaf);color:#fff;border-color:var(--leaf)}
+.choice-tie-ok{border-color:#b29a6c;color:var(--ochre)}
+.choice-tie-ok:hover{background:var(--ochre-soft)}
+.choice-tie-ok[aria-pressed=true]{background:var(--ochre);color:#fff;border-color:var(--ochre)}
+.choice-tie-bad{border-color:#c69686;color:var(--rust)}
+.choice-tie-bad:hover{background:var(--rust-soft)}
+.choice-tie-bad[aria-pressed=true]{background:var(--rust);color:#fff;border-color:var(--rust)}
+kbd{font:11.5px system-ui;opacity:.75;padding:1px 5px;border:1px solid;border-radius:4px}
+.arrow{font-size:20px;min-width:38px;line-height:1.2}
+.row{gap:10px;margin-top:7px;font-size:13.5px}
+input{flex:1;min-width:0;border:none;border-bottom:1px solid var(--rule);padding:5px 3px;background:transparent}
+#saved{color:var(--soft);font-size:12.5px;white-space:nowrap}
+
+/* Export Dialog */
+dialog{color:var(--ink);border:1px solid var(--rule);width:min(580px,94%);border-radius:15px;padding:22px;background:var(--card)}
+dialog::backdrop{background:rgba(21,41,32,.46)}
+dialog .row{justify-content:space-between;margin:0 0 12px}
+dialog h2{margin:0}
+dialog .line{width:100%;margin-bottom:8px}
+dialog p{color:var(--soft);margin:5px 0 13px;font-size:13.5px}
+textarea{width:100%;resize:vertical;font:12.5px/1.5 var(--mono);padding:10px;border:1px solid var(--rule);background:#fff;border-radius:6px}
+[hidden]{display:none!important}
+
+@media(max-width:960px){
+  .columns{grid-template-columns:minmax(0,1fr)}
+  .actions{flex-wrap:wrap}
+  .choice{flex:1 1 calc(50% - 10px);min-height:42px}
+  .arrow{order:10;flex:1 1 calc(50% - 10px);border:1px solid var(--rule);background:var(--card);font-size:16px}
+  kbd{display:none}
+}
+@media(max-width:600px){
+  header{gap:8px}
+  .brand{font-size:15px}
+  .controls{display:block}
+  #meter{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+  .track{flex:1;margin:0}
+  .dots{grid-template-columns:repeat(5,1fr)}
+  .choice{font-size:13.5px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">A</span>
+      <span id="title"></span>
+    </div>
+    <div class="langs" role="group" aria-label="Language switch">
+      <button id="zh" lang="zh-CN" aria-pressed="true">中文 译文</button>|<button id="en" lang="en" aria-pressed="false">EN 原文</button>
+    </div>
+    <button class="line" id="show"></button>
+  </header>
+
+  <div class="controls">
+    <div id="meter"><span id="count"></span><div class="track"><div id="fill"></div></div></div>
+    <nav class="dots" id="dots"></nav>
+  </div>
+
+  <main>
+    <section class="prompt-card">
+      <div class="prompt-head">
+        <span class="pair-kicker" id="number"></span>
+        <span class="topic-badge" id="topic"></span>
+      </div>
+      <h1 class="concept-title" id="concept"></h1>
+      <div class="prompt-strip">
+        <span class="prompt-label" id="lblPrompt"></span>
+        <span class="prompt-text" id="valPrompt"></span>
+      </div>
+      <details class="bg-details" id="bgDetails">
+        <summary id="bgSummary"></summary>
+        <p class="bg-body" id="bgBody"></p>
+      </details>
+    </section>
+
+    <div class="columns">
+      <article id="cardA">
+        <h2><span id="labelA"></span><span class="verbatim-tag" id="tagA"></span></h2>
+        <div class="analogy-text" id="a"></div>
+      </article>
+      <article id="cardB">
+        <h2><span id="labelB"></span><span class="verbatim-tag" id="tagB"></span></h2>
+        <div class="analogy-text" id="b"></div>
+      </article>
+    </div>
+  </main>
+</div>
+
+<footer>
+  <div class="wrap">
+    <div class="actions">
+      <button class="arrow" id="prev" type="button">←</button>
+      <button class="choice" id="A" type="button"><span></span><kbd>A</kbd></button>
+      <button class="choice choice-tie-ok" id="tie_ok" type="button"><span></span><kbd>1</kbd></button>
+      <button class="choice choice-tie-bad" id="tie_bad" type="button"><span></span><kbd>2</kbd></button>
+      <button class="choice" id="B" type="button"><span></span><kbd>B</kbd></button>
+      <button class="arrow" id="next" type="button">→</button>
+    </div>
+    <div class="row">
+      <input id="note" autocomplete="off" type="text">
+      <span id="saved" role="status"></span>
+    </div>
+  </div>
+</footer>
+
+<dialog id="export" aria-labelledby="heading">
+  <div class="row"><h2 id="heading"></h2><button class="arrow" id="close" type="button">×</button></div>
+  <p id="info"></p>
+  <button class="line filled" id="copy" type="button"></button>
+  <button class="line" id="download" type="button"></button>
+  <p id="hint" role="status"></p>
+  <textarea id="result" readonly rows="9" aria-label="JSON"></textarea>
+</dialog>
+
+<script>
+"use strict";
+const PAIRS=[{"pair_id": "holdout_01", "prompt_zh": "请用 1–2 段简短的原创日常类比，向非专业人士解释“去中心化匹配市场的过早解体”（经济学与博弈论）。", "prompt_en": "Explain \"Unraveling in Decentralized Matching Markets\" (Economics & Game Theory) to a non-specialist using an original everyday analogy in 1–2 brief paragraphs.", "disc_zh": "经济学与博弈论", "disc_en": "Economics & Game Theory", "concept_zh": "去中心化匹配市场的过早解体", "concept_en": "Unraveling in Decentralized Matching Markets", "summary_zh": "在缺乏统一时间表的去中心化匹配市场中，互相竞争的参与者为了避免抢不到理想对象，被迫越来越早地发出并接受有约束力的邀约。这种抢跑竞赛会导致配对在双方真实质量或适配度还无法可靠观察之前就被提前锁死。", "summary_en": "In decentralized matching markets without a coordinated timeline, competing participants feel pressured to make and accept binding offers earlier and earlier to avoid losing desirable partners. This race causes matches to lock in before each side's true quality or fit can be reliably observed.", "analogy_a_zh": "八月蜜桃成熟季，当地烘焙师们原本都会等到各个果园的甜度和收成明朗后再出手，做派的买脆桃、熬酱的买软甜果，各得其所。有一位烘焙师发现，只要七月就抢先找到口碑最好的果园，递上一份 24 小时内不签就作废的合约，就能赶在同行连样品都尝不到之前把果农锁死。\n\n其他烘焙师可不敢等到八月只剩磕碰次果，于是次年他们六月就冲去签约，再下一年提前到春天开花季，没过多久大家干脆在寒冬霜冻、连花苞都没长出来时就盲签合同。其实谁都不想大冷天一月就盲买，可怕落空的焦虑把每个买家和果农都卷进了防御性抢跑，在收成好坏根本无从判断前就草草锁死交易——烘焙师买到冰雹砸坏的果子，果园绑死在不合拍的厨房手里，所有人都比一块儿等到八月开市时惨得多。", "analogy_b_zh": "想象一场大型社区聚餐，没有主人排座位，宾客们要在空大厅里自己挑位子，都想坐到朋友旁边。理想状态下，大家从容进场找个好座。但因为别人没到之前你看不出谁会来，你担心一等下去，朋友可能早把唯一舒服的椅子抢光了。这种担忧催生出一种叫“先发制人”的策略，人人觉得最保险的办法就是一开门立刻把座位占死。\n\n实际上，市场就这样解体（unravels）了，因为每个人都觉得必须先下手为强才不吃亏，把温和的聚会搞成了混乱疯抢。大家一窝蜂急着把人跟座位配死，彻底断绝了后面更从容到达的人挑选剩余好座的可能。个人追求“抢在别人前头”的理性决定意外毁掉了集体体验，证明在去中心化环境里，个体的谨慎会酿成集体混乱。", "analogy_a_en": "During August peach harvest, local bakers normally wait until every orchard's sweetness and yield are clear, so pie makers buy firm fruit and jam makers buy soft, sugary crates. One baker realizes they can corner the star orchard by showing up in July with a take-it-or-leave-it contract good for twenty-four hours, locking in the farmer before rivals can even taste a sample.\n\nOther bakers cannot afford to be left with bruised leftovers, so next year they rush out in June, then during spring blossom, and soon everyone is signing blind deals in winter frost before a single bud forms. Nobody wants to shop blind in January, yet fear of missing out traps every buyer and grower in a defensive race long before the crop can be judged—leaving bakers with hail-damaged fruit, orchards tied to mismatched kitchens, and everyone worse off than waiting for August together.", "analogy_b_en": "Imagine a large community dinner where guests choose their own seats from an empty hall, aiming to sit near friends without a host arranging anything. Ideally, people would arrive calmly and find a nice spot. But since you can't see who else is coming until they do, you worry that if you wait, a friend might snag the only comfortable chair. This fear drives a strategy called \"preemptive striking,\" where everyone decides the safest bet is to book their seat the instant the doors open.\n\nIn effect, the market unravels because everyone believes they must move first to avoid losing out, turning a calm gathering into a chaotic scramble. By rushing to match guests to seats immediately, the group eliminates the possibility of a second, calmer wave of arrivals finding leftover spots. The rational decision to \"beat others to the punch\" accidentally destroys the collective experience, proving that in decentralized environments, individual caution can lead to collective chaos."}, {"pair_id": "holdout_02", "prompt_zh": "请用 1–2 段简短的原创日常类比，向非专业人士解释“开关控制与死区缓冲带”（控制与工程）。", "prompt_en": "Explain \"Bang-Bang Control and Deadband Buffers\" (Control & Engineering) to a non-specialist using an original everyday analogy in 1–2 brief paragraphs.", "disc_zh": "工程、控制与信号处理", "disc_en": "Engineering, Control & Signal Processing", "concept_zh": "开关控制与死区缓冲带", "concept_en": "Bang-Bang Control and Deadband Buffers", "summary_zh": "开关控制（Bang-Bang Control）会在测量值跨过单一阈值时立刻在全开与全关之间剧烈切换，导致目标值附近出现高频、损耗硬件的震颤。加入死区缓冲带（Deadband Buffer）后，目标周围会形成一段狭窄的中性区间，测量值偏离足够远之前控制器保持不动。", "summary_en": "A bang-bang controller switches abruptly between full-on and full-off whenever a measurement crosses a single threshold, causing rapid, wear-inducing chattering near the target. Adding a deadband buffer creates a narrow neutral zone around the target where the controller stays put until the measurement drifts far enough away.", "analogy_a_zh": "想象不用恒温器，只靠自己把一堆篝火维持在刚好适合烤棉花糖的温度。用“开关（bang-bang）”控制，你只有两个选项：要么往火里扔一大根圆木让火熊熊烧起，要么把柴火全撤光直到火彻底熄灭，没有慢慢添小树枝的中间地带。这会造出极不平稳的体验，火势在滚烫与冰冷之间剧烈摆荡。\n\n为了治好这种粗暴抖动，工程师加入了“死区缓冲带（deadband buffer）”，相当于围绕目标温度划出一片安全区。温度稍微偏高或偏低一点时，你不再立刻反应，而是忽略这些微小波动，只有温度偏出安全区足够远时才采取大动作（添柴或撤柴）。这避免了疲惫不堪的持续过度纠偏与纠偏不足循环，带来平顺稳定得多的环境。", "analogy_b_zh": "一个地下室集水坑装了单刻度浮球开关——水位刚漫过十英寸就全功率启动水泵，刚降到十英寸以下就立刻断电——结果每一丝水波都在把水泵折腾散架。一股细流把水面推高一丁点，电机轰然启动，抽掉几毫米水又啪地关停，下一朵微小浪花紧接着又重复这番剧烈启停，一分钟连抽几十下，直到启动器彻底烧毁。\n\n把那条单一粉笔线换成上下拉开距离的两条线——涨到十二英寸才开泵，一直抽到八英寸才停机——就在中间留出了一块静默缓冲带，水位在带内时开关一动不动。让水位平缓地在这四英寸区间里上下漂移，绝不是做工粗糙的表现；这正是让水泵安稳、偶尔成段工作，而不再把自己敲打至死的恰当权衡。", "analogy_a_en": "Imagine trying to keep a campfire at the perfect warmth for roasting marshmallows without using a thermostat. With \"bang-bang\" control, you have only two choices: throw a huge log on the fire to make it blazing hot, or remove all fuel until it dies down completely; there is no middle ground where you gently add small twigs. This creates a jerky experience where the fire swings wildly between extreme heat and cold.\n\nTo fix this roughness, engineers add a \"deadband buffer,\" which acts like a safety zone around your desired temperature. Instead of reacting immediately when the fire gets slightly too hot or cold, you ignore these small fluctuations and only take drastic action (adding or removing logs) when the temperature strays far enough outside that safe zone. This prevents the constant, exhausting cycle of overcorrecting and undercorrecting, resulting in a much smoother and more stable environment.", "analogy_b_en": "A basement drainage pit wired with a single-mark float switch—turning a full-power pump on the instant water crosses ten inches and snapping it off the moment it drops below—tears itself apart on every ripple. A slow trickle nudges the surface a hair over the line, the motor slams on, sucks the water down a fraction of an inch, and cuts out, only for the next tiny splash to repeat the violent cycle dozens of times a minute until the starter burns out.\n\nReplacing that single chalk line with two spaced marks—switching on at twelve inches and staying on until the pit drains to eight—creates a quiet cushion where nothing flips at all. Letting the water drift smoothly across that four-inch gap isn't a sign of loose workmanship; it is the exact compromise that lets the pump run in calm, occasional bursts instead of hammering itself to death."}, {"pair_id": "holdout_03", "prompt_zh": "请用 1–2 段简短的原创日常类比，向非专业人士解释“最短剩余处理时间（SRPT）调度”（控制与工程）。", "prompt_en": "Explain \"Shortest Remaining Processing Time (SRPT) Scheduling\" (Control & Engineering) to a non-specialist using an original everyday analogy in 1–2 brief paragraphs.", "disc_zh": "工程、控制与信号处理", "disc_en": "Engineering, Control & Signal Processing", "concept_zh": "最短剩余处理时间（SRPT）调度", "concept_en": "Shortest Remaining Processing Time (SRPT) Scheduling", "summary_zh": "最短剩余处理时间（SRPT）调度始终优先执行最快能完成的任务，甚至会在更短的新任务到来时暂停正在进行的长任务。这种做法能让所有任务的平均完成时间最小化，但如果短任务源源不断到来，大任务就可能一再被推迟（饥饿）。", "summary_en": "Shortest Remaining Processing Time (SRPT) scheduling always prioritizes whichever task can finish soonest, even pausing a longer job already in progress when a quick one arrives. This minimizes average completion time across tasks, though large jobs can be repeatedly delayed (starved) if short tasks keep arriving.", "analogy_a_zh": "想象你在一家咖啡馆，顾客点的饮品耗时各不相同：一杯秒出的浓缩、一杯拿铁，还有一大杯星冰乐。“最短剩余处理时间”（SRPT）规则意味着咖啡师总是扫视所有等待的人，优先服务那杯最快就能做好的饮品——哪怕别人先来排队。如果突然有位顾客加了一笔大单，咖啡师可能会暂停手头正在做的那杯，切去做那杯新来的更短饮品，好让队伍流动起来。\n\n在控制与工程里，SRPT 就像精明的交通调度员或工厂产线主管，不断重新排序，总先把最快的活干完。它追求的不是对人人绝对公平，而是把总等待时间压到最低。代价是耗时长的活可能等得更久，但整个系统总体干得更快——就像先把最轻松的事办完来疏散拥挤的大厅，让更多人早点脱身。", "analogy_b_zh": "想象一间忙碌的咖啡馆，咖啡师不只按先来后到出杯，而是时刻盯着谁的饮品剩的时间最少。如果有人点了杯只要 30 秒的普通黑咖啡，咖啡师可能会暂停一位正在做精致拿铁（要 5 分钟）的顾客，先抢着把这杯快单出掉。这确保大家尽快拿到咖啡离开，不至于让一杯慢单堵死整条长队。\n\n在计算机工程里，这套策略叫最短剩余处理时间（SRPT）。系统不再傻等一个大文件下载或复杂视频渲染全跑完才干别的，而是挑出剩余工作量最小的任务优先执行。虽然这让小任务快得惊人，却有时会让跑大任务的用户感到憋屈，因为更短的任务不断插到他们前头，逼得他们一等再等。", "analogy_a_en": "Imagine you're at a coffee shop where customers order drinks of different sizes: a quick espresso, a latte, and a huge frappuccino. The \"Shortest Remaining Processing Time\" (SRPT) rule means the barista always looks at everyone waiting and serves the one whose drink will finish the fastest—even if someone else arrived earlier. If a customer suddenly adds a large order, the barista might pause the current drink and switch to the new, shorter one to keep the line moving.\n\nIn control and engineering, SRPT is like a smart traffic controller or factory line manager who constantly re-prioritizes tasks to finish the quickest ones first. It's not about being fair to everyone equally; it's about minimizing the total waiting time. The trade-off is that long jobs might wait longer, but the system as a whole gets more done faster—like clearing a busy lobby by helping the easiest tasks first so people can move on sooner.", "analogy_b_en": "Imagine a busy coffee shop where the barista doesn't just serve customers in the order they arrived, but instead constantly checks who needs the least amount of time to finish their drink. If someone orders a simple black coffee that takes 30 seconds, the barista might pause a customer brewing an elaborate latte (which would take 5 minutes) and rush the quick drink first. This ensures that everyone leaves with their coffee as soon as possible, rather than letting one slow order hold up the entire line.\n\nIn computer engineering, this strategy is called Shortest Remaining Processing Time (SRPT). Instead of waiting for a large file download or a complex video render to finish before starting anything else, the system identifies which task has the smallest amount of work left and gives it priority. While this makes small tasks complete incredibly fast, it can sometimes cause frustration for users running long jobs, as they must wait while shorter tasks jump ahead of them repeatedly."}, {"pair_id": "holdout_04", "prompt_zh": "请用 1–2 段简短的原创日常类比，向非专业人士解释“快照隔离与写偏斜并发异常”（计算机科学）。", "prompt_en": "Explain \"Snapshot Isolation and the Write Skew Concurrency Anomaly\" (Computer Science) to a non-specialist using an original everyday analogy in 1–2 brief paragraphs.", "disc_zh": "计算机科学与系统", "disc_en": "Computer Science & Systems", "concept_zh": "快照隔离与写偏斜并发异常", "concept_en": "Snapshot Isolation and the Write Skew Concurrency Anomaly", "summary_zh": "在快照隔离下，两个并发事务各自读取共享数据库的一份一致定格快照，并分别修改不同的记录，彼此不直接覆盖对方的数据。由于双方都看不到对方尚未提交的改动，各自单独检查时都满足共享规则，合到一起却违背了这条规则（写偏斜）。", "summary_en": "Under snapshot isolation, two concurrent transactions each read a consistent frozen snapshot of a shared database and modify different records without directly overwriting each other. Because neither sees the other's pending write, both pass a shared rule check individually yet together leave the system violating that rule (write skew).", "analogy_a_zh": "想象一份全家共用的日历：大家不是盯着实时页面看，而是每人一打开就先拿到那一刻拍好的定格照片。这就是快照隔离（snapshot isolation）：你可以对着一张一致的画面从容做决定，而且只要没人改动同一格，你的修改就能存进去。这让人觉得很安全，因为大家看的都是同一个“早晨”版本。\n\n隐患就在于写偏斜异常（write-skew anomaly）：两个人看着同一张照片，都看到“生日派对还剩 200 美元预算”，然后各自去干了不同的事——一个订了场地，另一个订了餐饮——两人从没改过同一行，所以系统压根没报冲突。每个决定单看都合理，合在一起却花超了预算。快照护着他们免受彼此干扰，可恰恰是这层保护，让两个各自合情合理的决定拼出了一个坏掉的整体。", "analogy_b_zh": "想象你在照看两只分别贴着 A 和 B 标签的水桶，屋里有条死规矩：两只桶里的总水量绝不能超过 5 升。在快照隔离（Snapshot Isolation）下，每位进屋的工人都会拿到一张刚好在进门那一刻拍下的水位“定格照片”。哪怕你在屋里期间有别人往桶里倒水，你也视而不见，继续照着最初照片上的静态数字办事。\n\n写偏斜（Write Skew）异常之所以发生，是因为看着*同一张*照片的两名工人，可能各自做出单看安全、合起来却违规的决定。工人 1 看到 A 桶半满，便决定再加一升，心想总量还在上限内；工人 2 看着同一张照片，见 B 桶半满，也独立决定加一升。在工人 1 的旧照片上账算得通，在工人 2 的旧照片上账也算得通。可一旦两人的改动合并回现实，总水量直接溢出，尽管两人压根没碰过同一只桶，依然打破了 5 升铁律。", "analogy_a_en": "Think of a shared family calendar where, instead of watching the live page, each person starts with a frozen photo of it from the moment they open it. That’s snapshot isolation: you can make your decisions calmly from a consistent picture, and your changes are saved only if nobody else changed the exact same spot. It feels safe because everyone is looking at the same “morning” version.\n\nThe catch is the write-skew anomaly: two people can look at the same photo, see “$200 left for the birthday party,” and each do a different thing—one books the hall, the other books food—so they never edit the same line and no conflict is raised. Each choice looks reasonable alone, but together they overspend the budget. The snapshot protected them from seeing each other, yet that protection is exactly what lets two individually sensible decisions combine into a broken whole.", "analogy_b_en": "Imagine managing two separate buckets of water, labeled A and B, with a strict house rule: the combined total in both buckets can never exceed 5 liters. Under Snapshot Isolation, every worker enters with a single \"frozen photo\" of the water levels taken exactly when they arrived. Even if another worker pours water into a bucket during your visit, you ignore it and continue using the static numbers from your original photo.\n\nThe Write Skew anomaly occurs because two workers looking at the *same* photo might make decisions that seem safe individually but fail globally. Worker 1 sees Bucket A is half-full and decides to add a liter, believing the total remains under the limit. Worker 2, looking at the same photo, sees Bucket B is half-full and independently decides to add a liter. To Worker 1, the math seems right on the old page; to Worker 2, the math seems right on the old page. However, once they merge their changes into reality, the total overflowed, violating the 5-liter rule despite neither of them ever stepping in the same bucket."}, {"pair_id": "holdout_05", "prompt_zh": "请用 1–2 段简短的原创日常类比，向非专业人士解释“通过自选菜单进行甄别（二级价格歧视）”（经济学与博弈论）。", "prompt_en": "Explain \"Screening via Self-Selecting Menus (Second-Degree Price Discrimination)\" (Economics & Game Theory) to a non-specialist using an original everyday analogy in 1–2 brief paragraphs.", "disc_zh": "经济学与博弈论", "disc_en": "Economics & Game Theory", "concept_zh": "通过自选菜单进行甄别（二级价格歧视）", "concept_en": "Screening via Self-Selecting Menus (Second-Degree Price Discrimination)", "summary_zh": "当卖家无法直接分辨哪些买家对商品出价更高时，可以提供分档次的选项与价格菜单，让不同类型的买家通过自己的选择主动暴露真实意愿。为了防止高支付意愿的买家转去买便宜档，低价档通常会被刻意限制功能或降低便利性。", "summary_en": "When a seller cannot directly tell which buyers value a product more, the seller offers a tiered menu of options and prices so different buyer types voluntarily reveal themselves through what they choose. To keep high-willingness-to-pay buyers from picking the cheaper tier, the lower tier is deliberately restricted or made less convenient.", "analogy_a_zh": "想象一位咖啡店主，知道有些顾客是赶时间的通勤族、愿意为一杯咖啡花大价钱，而另一些是学生、只有便宜才会买。她光看外表分不清谁是谁，要是开口问，人人都会自称是学生。于是她不再靠猜，而是设计了一份让顾客自己分流的菜单：小杯 2 美元，大杯 4.50 美元，而且大杯附带通勤族看重的额外好处，比如快速取餐通道或更好的豆子。学生会选便宜选项，因为那正是他们愿意出钱的上限；在意品质与速度的通勤族则会选更贵的那杯，因为对他们来说物有所值。谁也不用开口报出自己的“类型”，他们的选择自动说明了一切。\n\n窍门在于让菜单做到*激励相容（incentive compatible）*：便宜选项必须刚好不够诱人，免得大金主降级去买，而高价选项又得提供足够多的额外价值，让他们心甘情愿买单。卖家常靠刻意降级低端产品来做到这一点（比如航空经济舱与商务舱、软件“基础版”与“专业版”，或批量折扣）。结果卖家赚得比单一标价更多，原本被高价挡在门外的一部分低预算顾客也能买上咖啡。代价则是，为了防止高意愿买家选便宜货，低端选项往往会被故意做得比原本能达到的水准更差。", "analogy_b_zh": "想象一位咖啡店主想在不问身份的前提下，向熟客和游客收不同的价钱。店主没有让大家填表，而是设计了两款菜单选项：小杯 3 美元，和大杯“超值套餐”（大杯咖啡配松饼）6 美元。只想随便抿一口的游客自然会选便宜的小杯，因为买套餐对他们来说太浪费；喜欢这家店、想要完整用餐体验的熟客则会本能地选大套餐，因为他们觉得多出来的食物物超所值。店主只需让顾客挑出最合自己心意的组合，就成功向愿意多付钱的人收了更高的价，靠顾客的选择暴露了他们的真实支付意愿。\n\n这套策略之所以奏效，是因为它让激励彼此对齐，谁都不会觉得自己是为了拿折扣被坑去买贵选项，而是人人都挑了适合自己的交易。在经济学里，这叫“二级价格歧视（second-degree price discrimination）”，因为商家并不直接针对特定个人定价（比如凭学生证打折），而是设计出不同档次的产品或服务，让“最划算”的财务选择暴露每位顾客对产品的看重程度。把菜单结构搭好，商家就能在不了解进门顾客任何背景的情况下，从高意愿顾客身上赚到更多利润，同时照样吸引预算偏低的顾客。", "analogy_a_en": "Imagine a coffee shop owner who knows some customers are rushed commuters who will happily pay a lot for a coffee, while others are students who will only buy if the price is low. She can't tell who is who by looking, and if she asks, everyone will claim to be a student. So instead of guessing, she designs a menu that lets customers sort themselves. A small cup costs $2, a large costs $4.50, and the large comes with extras the commuters value, like a faster pickup line or a better blend. Students pick the cheap option because it's all they value enough to buy. Commuters, who care about quality and speed, choose the pricier one because it's worth it to them. Nobody had to reveal their \"type\"; their choices did the revealing.\n\nThe trick is making the menu *incentive compatible*: the cheap option must be just unattractive enough that big spenders don't trade down, and the expensive option must offer enough extra value that they're glad to pay. Sellers often do this by degrading the low-end product (airline economy versus business class, software \"basic\" versus \"pro\" tiers, or bulk discounts). The result is that the seller earns more than with a single price, and some low-value customers who would have been priced out now get served. The cost is that the low-end offering is often deliberately made worse than it could be, in order to keep high-value buyers from choosing it.", "analogy_b_en": "Imagine a coffee shop owner who wants to charge different prices to regulars and tourists without asking anyone their status. Instead of making people fill out forms, the owner creates two menu options: a small cup for $3 and a large \"value combo\" (large coffee + muffin) for $6. Tourists, who only want a quick sip, naturally choose the cheap small cup because buying the combo would be wasteful for them. Regulars, who love the shop and want a full meal experience, instinctively grab the big combo because they value the extra food more than its cost. The owner successfully charges higher prices to those willing to pay more simply by letting customers pick the package that best fits their own preferences, revealing their true willingness to pay through their choice.\n\nThis strategy works because it aligns incentives so that no one feels cheated into buying an expensive option just to get a discount; instead, everyone picks the deal that makes sense for them. In economics, this is called \"second-degree price discrimination\" because the firm doesn't target specific individuals directly (like offering a student ID discount), but rather designs products or service tiers where the \"smartest\" financial choice reveals how much each customer values the product. By structuring the menu correctly, the business captures more profit from high-value customers while still attracting low-value ones, all without needing to know anything about the people walking through the door."}, {"pair_id": "holdout_06", "prompt_zh": "请用 1–2 段简短的原创日常类比，向非专业人士解释“均值回归”（数学与统计）。", "prompt_en": "Explain \"Regression to the Mean\" (Mathematics & Statistics) to a non-specialist using an original everyday analogy in 1–2 brief paragraphs.", "disc_zh": "数学、概率与统计", "disc_en": "Mathematics, Probability & Statistics", "concept_zh": "均值回归", "concept_en": "Regression to the Mean", "summary_zh": "当一个结果同时受真实水平与随机运气影响时，异常极端的测量值往往部分归因于一时的运气。等到下一次测量时，随机成分通常不再那么极端，因此即使什么也没改变，结果也会自然回落到更接近真实平均水平的位置。", "summary_en": "When an outcome reflects both underlying ability and random chance, an unusually extreme measurement is likely driven in part by temporary luck. On the next measurement, the random component tends to be less extreme, so the result naturally moves back closer to the true average even if nothing changed.", "analogy_a_zh": "想象一个柠檬水摊赶上了炎热又走运的一天：大晴天、路过一场游行、一群口渴的人群，说不定还撞上一位出手阔绰的游客。那个破纪录的周六并不是摊子的“真实”常态——那是正常生意加上一大堆运气。到了周日，就算摊子本身什么都没变，销量也往往会回落到普通日子的水平，不是因为摊子“变差了”，而是因为极端的那一天有一部分本来就是随机噪声。\n\n这就是“均值回归（regression to the mean）”：一次结果越反常，下一次测量看起来就越可能没那么极端。考试成绩、健身表现、餐厅评分、每日销量全都有这个规律——凡是真实基础水平叠加随机起伏的事物都逃不掉。真正有用的教训不是极端值会神奇地“自我修正”，而是糟糕一天后的好转（或大爆发后的回落）并不自动证明你中间换的新办法起了作用。", "analogy_b_zh": "想象一家面包店平常一天大约卖 100 个松饼。受天气、客流或纯运气影响，有些日子忙些，有些日子淡些。假设某个周六他们卖出了 160 个松饼，人很容易以为发生了某种永久性变化，或者新摆的橱窗陈列施了魔法。但这么极端的一天，多半是因为好几个幸运因素恰好撞到了一起。等到下个周六，这些因素不太可能再次齐刷刷凑齐，销量十有八九会落回更靠近 100 的位置。并不是什么力量把销量“拽”了回来；那极端的一天本来就是正常水平加上一剂罕见的狗屎运，而运气不会按时重演。\n\n这就是均值回归（regression to the mean）：当某件事测出了异常偏高或偏低的结果，下一次测量往往会更靠近平均数，因为极端结果里有一部分是随机概率。它解释了为什么一次考出超高分的学生下次常会略微低一点，也解释了为什么病人在最难受那刻去求医后往往随后就见好。陷阱在于，我们总爱把功劳（或责任）算到两次之间做过的事头上——比如表扬、惩罚或某种新疗法——明明不管做不做，数字本来就会往常态靠拢。", "analogy_a_en": "Think of a lemonade stand on a hot, lucky day: sunshine, a passing parade, a thirsty crowd, maybe one random tourist with a giant wallet. That record-breaking Saturday isn’t the stand’s “true” normal level—it’s normal lemonade business plus a pile of luck. On Sunday, even if nothing about the stand changes, the numbers tend to drift back toward an average day, not because the stand “got worse,” but because the extreme day was partly random noise.\n\nThat’s “regression to the mean”: the more unusual a result is, the more likely the next measurement will look less extreme. It applies to test scores, gym workouts, restaurant ratings, daily sales—anything with a real underlying level plus random ups and downs. The useful lesson is not that extremes “correct themselves” by magic, but that an improvement after a terrible day (or a dip after a great one) doesn’t automatically prove that a new method worked.", "analogy_b_en": "Imagine a bakery that sells about 100 muffins on a typical day. Some days are busier and some are slower, because of weather, foot traffic, or pure chance. Now suppose one Saturday they sell 160 muffins. It's tempting to think something permanent changed, or that the new window display is magic. But a day that extreme probably happened because several lucky factors lined up at once. The next Saturday, those factors are unlikely to line up again, so sales will probably land closer to 100. Nothing \"pulled\" sales back. The extreme day was simply a mix of the normal level plus an unusually large dose of luck, and luck doesn't repeat on schedule.\n\nThat's regression to the mean: when something is measured as unusually high or low, the next measurement tends to be closer to average, because part of the extreme result was random chance. It explains why a student who aces one test often scores a bit lower on the next, and why a sick person who seeks treatment at their worst moment often improves afterward anyway. The catch is that we often credit (or blame) whatever we did in between, like praise, punishment, or a new remedy, when the drift back toward normal would have happened regardless."}, {"pair_id": "holdout_07", "prompt_zh": "请用 1–2 段简短的原创日常类比，向非专业人士解释“DNS 缓存、TTL 过期与陈旧传播延迟”（计算机科学）。", "prompt_en": "Explain \"DNS Caching, TTL Expiration, and Stale Propagation Lag\" (Computer Science) to a non-specialist using an original everyday analogy in 1–2 brief paragraphs.", "disc_zh": "计算机科学与系统", "disc_en": "Computer Science & Systems", "concept_zh": "DNS 缓存、TTL 过期与陈旧传播延迟", "concept_en": "DNS Caching, TTL Expiration, and Stale Propagation Lag", "summary_zh": "为了避免每次访问都去查中央目录，本地服务器会把域名到地址的记录缓存一段固定的存活时间（TTL）。当地址变更时，各地服务器会继续返回各自缓存里的旧记录，直到自己的 TTL 倒计时到期为止，从而在用户间造成暂时的不一致。", "summary_en": "To avoid querying central directories on every lookup, local servers cache domain-to-address records for a fixed Time-to-Live (TTL) duration. When an address changes, different servers keep serving the outdated cached record until their own TTL timers expire, creating temporary inconsistency across users.", "analogy_a_zh": "想象你电脑里的 DNS 缓存就像一本个人通讯录，上面记着常联系朋友的电话号码。第一次访问某个网站时，你的电脑必须一路跑去全球总名录查号码，这很费时间；一查到，它就把号码写进你的小本子里，下次直接瞄一眼页面就行，不必再跑长途。所谓“TTL”（Time To Live，存活时间），不过是你承诺在再去核实朋友有没有搬家或换号之前，把这条记录当成有效的期限。\n\n然而，一旦这套体系在大家的设备上没完全同步，就会冒出“陈旧传播延迟（stale propagation lag）”。把它想象成邻里传言：一个人刚听说新号码就立刻改了自己的本子，可邻居们还没收到更新，因为他们还在照着上个月的旧传单打电话，于是大家都会打错地方，直到新消息慢慢传遍整个社区。这种延迟意味着就算正确地址早已到处可用，部分用户还是可能在短时间内看到过时地址。", "analogy_b_zh": "想象你在聚会上听人告诉你一位朋友坐在哪儿。你记住了那个位子，之后再找他之前就不会一遍遍再去打听。记住的那个位置就像 DNS 缓存：你的电脑把网站住在哪儿“记了下来”，而不用每次都翻互联网总电话簿。但这份记忆不是永久的——它像一张写着日期的便利贴。过一段时间后，便利贴按理就会过期（这就是 TTL，即 Time to Live），你的电脑就该再去查一次最新答案。\n\n现在想象那位朋友换了座位，可你的便利贴上还写着旧位子。在便利贴过期、电脑刷新之前，你会一直往错的地方走。这就是陈旧传播延迟（stale propagation lag）：事情真正改变之后，到每个人手里缓存的副本都跟上为止的那段空档。哪怕便利贴到期了，不同人刷新的时间也不一样，所以有些人还是会照着旧答案走上一阵子。简言之，DNS 缓存让上网变快，但在旧记忆慢慢失效的过程中，它可能会暂时把你指向过时信息。", "analogy_a_en": "Imagine your computer's DNS cache is like a personal address book where you write down the phone numbers of friends you call often. When you look up a website for the first time, your computer has to go all the way to a global registry to find the number, which takes time; once found, it writes that number in your book so next time you just glance at the page instead of making a long trip. The \"TTL\" (Time To Live) is simply how long you promise to keep that entry valid before checking if the friend has moved or changed their number again.\n\nHowever, problems arise when this system isn't perfectly synchronized across everyone's devices, creating a \"stale propagation lag.\" Think of it like a neighborhood rumor: if one person hears the new phone number and updates their own book immediately, but their neighbors haven't received the update yet because they are still relying on an old flyer from last month, everyone will be calling the wrong place until the fresh information slowly trickles through the whole community. This delay means some users might briefly see outdated addresses even after the correct one is available everywhere else.", "analogy_b_en": "Imagine you're at a party and someone tells you where a friend is sitting. You remember the spot and don't ask again until you need to find them later. That remembered spot is like DNS caching: your computer \"remembers\" where a website lives instead of asking the internet's phone book every single time. But that memory isn't permanent—it's like a sticky note with a date on it. After a while, the note is supposed to expire (that's TTL, or Time to Live), and your computer should check again for the latest answer.\n\nNow picture that friend moves seats, but your sticky note still says the old spot. Until the note expires and your computer refreshes it, you'll keep walking to the wrong place. That's stale propagation lag: the gap between when something actually changes and when everyone's cached copies catch up. Even after the note expires, different people refresh at different times, so some may still follow the old answer for a while. In short, DNS caching makes the web faster, but it can briefly point you to outdated information while the old memories fade away."}, {"pair_id": "holdout_08", "prompt_zh": "请用 1–2 段简短的原创日常类比，向非专业人士解释“二维随机游走的常返性与三维的瞬时性（波利亚定理）”（数学与统计）。", "prompt_en": "Explain \"Random Walk Recurrence in 2D vs. Transience in 3D (Polya's Theorem)\" (Mathematics & Statistics) to a non-specialist using an original everyday analogy in 1–2 brief paragraphs.", "disc_zh": "数学、概率与统计", "disc_en": "Mathematics, Probability & Statistics", "concept_zh": "二维随机游走的常返性与三维的瞬时性（波利亚定理）", "concept_en": "Random Walk Recurrence in 2D vs. Transience in 3D (Polya's Theorem)", "summary_zh": "波利亚定理表明，在无限大的二维网格上以等概率随机迈步的游走者，最终必然会回到起点（常返性）。而一旦多加一个空间维度进入三维网格，多出来的方向就足以让游走者有正的概率永远不再返回起点（瞬时性）。", "summary_en": "Pólya's theorem shows that a random walker taking equal-probability steps on an infinite 2D grid is guaranteed to return to the starting point eventually (recurrence). Adding one more spatial dimension—moving to a 3D grid—creates enough extra directions that the walker has a positive probability of never returning (transience).", "analogy_a_zh": "想象你在庞大的城市街区网格里一步步往前走。在二维世界里——就像一张平面城市地图——不管你走多少步，最终都很可能会晃回出发点附近。这就像一个在熟悉街区总迷路的人，哪怕绕出很远，最终还是会误打误撞走回自家门前。这就是为什么二维随机游走是“常返的（recurrent）”：随着时间推移，路径以概率 1 绕回起点。\n\n现在想象一个三维世界——比如有楼层和天花板的迷宫，或者带立体层级的城市。在这种情况下，游走变成“瞬时的（transient）”：你越往后走，回到起点的机会就急剧下降。这就像山脉里的徒步者，过了一阵子，他越走越远一去不回的可能性远大于回到同一个登山口。波利亚定理（Polya’s theorem）捕捉的正是这个差别：在二维里，返回几乎板上钉钉；在三维或更高维里，则未必如此。", "analogy_b_zh": "想象一只迷路的鸽子在扁平的城市里闲逛——人行道、街道、公园——每次都随机挑一个邻近方向。在那个二维世界里，鸽子没法永远“逃之夭夭”：空间很挤，路线会折返，无论它怎么乱逛，最终都会以概率 1 重新落回原先那块屋顶。这就是二维随机游走的常返性：返回不只是大概率，而是必然发生——尽管可能要花上极长时间。\n\n现在把同一只鸽子放进一座立体城市——街道、桥梁、高塔、空中连廊——让它在三维空间里闲逛。突然间多出了大把可以飘走的空间，一条随机路线可以不断钻进新方向，而不再折回来。有些鸽子从此一去不复返；回家的概率小于 1。这就是波利亚定理（Pólya’s theorem）里的三维瞬时性：在二维里漫游者必会归来，在三维里却可能永久逃逸。", "analogy_a_en": "Imagine you’re walking through a huge grid of city blocks, taking one step at a time. In a 2D world—like a flat map of a city—no matter how many steps you take, you’re likely to wander back near where you started eventually. It’s like a person who keeps getting lost in a familiar neighborhood and eventually stumbles back to their front door, even after wandering far away. That’s why 2D random walks are “recurrent”: the path loops back to its origin with probability 1 over time.\n\nNow picture a 3D world—say, a maze with floors and ceilings, or a city with vertical levels. In this case, the walk is “transient”: the chances of ever returning to the starting point drop sharply as you keep going. It’s like a hiker in a mountain range who, after a while, is more likely to wander off into the distance and never come back than to return to the same trailhead. Polya’s theorem captures this difference: in two dimensions, return is almost certain; in three or more, it’s not.", "analogy_b_en": "Think of a lost pigeon wandering a flat city—sidewalks, streets, parks—always choosing a random nearby direction. In that two-dimensional world, the pigeon cannot “get away” forever: the space is crowded, paths fold back, and no matter how it wanders, it eventually lands back on its old rooftop with probability 1. That is the 2D random-walk recurrence: return is not just likely, it is certain—though it may take a very long time.\n\nNow give the same pigeon a city with levels—streets, bridges, towers, sky-walks—so its wandering happens in three dimensions. There is suddenly much more room to drift off, and a random route can keep finding new directions instead of folding back. Some pigeons never come home; the chance of returning is less than 1. That is the 3D transience in Pólya’s theorem: in two dimensions a wanderer comes back, in three it can permanently escape."}, {"pair_id": "holdout_09", "prompt_zh": "请用 1–2 段简短的原创日常类比，向非专业人士解释“采样前的抗混叠滤波”（控制与工程）。", "prompt_en": "Explain \"Anti-Aliasing Filtering Before Sampling\" (Control & Engineering) to a non-specialist using an original everyday analogy in 1–2 brief paragraphs.", "disc_zh": "工程、控制与信号处理", "disc_en": "Engineering, Control & Signal Processing", "concept_zh": "采样前的抗混叠滤波", "concept_en": "Anti-Aliasing Filtering Before Sampling", "summary_zh": "当对连续信号的采样频率过低时，快速振荡会伪装成较慢的波形（混叠），并且事后无法再将其与真正的低频内容分离开。抗混叠在采样之前先施加低通滤波，提前滤除超出采样率表达能力的过快细节。", "summary_en": "When a continuous signal is sampled too infrequently, rapid oscillations masquerade as slower patterns (aliasing) that cannot be separated from genuine low-frequency content afterward. Anti-aliasing applies a low-pass filter before sampling to remove details too fast for the sampling rate to represent cleanly.", "analogy_a_zh": "想象你在烤蛋糕，但规矩禁止你实时称量原料，只能每十分钟看一次秤。如果在两次查看之间，原料结成了不断变化的小疙瘩，你的读数就会乱跳，食谱也会彻底搞砸。为了解决这个问题，你在把面粉放上秤*之前*，先倒进粗筛子过一遍。虽然你会损失那些本来也变化太快、根本没法准称的小疙瘩，但留下的是一股平稳均匀的料流。这能防止秤被虚假数据搞疯，确保烘焙按计划进行。\n\n在控制工程里，传感器就像这台秤，软件读取数据就像你烤蛋糕。那些“疙瘩”就是比处理器更新速度还快的剧烈电噪声或振动。抗混叠滤波器（anti-aliasing filter）正是那道提前过筛的步骤；它把没法如实记录的超快变化抹平。通过在采集数据*之前*先去掉这些测不准的细节，工程师就能确保计算机基于清晰可信的现实图景做决策，而不是盯着一面被自身局限扭曲的糊涂镜子。", "analogy_b_zh": "想象你隔着一扇微微发糊的窗户，想给一只飞速旋转的自行车轮拍照。如果你在辐条糊成一片时按下快门，相机传感器就会把它们记成一个实心圆盘或古怪的波浪纹，而不是一根根清晰的辐条；这种视觉乱象就是“混叠（aliasing）”。抗混叠滤波（Anti-aliasing filtering）就像在按下快门*之前*，先在那扇窗户上罩一块柔和的磨砂玻璃。它会轻轻柔化旋转辐条细小而急促的抖动，让它们呈现为平滑均匀的模糊，而不是杂乱无章的细节。\n\n提前把这些高速起伏抹平之后，相机就能准确捕捉车轮真实的平均速度和方向，而不会被杂乱细节搞晕。用工程的话说，这确保了我们在采样信号（比如做测量）时，不会把又快又小的涟漪错认成又慢又大的波浪，从而得到干净准确的现实呈现，而非失真变形的结果。", "analogy_a_en": "Imagine you are trying to bake a cake, but you are forbidden from measuring your ingredients in real-time and can only check the weights once every ten minutes. If your ingredients settle into tiny, shifting clumps between checks, your measurements will jump erratically, and your recipe will fail. To fix this, you pour the flour through a coarse sieve *before* you place it on the scale. You lose the tiny clumps that change too fast to measure accurately anyway, but you are left with a steady, consistent stream of material. This prevents the scale from going crazy with phantom data, ensuring the recipe follows the plan.\n\nIn control engineering, sensors act like the scale, and the software reads the data like you baking the cake. The \"clumps\" are rapid electrical noise or vibrations happening faster than the processor can update. An anti-aliasing filter is that pre-screening step; it smoothes out the ultra-fast changes that cannot be faithfully recorded. By removing these unmeasurable details *before* the data is captured, engineers ensure the computer makes decisions based on a clear, trustworthy picture of reality, rather than a confusing mirror of its own limitations.", "analogy_b_en": "Imagine you are trying to photograph a spinning bicycle wheel through a slightly blurry window. If you snap the photo while the spokes are blurred together, your camera sensor will record them as a solid circle or strange wavy lines instead of distinct spokes; this visual mess is \"aliasing.\" Anti-aliasing filtering works like placing a soft, frosted glass pane over that window *before* you take the picture. It gently blurs out the tiny, rapid vibrations of the spinning spokes so they appear as a smooth, steady blur rather than chaotic details.\n\nBy smoothing out these high-speed fluctuations beforehand, the camera can then accurately capture the true average speed and direction of the wheel without getting confused by the messy details. In engineering terms, this ensures that when we sample a signal (like taking a measurement), we don't mistake fast, small ripples for slow, large waves, resulting in a clean and accurate representation of reality rather than a distorted one."}, {"pair_id": "holdout_10", "prompt_zh": "请用 1–2 段简短的原创日常类比，向非专业人士解释“并行工作单元间的 CPU 缓存伪共享”（计算机科学）。", "prompt_en": "Explain \"CPU Cache False Sharing Across Parallel Workers\" (Computer Science) to a non-specialist using an original everyday analogy in 1–2 brief paragraphs.", "disc_zh": "计算机科学与系统", "disc_en": "Computer Science & Systems", "concept_zh": "并行工作单元间的 CPU 缓存伪共享", "concept_en": "CPU Cache False Sharing Across Parallel Workers", "summary_zh": "现代 CPU 核心是以固定大小的内存块（缓存行）为单位搬运数据，而不是按单个变量搬运。当两个并行线程反复修改两个彼此完全独立、却恰好落在同一缓存行里的变量时，硬件不得不反复让整个缓存行失效并在核心间来回倒腾，拖慢双方速度。", "summary_en": "Modern CPU cores transfer memory in fixed-size blocks called cache lines rather than single variables. When two parallel threads repeatedly update two completely independent variables that happen to sit on the same cache line, the hardware must constantly invalidate and shuttle that entire block between cores, slowing both down.", "analogy_a_zh": "想象两位厨师在同一间厨房里干活，站在同一张坚硬操作台的两端，各自做着毫不相干的菜。虽然谁也不需要对方的食材，可餐厅老板只给他们配了一块共用砧板。每当厨师 A 切洋葱时，震动就会传遍整张金属台面，震翻厨师 B 正靠着的盐罐。为了防止弄坏东西，只要厨师 A 一落刀，两位厨师就得全停下来，花上好几分钟把整张板子擦干净再重新开工。厨师 B 不断被拖慢，并不是因为跟厨师 A 有什么冲突，纯粹只是因为他的工作区跟别人的动作物理粘在了一起。\n\n在计算机科学里，这正对应着并行处理器间的“伪共享（false sharing）”。尽管不同核心处理的是各自独立的变量，这些变量却可能存在同一块底层内存——缓存行（cache line）里。就像那块坚硬的备菜板，硬件为了保证安全与一致性，把整块区域当成一个整体来管。因此，一旦处理器 A 更新了自己的数据，系统就假定处理器 B 可能需要知道，逼着 B 丢掉并重新加载自己的本地缓存条目，哪怕它压根没碰那个位置。这种持续且多余的通信制造了隐形卡顿，拖慢了两位工人的效率。", "analogy_b_zh": "想象一间繁忙的办公室，几位会计各自负责一本共用总账里的独立一行。办公室有条规矩：谁想往账本上写字，就必须把那一行所在的整页纸借走，其余所有人都得把自己手里的那一页复印件交回去。假设四位会计各管各的一行，可这四行偏偏凑巧印在同一页纸上。谁也没动别人的数字，可每当其中一位会计记一笔更新，这一页就得从别人手里一把夺走，其他人要写字前又得重新领一份新副本。他们花在来回抢这页纸上的时间，比真正算数的时间还长。\n\n这就是伪共享（false sharing）。现代处理器并不是按字节搬运数据，而是按小块来搬，叫作缓存行（cache lines，通常是 64 字节）。如果多个并行工作单元（跑在不同 CPU 核心上的线程）各自更新不同的变量，而这些变量恰好住在同一块里，硬件就会当成他们在抢同一份数据，反复让彼此缓存的副本失效。程序算出来的答案没错，跑起来却比预期慢得多，有时甚至比单个核心还慢。常见解法是加填充（padding），让每个工作单元的数据独享自己的“那一页”，或者先各自私下汇总结果，最后再合并。", "analogy_a_en": "Imagine two chefs working in the same kitchen, preparing completely different dishes at opposite ends of a single, rigid prep counter. Even though they don't need each other's ingredients, the restaurant management built them only one shared cutting board. Whenever Chef A chops an onion, the vibration ripples across the entire metal surface, knocking over the salt shaker that Chef B was leaning on. To ensure nothing is damaged, the chefs are forced to halt all cooking every time Chef A starts chopping and spend minutes wiping down the whole board before restarting. Chef B is delayed constantly, not because of any conflict with Chef A, but simply because their workspace is physically glued to someone else's actions.\n\nIn computer science, this mirrors \"false sharing\" across parallel processors. While different cores work on distinct variables, those variables may be stored in the same underlying block of memory called a cache line. Just like the rigid prep board, the hardware treats the whole block as a single unit to maintain safety and coherence. Therefore, when Processor A updates its data, the system assumes Processor B might need to know, forcing B to discard and reload its own local cache entry even though it didn't touch the relevant spot. This constant, unnecessary communication creates a hidden lag that slows down the performance of both workers.", "analogy_b_en": "Imagine a busy office where several accountants each work on their own separate line of a shared ledger. The office has a rule: whenever anyone wants to write in the ledger, they must borrow the entire page it's on, and everyone else has to hand back their copy of that page. Now suppose four accountants each own a different line, but all four lines happen to sit on the same page. Nobody is touching anyone else's numbers, yet every time one accountant jots down an update, the page has to be snatched from the others, who must then fetch a fresh copy before they can write anything. They spend more time passing the page around than doing arithmetic.\n\nThat's false sharing. Modern processors don't move data byte by byte. They move it in small chunks called cache lines (typically 64 bytes). If several parallel workers (threads running on different CPU cores) update different variables that happen to live in the same chunk, the hardware treats it as if they're fighting over the same data, constantly invalidating each other's cached copies. The program is correct, but it runs much slower than expected, sometimes even slower than a single worker. The usual fix is to add padding so each worker's data sits on its own \"page,\" or to let each worker accumulate results privately and combine them at the end."}];
+const total=PAIRS.length;
+const choices=["A","tie_ok","tie_bad","B"];
+
+const el=id=>document.getElementById(id);
+const modal=el("export");
+const text=(zh,en)=>document.documentElement.lang==="en"?en:zh;
+
+let index=0;
+let saved=true;
+let ratings=PAIRS.map(p=>({pair_id:p.pair_id,choice:null,note:""}));
+
+try{
+  const raw=localStorage.getItem(storeKey);
+  if(raw){
+    const data=JSON.parse(raw);
+    if(!data||!Array.isArray(data.ratings)||data.ratings.length!==total||!Number.isInteger(data.index)||data.index<0||data.index>=total) throw Error();
+    ratings=ratings.map((r,i)=>{
+      const x=data.ratings[i];
+      if(!x||x.pair_id!==r.pair_id||!(choices.includes(x.choice)||x.choice===null)||typeof x.note!=="string") throw Error();
+      return {pair_id:r.pair_id,choice:x.choice,note:x.note};
+    });
+    index=data.index;
+  }
+}catch{saved=false}
+
+const to3Way=c=>(c==="tie_ok"||c==="tie_bad")?"tie":c;
+const done=()=>ratings.filter(r=>r.choice!==null);
+const progress=()=>text("已评 ","Rated ")+done().length+" / "+total;
+
+function status(){
+  el("saved").textContent=saved?text("本机自动保存","Autosaved"):text("无法保存，请导出","Export to save");
+}
+
+function save(){
+  if(saved){
+    try{localStorage.setItem(storeKey,JSON.stringify({ratings,index}))}catch{saved=false}
+  }
+  status();
+}
+
+function pressed(b,yes){b.setAttribute("aria-pressed",String(yes))}
+
+function appendInlineMarkdown(parent,line){
+  const re=/`([^`\n]+)`|\*\*([^*\n]+?)\*\*|\*([^*\n]+?)\*|__([^_\n]+?)__|\b_([^_\n]+?)_\b/g;
+  let last=0,m;
+  while((m=re.exec(line))!==null){
+    if(m.index>last)parent.append(document.createTextNode(line.slice(last,m.index)));
+    let tag,inner;
+    if(m[1]!==undefined){tag="code";inner=m[1];}
+    else if(m[2]!==undefined){tag="strong";inner=m[2];}
+    else if(m[3]!==undefined){tag="em";inner=m[3];}
+    else if(m[4]!==undefined){tag="strong";inner=m[4];}
+    else{tag="em";inner=m[5];}
+    const node=document.createElement(tag);
+    node.textContent=inner;
+    parent.append(node);
+    last=re.lastIndex;
+  }
+  if(last<line.length)parent.append(document.createTextNode(line.slice(last)));
+}
+
+function renderMarkdown(container,raw){
+  container.replaceChildren();
+  const blocks=String(raw||"").replace(/\r\n?/g,"\n").trim().split(/\n\s*\n+/);
+  for(const block of blocks){
+    const lines=block.split("\n").map(l=>l.trimEnd()).filter(l=>l.trim().length>0);
+    if(!lines.length)continue;
+    if(lines.every(l=>/^\s*[-*•]\s+/.test(l))){
+      const ul=document.createElement("ul");
+      for(const l of lines){
+        const li=document.createElement("li");
+        appendInlineMarkdown(li,l.replace(/^\s*[-*•]\s+/,""));
+        ul.append(li);
+      }
+      container.append(ul);
+    }else if(lines.every(l=>/^\s*\d+\.\s+/.test(l))){
+      const ol=document.createElement("ol");
+      for(const l of lines){
+        const li=document.createElement("li");
+        appendInlineMarkdown(li,l.replace(/^\s*\d+\.\s+/,""));
+        ol.append(li);
+      }
+      container.append(ol);
+    }else if(lines.length===1&&/^#{1,4}\s+/.test(lines[0])){
+      const h=document.createElement("h3");
+      appendInlineMarkdown(h,lines[0].replace(/^#{1,4}\s+/,""));
+      container.append(h);
+    }else{
+      const p=document.createElement("p");
+      lines.forEach((l,i)=>{
+        if(i>0)p.append(document.createElement("br"));
+        appendInlineMarkdown(p,l);
+      });
+      container.append(p);
+    }
+  }
+}
+
+function update(){
+  const n=done().length;
+  el("count").textContent=progress();
+  el("fill").style.width=(n/total*100)+"%";
+  el("show").classList.toggle("filled",n===total);
+  el("show").textContent=n===total?text("完成 · 导出 JSON","Done · Export JSON"):text("导出结果","Export");
+  const r=ratings[index];
+  choices.forEach(c=>pressed(el(c),r.choice===c));
+  el("cardA").classList.toggle("is-picked",r.choice==="A");
+  el("cardB").classList.toggle("is-picked",r.choice==="B");
+  Array.from(el("dots").children).forEach((button,i)=>{
+    const rated=ratings[i].choice!==null;
+    button.classList.toggle("rated",rated);
+    button.setAttribute("aria-current",String(i===index));
+    button.title=text("第 "+(i+1)+" 组","Pair "+(i+1))+(rated?text(" · 已评"," · Rated"):"");
+    button.setAttribute("aria-label",button.title);
+  });
+  status();
+}
+
+function render(){
+  const p=PAIRS[index],r=ratings[index],isEn=document.documentElement.lang==="en";
+  el("number").textContent=text(
+    "第 "+(index+1)+" / "+total+" 组 · 留出盲测（按 O 切换 EN 原文）",
+    "PAIR "+String(index+1).padStart(2,"0")+" / "+total+" · HOLDOUT BLIND CHECK (press O for Chinese)"
+  );
+  el("topic").textContent=isEn?p.disc_en:p.disc_zh;
+  el("concept").textContent=isEn?p.concept_en:p.concept_zh;
+  el("valPrompt").lang=isEn?"en":"zh-CN";
+  el("valPrompt").textContent=isEn?p.prompt_en:p.prompt_zh;
+  el("bgBody").lang=isEn?"en":"zh-CN";
+  el("bgBody").textContent=isEn?p.summary_en:p.summary_zh;
+
+  el("a").lang=isEn?"en":"zh-CN";
+  el("b").lang=isEn?"en":"zh-CN";
+  renderMarkdown(el("a"),isEn?p.analogy_a_en:p.analogy_a_zh);
+  renderMarkdown(el("b"),isEn?p.analogy_b_en:p.analogy_b_zh);
+
+  const vtag=isEn?"Verbatim EN":"忠实译文";
+  el("tagA").textContent=vtag;
+  el("tagB").textContent=vtag;
+
+  el("prev").disabled=index===0;
+  el("next").disabled=index===total-1;
+  el("note").value=r.note;
+  update();
+}
+
+function language(lang){
+  document.documentElement.lang=lang;
+  pressed(el("en"),lang==="en");
+  pressed(el("zh"),lang!=="en");
+  document.title=el("title").textContent=text("深度概念类比 · 10 组留出盲测","Deep Analogy · 10-Pair Holdout Blind Check");
+  el("lblPrompt").textContent=text("写作者看到的完整一句话 Prompt","Exact 1-Line Prompt Shown to Writer");
+  el("bgSummary").textContent=text("对这个概念不熟？点此看 2 句概念背景（选看）","Unfamiliar with this concept? Click for 2-sentence background");
+  el("labelA").textContent=text("类比 A","Analogy A");
+  el("labelB").textContent=text("类比 B","Analogy B");
+  el("prev").title=text("上一组 ←","Previous pair ←");
+  el("next").title=text("下一组 →","Next pair →");
+  el("close").title=text("关闭","Close");
+  el("dots").setAttribute("aria-label",text("选择组别","Jump to pair"));
+  el("note").placeholder=text("随手记一句理由或吐槽（选填）","Add a brief note or comment (optional)");
+  el("note").setAttribute("aria-label",el("note").placeholder);
+  el("A").firstElementChild.textContent=text("A 更好","A is better");
+  el("tie_ok").firstElementChild.textContent=text("都还行 / 差不多","Both okay / Tie");
+  el("tie_bad").firstElementChild.textContent=text("都不太行 / 看不懂","Both flawed / Unclear");
+  el("B").firstElementChild.textContent=text("B 更好","B is better");
+  el("heading").textContent=text("导出留出盲测结果","Export Holdout Blind Ratings");
+  el("copy").textContent=text("一键复制结果 JSON","Copy Results JSON");
+  el("download").textContent=text("下载结果文件 (.json)","Download JSON");
+  render();
+}
+
+function go(i){
+  if(i<0||i>=total)return;
+  index=i;
+  el("bgDetails").open=false;
+  save();render();
+  window.scrollTo(0,0);
+}
+
+function choose(c){
+  ratings[index].choice=c;
+  save();update();
+}
+
+PAIRS.forEach((p,i)=>{
+  const b=document.createElement("button");
+  b.type="button";
+  b.onclick=()=>go(i);
+  el("dots").append(b);
+});
+
+for(const id of ["zh","en"]){
+  el(id).onclick=()=>{
+    language(id==="zh"?"zh-CN":"en");
+    try{localStorage.setItem(storeKey+"_language",document.documentElement.lang)}catch{}
+  };
+}
+
+choices.forEach(c=>el(c).onclick=()=>choose(c));
+el("note").oninput=e=>{ratings[index].note=e.target.value;save()};
+el("prev").onclick=()=>go(index-1);
+el("next").onclick=()=>go(index+1);
+
+document.addEventListener("keydown",e=>{
+  const isForm=e.target instanceof Element&&(e.target.matches("input,textarea,select")||e.target.isContentEditable);
+  if(modal.open||isForm||e.altKey||e.ctrlKey||e.metaKey||e.isComposing||e.repeat)return;
+  const key=e.key.toLowerCase();
+  if(key==="a")choose("A");
+  else if(key==="b")choose("B");
+  else if(key==="1"||key==="t")choose("tie_ok");
+  else if(key==="2"||key==="x")choose("tie_bad");
+  else if(key==="o"){
+    const nextLang=document.documentElement.lang==="en"?"zh-CN":"en";
+    language(nextLang);
+    try{localStorage.setItem(storeKey+"_language",nextLang)}catch{}
+  }
+  else if(key==="arrowleft"||key==="arrowright")go(index+(key==="arrowleft"?-1:1));
+  else return;
+  e.preventDefault();
+});
+
+el("show").onclick=()=>{
+  const rated=done().map(r=>({
+    pair_id:r.pair_id,
+    choice:r.choice,
+    choice_3way:to3Way(r.choice),
+    note:r.note
+  }));
+  el("info").textContent=progress()+(rated.length===total
+    ?text("。全部 10 组完成，复制或下载 JSON 发回即可！",". All 10 pairs rated. Copy or download the JSON below!")
+    :text("。仅导出已评分的组别。",". Only rated pairs are included."));
+  el("hint").textContent="";
+  el("result").value=JSON.stringify({
+    deck_version:"analogy_p1_holdout10_v1",
+    exported_at:new Date().toISOString(),
+    ratings:rated
+  },null,2);
+  modal.showModal();
+};
+
+el("close").onclick=()=>modal.close();
+el("copy").onclick=async()=>{
+  const box=el("result");
+  try{
+    await navigator.clipboard.writeText(box.value);
+    el("hint").textContent=text("已复制到剪贴板","Copied to clipboard");
+  }catch{
+    box.focus();box.select();box.setSelectionRange(0,box.value.length);
+    el("hint").textContent=text("已选中全部内容，请按 Ctrl+C 或 ⌘C 复制。","Text selected. Press Ctrl+C or ⌘C to copy.");
+  }
+};
+
+el("download").onclick=()=>{
+  const link=document.createElement("a");
+  link.href=URL.createObjectURL(new Blob([el("result").value],{type:"application/json"}));
+  link.download="analogy_p1_holdout10_v1_ratings.json";
+  document.body.append(link);link.click();link.remove();
+  setTimeout(()=>URL.revokeObjectURL(link.href),30000);
+};
+
+language(document.documentElement.lang);
+</script>
+</body>
+</html>

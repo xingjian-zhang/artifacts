@@ -19,6 +19,15 @@
       "created": "2027-01-01",
       "updated": "2027-01-01"
     },
+    "analogy-holdout-calib": {
+      "title": "Deep Conceptual Analogy — 10-Pair Holdout Blind Check",
+      "source_file": "holdout_10pairs_blind.html",
+      "source_sha256": "bd8c91a7477e99d92f73b85a9ed717992826694c8b7139c162c60ff98f8d46dc",
+      "published_sha256": "d7c2220fedfef3e61b96690e9a45f57825999e4bb8f070c59cf34528ba240b98",
+      "indexed": false,
+      "created": "2027-01-02",
+      "updated": "2027-01-02"
+    },
     "analogy-open-prompt-notes": {
       "title": "Deep Conceptual Analogy — Open 1-Line Prompt Notes",
       "source_file": "open1line_eyes_on_report.html",
